@@ -34,8 +34,20 @@ export interface PokedexEntry {
 let pokedexPromise: Promise<PokedexEntry[]> | null = null;
 let pokedexCache: PokedexEntry[] | null = null;
 
+function inferGenFromDex(dex: number): number {
+  if (dex <= 151) return 1;
+  if (dex <= 251) return 2;
+  if (dex <= 386) return 3;
+  if (dex <= 493) return 4;
+  if (dex <= 649) return 5;
+  if (dex <= 721) return 6;
+  if (dex <= 809) return 7;
+  if (dex <= 905) return 8;
+  return 9;
+}
+
 export function loadPokedex(): Promise<PokedexEntry[]> {
-  if (pokedexCache) return Promise.resolve(pokedexCache);
+  if (pokedexCache && pokedexCache.length > 0) return Promise.resolve(pokedexCache);
   if (!pokedexPromise) {
     pokedexPromise = fetch("./data/pokedex.json")
       .then((res) => {
@@ -43,10 +55,31 @@ export function loadPokedex(): Promise<PokedexEntry[]> {
         return res.json() as Promise<[number, string, number, string][]>;
       })
       .then((rows) => {
+        if (!Array.isArray(rows) || rows.length === 0) throw new Error("empty pokedex");
         pokedexCache = rows.map(([dex, name, gen, type]) => ({ dex, name, gen, type }));
         return pokedexCache;
       })
-      .catch(() => []);
+      .catch(async () => {
+        // Respaldo online directo desde PokeAPI si el archivo local no estuviera disponible
+        try {
+          const res = await fetch("https://pokeapi.co/api/v2/pokemon?limit=1025");
+          if (!res.ok) throw new Error(`PokeAPI HTTP ${res.status}`);
+          const data = (await res.json()) as { results?: { name: string }[] };
+          const list = (data.results ?? []).map((item, i) => {
+            const dex = i + 1;
+            const name = item.name.charAt(0).toUpperCase() + item.name.slice(1);
+            return { dex, name, gen: inferGenFromDex(dex), type: "normal" };
+          });
+          if (list.length > 0) {
+            pokedexCache = list;
+            return list;
+          }
+        } catch {
+          // ignorar fallo sin conexión
+        }
+        pokedexPromise = null;
+        return [];
+      });
   }
   return pokedexPromise;
 }
