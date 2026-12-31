@@ -154,6 +154,80 @@ function dieQuaternion(value: number): THREE.Quaternion {
   return new THREE.Quaternion().setFromEuler(e);
 }
 
+function drawStylizedPokeball(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  r: number,
+  variant: "poke" | "great" | "ultra" | "master",
+  alpha: number,
+) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  // Mitad superior
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, Math.PI, 0);
+  ctx.closePath();
+  ctx.fillStyle =
+    variant === "master" ? "#7e22ce"
+      : variant === "ultra" ? "#1e293b"
+        : variant === "great" ? "#1d4ed8"
+          : "#e3350d";
+  ctx.fill();
+
+  // Detalles distintivos por tipo de Poké Ball
+  if (variant === "great") {
+    ctx.strokeStyle = "#ef4444";
+    ctx.lineWidth = r * 0.22;
+    ctx.beginPath();
+    ctx.moveTo(cx - r * 0.68, cy - r * 0.56);
+    ctx.lineTo(cx - r * 0.28, cy - r * 0.22);
+    ctx.moveTo(cx + r * 0.68, cy - r * 0.56);
+    ctx.lineTo(cx + r * 0.28, cy - r * 0.22);
+    ctx.stroke();
+  } else if (variant === "ultra") {
+    ctx.strokeStyle = "#facc15";
+    ctx.lineWidth = r * 0.2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 0.72, Math.PI * 1.18, Math.PI * 1.82);
+    ctx.stroke();
+  } else if (variant === "master") {
+    ctx.fillStyle = "#ec4899";
+    ctx.beginPath();
+    ctx.arc(cx - r * 0.44, cy - r * 0.44, r * 0.22, 0, Math.PI * 2);
+    ctx.arc(cx + r * 0.44, cy - r * 0.44, r * 0.22, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Mitad inferior blanca
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI);
+  ctx.closePath();
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+
+  // Borde exterior + franja central oscura
+  ctx.strokeStyle = "#0f172a";
+  ctx.lineWidth = Math.max(3, r * 0.08);
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(cx - r, cy - r * 0.12, r * 2, r * 0.24);
+
+  // Botón central
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 0.3, 0, Math.PI * 2);
+  ctx.fillStyle = "#0f172a";
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 0.19, 0, Math.PI * 2);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+  ctx.restore();
+}
+
 function makeSnakesBoardTexture(state: SnakesState, skin: SnakesSkinDef): THREE.CanvasTexture {
   const size = 1280;
   const c = document.createElement("canvas");
@@ -166,6 +240,15 @@ function makeSnakesBoardTexture(state: SnakesState, skin: SnakesSkinDef): THREE.
   const linkFromMap = new Map(state.links.map((l) => [l.from, l]));
   const linkToMap = new Map(state.links.map((l) => [l.to, l]));
 
+  // Biomas vibrantes para Ruta Kanto (Bosque Verde -> Ruta Cerúlea -> Cueva Celeste -> Liga Dorada)
+  const POKEMON_BIOMES: [string, string, "poke" | "great" | "ultra" | "master"][] = [
+    ["#16a34a", "#15803d", "poke"],
+    ["#0284c7", "#0369a1", "great"],
+    ["#7c3aed", "#5b21b6", "ultra"],
+    ["#dc2626", "#b91c1c", "master"],
+  ];
+
+  // Paso 1: Base de casillas con biomas vibrantes, biseles y Pokébolas
   for (let t = 1; t <= state.maxTile; t++) {
     const { row, col } = tileGridCoord(t, n);
     const x = col * cell;
@@ -173,14 +256,20 @@ function makeSnakesBoardTexture(state: SnakesState, skin: SnakesSkinDef): THREE.
     const isAlt = (row + col) % 2 === 0;
     const isStart = t === 1;
     const isEnd = t === state.maxTile;
+    const zoneIdx = Math.min(3, Math.floor((row / n) * 4));
+    const biome = POKEMON_BIOMES[zoneIdx]!;
 
     const tileGrad = ctx.createLinearGradient(x, y, x + cell, y + cell);
     if (isEnd) {
-      tileGrad.addColorStop(0, "#fef08a");
-      tileGrad.addColorStop(1, skin.tileAccent);
+      tileGrad.addColorStop(0, "#fde047");
+      tileGrad.addColorStop(0.55, "#f59e0b");
+      tileGrad.addColorStop(1, "#b45309");
     } else if (isStart) {
       tileGrad.addColorStop(0, "#4ade80");
-      tileGrad.addColorStop(1, "#16a34a");
+      tileGrad.addColorStop(1, "#15803d");
+    } else if (isPokemonTheme) {
+      tileGrad.addColorStop(0, isAlt ? biome[0] : biome[1]);
+      tileGrad.addColorStop(1, isAlt ? biome[1] : "#0f172a");
     } else {
       const base = isAlt ? skin.tileA : skin.tileB;
       tileGrad.addColorStop(0, base);
@@ -189,86 +278,145 @@ function makeSnakesBoardTexture(state: SnakesState, skin: SnakesSkinDef): THREE.
     ctx.fillStyle = tileGrad;
     ctx.fillRect(x, y, cell, cell);
 
-    // Brillo interior suave + borde biselado
-    ctx.fillStyle = "rgba(255,255,255,0.14)";
-    ctx.fillRect(x + 3, y + 3, cell - 6, cell * 0.24);
-    ctx.strokeStyle = "rgba(15,23,42,0.3)";
+    // Suavizar el degradado para mantener colores ricos pero luminosos en tema Pokémon
+    if (isPokemonTheme && !isStart && !isEnd) {
+      ctx.fillStyle = isAlt ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.06)";
+      ctx.fillRect(x, y, cell, cell);
+    }
+
+    // Brillo superior y marco interior estilo tablero de lujo
+    ctx.fillStyle = "rgba(255,255,255,0.16)";
+    ctx.fillRect(x + 4, y + 4, cell - 8, cell * 0.22);
+    ctx.strokeStyle = isPokemonTheme ? "rgba(255,255,255,0.28)" : "rgba(15,23,42,0.34)";
     ctx.lineWidth = 3;
     ctx.strokeRect(x + 1.5, y + 1.5, cell - 3, cell - 3);
 
-    // Marca de agua Poké Ball o estrella sutil en casillas especiales
-    if (isPokemonTheme && t % 5 === 0 && !isEnd) {
+    // Poké Balls / Super / Ultra / Master Balls claramente visibles en casillas alternas
+    if (isPokemonTheme && !isEnd && !isStart && (row + col) % 2 === 1) {
+      drawStylizedPokeball(ctx, x + cell * 0.56, y + cell * 0.58, cell * 0.27, biome[2], 0.36);
+    } else if (!isPokemonTheme && !isEnd && !isStart && (row + col) % 2 === 1) {
+      // Estrella ornamental sutil para temas clásicos
       ctx.save();
-      ctx.globalAlpha = 0.16;
-      const cx = x + cell * 0.56;
-      const cy = y + cell * 0.56;
-      const r = cell * 0.28;
+      ctx.globalAlpha = 0.14;
+      ctx.fillStyle = skin.tileAccent;
       ctx.beginPath();
-      ctx.arc(cx, cy, r, Math.PI, 0);
-      ctx.fillStyle = "#e3350d";
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI);
-      ctx.fillStyle = "#ffffff";
-      ctx.fill();
-      ctx.fillStyle = "#1b2a4a";
-      ctx.fillRect(cx - r, cy - r * 0.12, r * 2, r * 0.24);
-      ctx.beginPath();
-      ctx.arc(cx, cy, r * 0.3, 0, Math.PI * 2);
-      ctx.fillStyle = "#ffffff";
+      ctx.arc(x + cell * 0.56, y + cell * 0.58, cell * 0.2, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
 
-    // Indicador luminoso en bases de escalera y cabezas de serpiente
+    // Indicadores planos en bases de escalera y cabezas/colas de serpiente
     const outLink = linkFromMap.get(t);
     const inLink = linkToMap.get(t);
     if (outLink) {
       ctx.save();
       ctx.beginPath();
-      ctx.arc(x + cell * 0.5, y + cell * 0.56, cell * 0.32, 0, Math.PI * 2);
-      ctx.fillStyle = outLink.kind === "ladder" ? "rgba(34,197,94,0.28)" : "rgba(239,68,68,0.28)";
+      ctx.arc(x + cell * 0.5, y + cell * 0.56, cell * 0.35, 0, Math.PI * 2);
+      ctx.fillStyle = outLink.kind === "ladder" ? "rgba(74,222,128,0.38)" : "rgba(239,68,68,0.38)";
       ctx.fill();
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = outLink.kind === "ladder" ? "#16a34a" : "#dc2626";
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = outLink.kind === "ladder" ? "#fde047" : "#f87171";
       ctx.stroke();
       ctx.restore();
     } else if (inLink) {
       ctx.save();
       ctx.beginPath();
-      ctx.arc(x + cell * 0.5, y + cell * 0.56, cell * 0.24, 0, Math.PI * 2);
-      ctx.fillStyle = inLink.kind === "ladder" ? "rgba(250,204,21,0.32)" : "rgba(148,163,184,0.24)";
+      ctx.arc(x + cell * 0.5, y + cell * 0.56, cell * 0.26, 0, Math.PI * 2);
+      ctx.fillStyle = inLink.kind === "ladder" ? "rgba(250,204,21,0.35)" : "rgba(192,132,252,0.34)";
       ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = inLink.kind === "ladder" ? "#fef08a" : "#e9d5ff";
+      ctx.stroke();
       ctx.restore();
     }
+  }
 
-    // Flecha sutil indicando dirección zig-zag del recorrido
+  // Paso 2: Gran emblema central de Estadio Pokémon (o Brújula Dorada en temas clásicos)
+  if (isPokemonTheme) {
+    ctx.save();
+    // Líneas blancas del campo de Estadio Pokémon
+    ctx.strokeStyle = "rgba(255,255,255,0.28)";
+    ctx.lineWidth = 10;
+    ctx.strokeRect(26, 26, size - 52, size - 52);
+    ctx.beginPath();
+    ctx.moveTo(26, size / 2);
+    ctx.lineTo(size - 26, size / 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(size / 2, size / 2, size * 0.3, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // Gran Poké Ball translúcida en el centro del Estadio
+    drawStylizedPokeball(ctx, size / 2, size / 2, size * 0.24, "poke", 0.24);
+  } else {
+    // Emblema dorado central en temas clásicos
+    ctx.save();
+    ctx.globalAlpha = 0.16;
+    ctx.strokeStyle = skin.tileAccent;
+    ctx.lineWidth = 12;
+    ctx.beginPath();
+    ctx.arc(size / 2, size / 2, size * 0.28, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(size / 2, size / 2, size * 0.19, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Paso 3: Números en cápsulas de alto contraste, flechas de recorrido y etiquetas SALIDA/META
+  for (let t = 1; t <= state.maxTile; t++) {
+    const { row, col } = tileGridCoord(t, n);
+    const x = col * cell;
+    const y = (n - 1 - row) * cell;
+    const isStart = t === 1;
+    const isEnd = t === state.maxTile;
+
     if (t < state.maxTile) {
       const nxt = tileGridCoord(t + 1, n);
       const arrow = nxt.row > row ? "▲" : nxt.col > col ? "▸" : "◂";
-      ctx.fillStyle = "rgba(15,23,42,0.22)";
-      ctx.font = `800 ${Math.round(cell * 0.18)}px system-ui`;
+      ctx.fillStyle = isPokemonTheme ? "rgba(255,255,255,0.45)" : "rgba(15,23,42,0.28)";
+      ctx.font = `900 ${Math.round(cell * 0.18)}px system-ui`;
       ctx.textAlign = "right";
       ctx.textBaseline = "bottom";
       ctx.fillText(arrow, x + cell - cell * 0.08, y + cell - cell * 0.06);
     }
 
-    // Número de casilla nítido
-    const darkBg = skin.tileA.startsWith("#1") || skin.tileA.startsWith("#0");
-    ctx.fillStyle = isEnd || isStart ? "#0f172a" : darkBg ? "#f8fafc" : "#1b2a4a";
-    ctx.font = `800 ${Math.round(cell * 0.3)}px "Baloo 2", system-ui, sans-serif`;
-    ctx.textAlign = "left";
-    ctx.textBaseline = "top";
-    ctx.fillText(String(t), x + cell * 0.1, y + cell * 0.07);
+    // Cápsula de número siempre 100% legible sobre cualquier bioma
+    const pillW = cell * (t >= 100 ? 0.56 : t >= 10 ? 0.44 : 0.34);
+    const pillH = cell * 0.3;
+    const px = x + cell * 0.07;
+    const py = y + cell * 0.07;
+    ctx.save();
+    ctx.fillStyle = isEnd ? "#78350f" : isPokemonTheme ? "rgba(15,23,42,0.78)" : "rgba(15,23,42,0.72)";
+    ctx.beginPath();
+    ctx.roundRect(px, py, pillW, pillH, 10);
+    ctx.fill();
+    ctx.strokeStyle = isEnd ? "#fde047" : "rgba(255,255,255,0.35)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = isEnd ? "#fef08a" : "#ffffff";
+    ctx.font = `900 ${Math.round(cell * 0.22)}px "Baloo 2", system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(String(t), px + pillW / 2, py + pillH / 2 + 1);
+    ctx.restore();
 
     if (isStart) {
       ctx.fillStyle = "#ffffff";
-      ctx.font = `800 ${Math.round(cell * 0.2)}px "Baloo 2", system-ui`;
-      ctx.fillText("SALIDA", x + cell * 0.1, y + cell * 0.65);
-    } else if (isEnd) {
-      ctx.font = `800 ${Math.round(cell * 0.36)}px system-ui`;
+      ctx.font = `900 ${Math.round(cell * 0.2)}px "Baloo 2", system-ui`;
       ctx.textAlign = "center";
-      ctx.fillText("👑", x + cell * 0.5, y + cell * 0.45);
+      ctx.textBaseline = "bottom";
+      ctx.fillText("SALIDA", x + cell * 0.5, y + cell * 0.9);
+    } else if (isEnd) {
+      ctx.font = `900 ${Math.round(cell * 0.36)}px system-ui`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("👑", x + cell * 0.5, y + cell * 0.58);
+      ctx.fillStyle = "#fef08a";
+      ctx.font = `900 ${Math.round(cell * 0.16)}px "Baloo 2", system-ui`;
+      ctx.fillText(isPokemonTheme ? "LIGA" : "META", x + cell * 0.5, y + cell * 0.87);
     }
   }
 
@@ -329,7 +477,8 @@ function buildLadder3D(from: THREE.Vector3, to: THREE.Vector3, colorHex: string)
   return group;
 }
 
-const POKEMON_SNAKE_DEXES = [24, 23, 130, 384, 336, 350, 24, 23]; // Arbok, Ekans, Gyarados, Rayquaza, Seviper, Milotic
+// Los 4 serpentinos icónicos garantizados en tablero 7×7 (Arbok, Milotic, Gyarados, Rayquaza) + 4 extra en 10×10
+const POKEMON_SNAKE_DEXES = [24, 350, 130, 384, 208, 336, 148, 23];
 
 function buildSnake3D(
   from: THREE.Vector3,
@@ -345,88 +494,44 @@ function buildSnake3D(
 ): THREE.Group {
   const group = new THREE.Group();
   const dir = new THREE.Vector3().subVectors(to, from);
+  const len = Math.max(0.5, dir.length());
   const perp = new THREE.Vector3(-dir.z, 0, dir.x).normalize();
 
-  const pts: THREE.Vector3[] = [];
-  const segs = 9;
-  for (let i = 0; i <= segs; i++) {
-    const t = i / segs;
-    const p = new THREE.Vector3().lerpVectors(from, to, t);
-    const wave = Math.sin(t * Math.PI * 3.0 + seed) * 0.34 * Math.sin(t * Math.PI);
-    p.addScaledVector(perp, wave);
-    p.y = isPokemonTheme ? 0.075 : 0.14 + Math.sin(t * Math.PI) * 0.1;
-    pts.push(p);
-  }
-  const curve = new THREE.CatmullRomCurve3(pts);
-
   if (isPokemonTheme) {
-    // Sendero luminoso venenoso/serpentino que conecta al Arbok 3D real con su casilla destino
-    const trailGeo = new THREE.TubeGeometry(curve, 36, 0.055, 10, false);
-    const trailMat = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(primaryHex),
-      emissive: new THREE.Color(primaryHex),
-      emissiveIntensity: 0.38,
-      roughness: 0.25,
-      transparent: true,
-      opacity: 0.72,
-    });
-    const trail = new THREE.Mesh(trailGeo, trailMat);
-    group.add(trail);
-
-    // Anillos de aviso dorados marcando la bajada hacia la cola
-    const ringMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(stripeHex),
-      emissive: new THREE.Color(stripeHex),
-      emissiveIntensity: 0.25,
-      metalness: 0.7,
-      roughness: 0.25,
-    });
-    const ringGeo = new THREE.TorusGeometry(0.072, 0.016, 8, 14);
-    for (let i = 1; i <= 5; i++) {
-      const u = i / 6;
-      const ring = new THREE.Mesh(ringGeo, ringMat);
-      ring.position.copy(curve.getPoint(u));
-      ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), curve.getTangent(u));
-      group.add(ring);
-    }
-
-    // Pedestal Jefe morado/dorado debajo del Pokémon serpiente 3D para que resalte con calidad consola
-    const bossBase = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.46, 0.52, 0.08, 24),
-      new THREE.MeshPhysicalMaterial({
-        color: new THREE.Color(primaryHex),
-        emissive: new THREE.Color(primaryHex),
-        emissiveIntensity: 0.25,
-        roughness: 0.28,
-        metalness: 0.25,
-        clearcoat: 0.7,
-      }),
-    );
-    bossBase.position.set(from.x, 0.06, from.z);
-    bossBase.receiveShadow = true;
-    group.add(bossBase);
-
-    const bossRim = new THREE.Mesh(
-      new THREE.TorusGeometry(0.49, 0.032, 10, 28),
+    // SIN tripa morada: el Pokémon 3D real (Arbok, Milotic, Gyarados, Rayquaza...)
+    // va ACOSTADO directamente sobre el tablero cubriendo el tramo desde la cabeza (from) hasta la cola (to).
+    const headHalo = new THREE.Mesh(
+      new THREE.TorusGeometry(0.42, 0.032, 10, 28),
       new THREE.MeshStandardMaterial({
-        color: new THREE.Color(stripeHex),
-        emissive: new THREE.Color(stripeHex),
-        emissiveIntensity: 0.3,
-        metalness: 0.85,
+        color: 0xfef08a,
+        emissive: 0xef4444,
+        emissiveIntensity: 0.65,
+        metalness: 0.7,
         roughness: 0.2,
       }),
     );
-    bossRim.rotation.x = Math.PI / 2;
-    bossRim.position.set(from.x, 0.095, from.z);
-    group.add(bossRim);
+    headHalo.rotation.x = Math.PI / 2;
+    headHalo.position.set(from.x, 0.045, from.z);
+    group.add(headHalo);
 
-    // Cargar MODELO 3D REAL (.glb) de Arbok (#24) / Ekans (#23) / Gyarados (#130) / Rayquaza (#384)
+    const tailHalo = new THREE.Mesh(
+      new THREE.TorusGeometry(0.3, 0.024, 8, 24),
+      new THREE.MeshStandardMaterial({
+        color: 0xe9d5ff,
+        emissive: new THREE.Color(primaryHex),
+        emissiveIntensity: 0.55,
+        metalness: 0.5,
+        roughness: 0.3,
+      }),
+    );
+    tailHalo.rotation.x = Math.PI / 2;
+    tailHalo.position.set(to.x, 0.042, to.z);
+    group.add(tailHalo);
+
     const dex = POKEMON_SNAKE_DEXES[snakeIndex % POKEMON_SNAKE_DEXES.length]!;
+    const mid = new THREE.Vector3().addVectors(from, to).multiplyScalar(0.5);
     const slot = new THREE.Group();
-    slot.position.set(from.x, 0.1, from.z);
-    const aim = new THREE.Vector3().subVectors(to, from);
-    // Orientar ligeramente al frente para lucir siempre la capucha de Arbok y el rostro 3D
-    slot.rotation.y = Math.atan2(aim.x * 0.55, Math.abs(aim.z) + 0.65);
+    slot.position.set(mid.x, 0.06, mid.z);
     group.add(slot);
 
     let cancelled = false;
@@ -439,7 +544,7 @@ function buildSnake3D(
     void loadPokemonGltf(dex, { priority: true, maxBytes: 12_000_000 }).then((cached) => {
       if (cancelled || isDisposed() || !cached) return;
       const inst = instantiatePokemon3D(cached, {
-        targetHeight: 1.55,
+        targetHeight: 1.0,
         finish: "plastic",
         castShadow: true,
         animate: true,
@@ -449,13 +554,74 @@ function buildSnake3D(
         inst.dispose();
         return;
       }
-      slot.add(inst.root);
+
+      // Avanzar 1 frame la animación antes de medir la caja para que modelos flotantes
+      // (como Milotic o Rayquaza) queden pegados al ras del tablero en vez de flotar arriba
+      if (inst.mixer) inst.mixer.update(0.016);
+      inst.root.updateMatrixWorld(true);
+      const rawBox = new THREE.Box3().setFromObject(inst.root);
+      const rawSize = new THREE.Vector3();
+      rawBox.getSize(rawSize);
+
+      const poseGroup = new THREE.Group();
+      poseGroup.add(inst.root);
+
+      const isUpright = rawSize.y > rawSize.z * 1.1;
+      if (isUpright) {
+        // Modelos erguidos (Arbok, Milotic, Gyarados): reclinar ~83° para que su cuerpo
+        // quede pegado al tablero a lo largo del tramo y su rostro/capucha mire hacia arriba.
+        poseGroup.rotation.x = -Math.PI * 0.46;
+        // Tras rotar -X, la cabeza (+Y) apunta hacia -Z y la cola hacia +Z -> alinear -Z hacia `from`
+        slot.rotation.y = Math.atan2(to.x - from.x, to.z - from.z);
+      } else {
+        // Modelos naturalmente horizontales (Rayquaza, Seviper, Ekans): panza al tablero,
+        // cabeza (+Z) en `from` y cola (-Z) estirada hasta `to`.
+        slot.rotation.y = Math.atan2(from.x - to.x, from.z - to.z);
+      }
+
+      poseGroup.updateMatrixWorld(true);
+      const posedBox = new THREE.Box3().setFromObject(poseGroup);
+      const pSize = new THREE.Vector3();
+      posedBox.getSize(pSize);
+
+      // Escalar proporcionalmente para cubrir ~92% de la distancia real entre cabeza y cola al ras del tablero
+      const targetSpan = Math.min(len * 0.94, Math.max(len * 0.84, 2.6));
+      const sSpan = targetSpan / Math.max(pSize.z, 0.001);
+      const maxH = 1.05 / Math.max(pSize.y, 0.001);
+      const maxW = 1.55 / Math.max(pSize.x, 0.001);
+      const sXY = Math.min(sSpan, maxH, maxW);
+      const sZ = Math.min(sSpan, sXY * 1.48);
+
+      const scaleHolder = new THREE.Group();
+      scaleHolder.add(poseGroup);
+      scaleHolder.scale.set(sXY, sXY, sZ);
+
+      // Re-centrar exactamente entre `from` y `to` y apoyar su base al ras del tablero
+      scaleHolder.updateMatrixWorld(true);
+      const finalBox = new THREE.Box3().setFromObject(scaleHolder);
+      const finalCenter = new THREE.Vector3();
+      finalBox.getCenter(finalCenter);
+      scaleHolder.position.set(-finalCenter.x, -finalBox.min.y, -finalCenter.z);
+
+      slot.add(scaleHolder);
       innerDispose = inst.dispose;
       registerAnimatedProp({ mixer: inst.mixer, rig: inst.rig, slot, phase: seed });
     });
 
     return group;
   }
+
+  const pts: THREE.Vector3[] = [];
+  const segs = 9;
+  for (let i = 0; i <= segs; i++) {
+    const t = i / segs;
+    const p = new THREE.Vector3().lerpVectors(from, to, t);
+    const wave = Math.sin(t * Math.PI * 3.0 + seed) * 0.34 * Math.sin(t * Math.PI);
+    p.addScaledVector(perp, wave);
+    p.y = 0.14 + Math.sin(t * Math.PI) * 0.1;
+    pts.push(p);
+  }
+  const curve = new THREE.CatmullRomCurve3(pts);
 
   // Tema clásico: Cobra Real 3D esculpida con capucha desplegada, colmillos, ojos y lengua bífida
   const tubeGeo = new THREE.TubeGeometry(curve, 40, 0.095, 12, false);
