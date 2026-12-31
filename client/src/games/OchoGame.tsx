@@ -20,6 +20,13 @@ import {
 import type { TutorialTopic } from "../Tutorials";
 import { Confetti } from "../physical";
 import { playSfx } from "../audio";
+import {
+  getBotRoster,
+  PlayerIdentityStrip,
+  TokenThumb,
+  useSharedProfile,
+} from "../PlayerProfileBar";
+import { TrainerAvatar } from "../trainers";
 
 function OchoCardView({
   card,
@@ -55,6 +62,12 @@ function OchoCardView({
   const bg = colDef
     ? `linear-gradient(155deg, ${colDef.hex} 0%, ${colDef.darkHex} 100%)`
     : "conic-gradient(from 45deg, #ef4444, #eab308, #16a34a, #2563eb, #ef4444)";
+  const centerImg =
+    card.color === "wild"
+      ? card.kind === "wild4"
+        ? skin.wild4ImageUrl
+        : skin.wildImageUrl
+      : colDef?.imageUrl;
 
   return (
     <button
@@ -62,15 +75,26 @@ function OchoCardView({
       disabled={!onClick}
       onClick={onClick}
       className={`card-3d relative flex shrink-0 flex-col justify-between overflow-hidden border-[3px] border-white p-1.5 text-white ${sizeCls} ${
-        card.color === "wild" || card.kind !== "num" ? "card-foil" : ""
+        card.color === "wild" || card.kind !== "num" || centerImg ? "card-foil" : ""
       } ${playable ? "card-3d-interactive ring-2 ring-[#ffcb05] cursor-pointer" : "cursor-default"}`}
       style={{ background: bg }}
     >
-      <span className="font-display text-left text-xs font-black leading-none drop-shadow">{card.label}</span>
-      <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full border-2 border-white/65 bg-black/25 font-display text-2xl font-black drop-shadow">
-        {card.color === "wild" && card.kind === "wild" ? skin.wildIcon : card.label}
+      <span className="font-display relative z-10 text-left text-xs font-black leading-none drop-shadow">{card.label}</span>
+      <span className="relative z-10 mx-auto flex h-12 w-12 items-center justify-center rounded-full border-2 border-white/65 bg-black/25 font-display text-2xl font-black drop-shadow">
+        {centerImg ? (
+          <img
+            src={centerImg}
+            alt={colDef?.name ?? card.label}
+            className="h-11 w-11 object-contain drop-shadow-[0_3px_4px_rgba(0,0,0,0.45)]"
+            draggable={false}
+          />
+        ) : card.color === "wild" && card.kind === "wild" ? (
+          skin.wildIcon
+        ) : (
+          card.label
+        )}
       </span>
-      <span className="flex items-center justify-between text-[10px] font-black leading-none">
+      <span className="relative z-10 flex items-center justify-between text-[10px] font-black leading-none">
         <span>{colDef?.icon ?? skin.wildIcon}</span>
         <span>{card.label}</span>
       </span>
@@ -231,15 +255,16 @@ export function OchoGame({
   onOpenTutorial?: (topic: TutorialTopic) => void;
   sfxOn?: boolean;
 }) {
+  const [profile, setProfile] = useSharedProfile();
   const [skins, setSkins] = useState<OchoSkinDef[]>(() => getAllOchoSkins());
   useEffect(() => subscribePacks(() => setSkins(getAllOchoSkins())), []);
 
   const [view, setView] = useState<"submenu" | "play" | "editor">("submenu");
   const [tvMode, setTvMode] = useState(false);
   const [skinId, setSkinId] = useState<string>(skins[0]?.id ?? "ocho_classic");
-  const [playerName, setPlayerName] = useState("Jugador 1");
   const [playerCount, setPlayerCount] = useState(4);
   const [game, setGame] = useState<OchoState | null>(null);
+  const bots = useMemo(() => getBotRoster(skinId.includes("pokemon") || profile.tokenDex > 0), [skinId, profile.tokenDex]);
 
   const activeSkin = useMemo(() => skins.find((s) => s.id === skinId) ?? skins[0]!, [skins, skinId]);
 
@@ -264,7 +289,7 @@ export function OchoGame({
   }, [tvMode]);
 
   const start = () => {
-    setGame(createOchoState(playerCount, playerName));
+    setGame(createOchoState(playerCount, profile.name));
     if (sfxOn) playSfx("card");
     setView("play");
   };
@@ -316,12 +341,16 @@ export function OchoGame({
             </div>
           </div>
 
-          <div className="mt-5 grid gap-3 rounded-2xl border border-white/15 bg-black/35 p-4 sm:grid-cols-3">
+          <div className="mt-4">
+            <PlayerIdentityStrip profile={profile} onChange={setProfile} />
+          </div>
+
+          <div className="mt-3 grid gap-3 rounded-2xl border border-white/15 bg-black/35 p-4 sm:grid-cols-3">
             <label className="block">
               <span className="text-[11px] font-extrabold text-slate-300">Tu nombre</span>
               <input
-                value={playerName}
-                onChange={(e) => setPlayerName(e.target.value)}
+                value={profile.name}
+                onChange={(e) => setProfile({ ...profile, name: e.target.value })}
                 className="mt-1 w-full rounded-xl border border-white/20 bg-[#16213a] px-3 py-2 text-sm font-bold text-white"
               />
             </label>
@@ -454,21 +483,32 @@ export function OchoGame({
             minHeight: tvMode ? "calc(100vh - 96px)" : "510px",
           }}
         >
-          {/* Rivales */}
+          {/* Rivales con Avatar de Entrenador y Ficha 3D */}
           <div className="flex flex-wrap justify-center gap-2.5">
-            {game.players.slice(1).map((p) => (
-              <div
-                key={p.id}
-                className={`rounded-2xl border-2 px-3.5 py-2 ${
-                  actor.id === p.id && !game.winnerId ? "scale-105 border-[#ffcb05] bg-black/60" : "border-white/15 bg-black/35"
-                }`}
-              >
-                <p className="text-xs font-extrabold">{p.name}</p>
-                <p className="font-pixel mt-1 text-[10px] text-[#ffcb05]">
-                  🃏 {p.hand.length} {p.hand.length === 1 ? "¡OCHO!" : "cartas"}
-                </p>
-              </div>
-            ))}
+            {game.players.slice(1).map((p, idx) => {
+              const meta = bots[idx % bots.length]!;
+              return (
+                <div
+                  key={p.id}
+                  className={`flex items-center gap-2.5 rounded-2xl border-2 px-3 py-2 ${
+                    actor.id === p.id && !game.winnerId ? "scale-105 border-[#ffcb05] bg-black/60" : "border-white/15 bg-black/35"
+                  }`}
+                >
+                  <div className="relative flex items-center">
+                    <TrainerAvatar trainerId={meta.trainerId} size={34} />
+                    <span className="-ml-2 mt-3">
+                      <TokenThumb dex={meta.tokenDex} size={20} />
+                    </span>
+                  </div>
+                  <div>
+                    <p className="text-xs font-extrabold">{meta.name}</p>
+                    <p className="font-pixel mt-0.5 text-[10px] text-[#ffcb05]">
+                      🃏 {p.hand.length} {p.hand.length === 1 ? "¡OCHO!" : "cartas"}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
           {/* Centro: Mazo + Carta Superior + Color Activo + Sentido */}

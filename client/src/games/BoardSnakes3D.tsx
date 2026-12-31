@@ -1,7 +1,9 @@
-// Tablero 3D Real (Three.js PBR) para Serpientes y Escaleras 3D:
-// Comparte el mismo motor gráfico, iluminación RoomEnvironment, mesa de madera,
-// remaches dorados y fichas 3D esculpidas que Monopoly 3D, con escaleras de madera 3D
-// y serpientes 3D curvas con ojos y rayas construidas en tiempo real.
+// Tablero 3D Real (Three.js PBR) para Serpientes y Escaleras 3D — Misma calidad consola que Monopoly 3D:
+// - Skybox 360° dinámico (Estadio, Atardecer, Sala, Noche) + partículas doradas flotantes
+// - Mesa de madera PBR con moldura dorada, remaches y diorama 3D (montañas nevadas, pinos multicapa, nubes 3D y cristales)
+// - Escaleras de madera 3D detalladas con tapetes luminosos y serpientes 3D esculpidas con ojos, lengua bífida y anillos
+// - Modelos 3D REALES (.glb Draco) de TODOS los 1,025 Pokémon animados (AnimationMixer + ProceduralRig) o fichas clásicas 3D
+// - Dado 3D físico girando sobre la mesa con onda expansiva al aterrizar
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -9,8 +11,23 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { tileGridCoord, type SnakesState } from "./snakesEngine";
 import type { SnakesSkinDef } from "../packs";
-import { buildClassicToken3D } from "../pokemon3d";
-import type { TokenFinishPref } from "../boardTheme";
+import {
+  buildClassicToken3D,
+  buildLoadingPokeball,
+  instantiatePokemon3D,
+  loadPokemonGltf,
+  type ProceduralRig,
+} from "../pokemon3d";
+import { buildDetailedMountain, buildDetailedTree, buildGymBeacon } from "../boardProps3D";
+import type { SceneBg, TokenFinishPref } from "../boardTheme";
+
+function seededRandom(seed: number) {
+  let s = seed;
+  return () => {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
 
 function tileWorldPos(tile: number, gridSize: number, tileSize: number): THREE.Vector3 {
   const { row, col } = tileGridCoord(tile, gridSize);
@@ -20,14 +37,134 @@ function tileWorldPos(tile: number, gridSize: number, tileSize: number): THREE.V
   return new THREE.Vector3(x, 0.06, z);
 }
 
+function makeWoodTexture(): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext("2d")!;
+  const grad = ctx.createLinearGradient(0, 0, 512, 512);
+  grad.addColorStop(0, "#5c3920");
+  grad.addColorStop(0.5, "#74492b");
+  grad.addColorStop(1, "#4d2f1a");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 95; i++) {
+    ctx.strokeStyle = i % 2 ? "rgba(35,18,6,0.22)" : "rgba(255,214,158,0.09)";
+    ctx.lineWidth = 2 + (i % 4);
+    ctx.beginPath();
+    ctx.moveTo(0, i * 5.6);
+    ctx.bezierCurveTo(170, i * 5.6 + Math.sin(i) * 14, 340, i * 5.6 - Math.cos(i) * 14, 512, i * 5.6);
+    ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2, 2);
+  return tex;
+}
+
+function makeSkyboxTexture(bg: SceneBg): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 1024;
+  c.height = 512;
+  const ctx = c.getContext("2d")!;
+  const rand = seededRandom(bg.length * 919 + 17);
+  const grad = ctx.createLinearGradient(0, 0, 0, 512);
+  if (bg === "stadium") {
+    grad.addColorStop(0, "#0f3a7a");
+    grad.addColorStop(0.45, "#3483d4");
+    grad.addColorStop(0.6, "#93c9f5");
+    grad.addColorStop(0.68, "#1e3252");
+    grad.addColorStop(1, "#0b1426");
+  } else if (bg === "sunset") {
+    grad.addColorStop(0, "#24194d");
+    grad.addColorStop(0.34, "#872f5f");
+    grad.addColorStop(0.54, "#f07c43");
+    grad.addColorStop(0.64, "#ffd175");
+    grad.addColorStop(1, "#18101c");
+  } else if (bg === "lounge") {
+    grad.addColorStop(0, "#2a2018");
+    grad.addColorStop(0.5, "#59412d");
+    grad.addColorStop(1, "#1c140e");
+  } else {
+    grad.addColorStop(0, "#05091a");
+    grad.addColorStop(0.5, "#11204b");
+    grad.addColorStop(1, "#060b1c");
+  }
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 1024, 512);
+
+  if (bg === "night") {
+    for (let i = 0; i < 200; i++) {
+      ctx.fillStyle = `rgba(255,255,255,${0.35 + rand() * 0.65})`;
+      ctx.beginPath();
+      ctx.arc(rand() * 1024, rand() * 270, 0.8 + rand() * 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else {
+    for (let i = 0; i < 18; i++) {
+      ctx.fillStyle = bg === "sunset" ? "rgba(255,215,165,0.2)" : "rgba(255,255,255,0.22)";
+      ctx.beginPath();
+      ctx.ellipse(rand() * 1024, 70 + rand() * 160, 50 + rand() * 110, 16 + rand() * 22, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeDieTexture(value: number): THREE.CanvasTexture {
+  const S = 192;
+  const c = document.createElement("canvas");
+  c.width = S;
+  c.height = S;
+  const ctx = c.getContext("2d")!;
+  ctx.fillStyle = "#fffdf7";
+  ctx.fillRect(0, 0, S, S);
+  const pips: Record<number, [number, number][]> = {
+    1: [[1, 1]],
+    2: [[0, 0], [2, 2]],
+    3: [[0, 0], [1, 1], [2, 2]],
+    4: [[0, 0], [0, 2], [2, 0], [2, 2]],
+    5: [[0, 0], [0, 2], [1, 1], [2, 0], [2, 2]],
+    6: [[0, 0], [0, 2], [1, 0], [1, 2], [2, 0], [2, 2]],
+  };
+  ctx.fillStyle = value === 1 ? "#e3350d" : "#1b2a4a";
+  for (const [r, col] of pips[value] ?? []) {
+    ctx.beginPath();
+    ctx.arc(42 + col * 54, 42 + r * 54, value === 1 ? 26 : 20, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function dieQuaternion(value: number): THREE.Quaternion {
+  const e = new THREE.Euler();
+  switch (value) {
+    case 1: e.set(0, 0, 0); break;
+    case 6: e.set(Math.PI, 0, 0); break;
+    case 2: e.set(-Math.PI / 2, 0, 0); break;
+    case 5: e.set(Math.PI / 2, 0, 0); break;
+    case 3: e.set(0, 0, Math.PI / 2); break;
+    default: e.set(0, 0, -Math.PI / 2); break;
+  }
+  return new THREE.Quaternion().setFromEuler(e);
+}
+
 function makeSnakesBoardTexture(state: SnakesState, skin: SnakesSkinDef): THREE.CanvasTexture {
-  const size = 1024;
+  const size = 1280;
   const c = document.createElement("canvas");
   c.width = size;
   c.height = size;
   const ctx = c.getContext("2d")!;
   const n = state.gridSize;
   const cell = size / n;
+  const isPokemonTheme = skin.id.includes("pokemon");
+  const linkFromMap = new Map(state.links.map((l) => [l.from, l]));
+  const linkToMap = new Map(state.links.map((l) => [l.to, l]));
 
   for (let t = 1; t <= state.maxTile; t++) {
     const { row, col } = tileGridCoord(t, n);
@@ -37,33 +174,107 @@ function makeSnakesBoardTexture(state: SnakesState, skin: SnakesSkinDef): THREE.
     const isStart = t === 1;
     const isEnd = t === state.maxTile;
 
-    ctx.fillStyle = isEnd ? skin.tileAccent : isStart ? "#22c55e" : isAlt ? skin.tileA : skin.tileB;
+    const tileGrad = ctx.createLinearGradient(x, y, x + cell, y + cell);
+    if (isEnd) {
+      tileGrad.addColorStop(0, "#fef08a");
+      tileGrad.addColorStop(1, skin.tileAccent);
+    } else if (isStart) {
+      tileGrad.addColorStop(0, "#4ade80");
+      tileGrad.addColorStop(1, "#16a34a");
+    } else {
+      const base = isAlt ? skin.tileA : skin.tileB;
+      tileGrad.addColorStop(0, base);
+      tileGrad.addColorStop(1, base);
+    }
+    ctx.fillStyle = tileGrad;
     ctx.fillRect(x, y, cell, cell);
-    ctx.strokeStyle = "rgba(15,23,42,0.28)";
-    ctx.lineWidth = 3;
-    ctx.strokeRect(x, y, cell, cell);
 
-    // Número de casilla
+    // Brillo interior suave + borde biselado
+    ctx.fillStyle = "rgba(255,255,255,0.14)";
+    ctx.fillRect(x + 3, y + 3, cell - 6, cell * 0.24);
+    ctx.strokeStyle = "rgba(15,23,42,0.3)";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(x + 1.5, y + 1.5, cell - 3, cell - 3);
+
+    // Marca de agua Poké Ball o estrella sutil en casillas especiales
+    if (isPokemonTheme && t % 5 === 0 && !isEnd) {
+      ctx.save();
+      ctx.globalAlpha = 0.16;
+      const cx = x + cell * 0.56;
+      const cy = y + cell * 0.56;
+      const r = cell * 0.28;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, Math.PI, 0);
+      ctx.fillStyle = "#e3350d";
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.fillStyle = "#1b2a4a";
+      ctx.fillRect(cx - r, cy - r * 0.12, r * 2, r * 0.24);
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 0.3, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Indicador luminoso en bases de escalera y cabezas de serpiente
+    const outLink = linkFromMap.get(t);
+    const inLink = linkToMap.get(t);
+    if (outLink) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x + cell * 0.5, y + cell * 0.56, cell * 0.32, 0, Math.PI * 2);
+      ctx.fillStyle = outLink.kind === "ladder" ? "rgba(34,197,94,0.28)" : "rgba(239,68,68,0.28)";
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = outLink.kind === "ladder" ? "#16a34a" : "#dc2626";
+      ctx.stroke();
+      ctx.restore();
+    } else if (inLink) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x + cell * 0.5, y + cell * 0.56, cell * 0.24, 0, Math.PI * 2);
+      ctx.fillStyle = inLink.kind === "ladder" ? "rgba(250,204,21,0.32)" : "rgba(148,163,184,0.24)";
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Flecha sutil indicando dirección zig-zag del recorrido
+    if (t < state.maxTile) {
+      const nxt = tileGridCoord(t + 1, n);
+      const arrow = nxt.row > row ? "▲" : nxt.col > col ? "▸" : "◂";
+      ctx.fillStyle = "rgba(15,23,42,0.22)";
+      ctx.font = `800 ${Math.round(cell * 0.18)}px system-ui`;
+      ctx.textAlign = "right";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(arrow, x + cell - cell * 0.08, y + cell - cell * 0.06);
+    }
+
+    // Número de casilla nítido
     const darkBg = skin.tileA.startsWith("#1") || skin.tileA.startsWith("#0");
-    ctx.fillStyle = isEnd || isStart ? "#0f172a" : darkBg ? "#f8fafc" : "#1e293b";
-    ctx.font = `800 ${Math.round(cell * 0.34)}px "Baloo 2", system-ui, sans-serif`;
+    ctx.fillStyle = isEnd || isStart ? "#0f172a" : darkBg ? "#f8fafc" : "#1b2a4a";
+    ctx.font = `800 ${Math.round(cell * 0.3)}px "Baloo 2", system-ui, sans-serif`;
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
-    ctx.fillText(String(t), x + cell * 0.1, y + cell * 0.08);
+    ctx.fillText(String(t), x + cell * 0.1, y + cell * 0.07);
 
     if (isStart) {
-      ctx.font = `800 ${Math.round(cell * 0.24)}px system-ui`;
-      ctx.fillText("INICIO", x + cell * 0.1, y + cell * 0.62);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `800 ${Math.round(cell * 0.2)}px "Baloo 2", system-ui`;
+      ctx.fillText("SALIDA", x + cell * 0.1, y + cell * 0.65);
     } else if (isEnd) {
-      ctx.font = `800 ${Math.round(cell * 0.34)}px system-ui`;
+      ctx.font = `800 ${Math.round(cell * 0.36)}px system-ui`;
       ctx.textAlign = "center";
-      ctx.fillText("👑", x + cell * 0.5, y + cell * 0.48);
+      ctx.fillText("👑", x + cell * 0.5, y + cell * 0.45);
     }
   }
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
+  tex.anisotropy = 8;
   return tex;
 }
 
@@ -72,36 +283,45 @@ function buildLadder3D(from: THREE.Vector3, to: THREE.Vector3, colorHex: string)
   const dir = new THREE.Vector3().subVectors(to, from);
   const len = dir.length();
   const mid = new THREE.Vector3().addVectors(from, to).multiplyScalar(0.5);
-  const perp = new THREE.Vector3(-dir.z, 0, dir.x).normalize().multiplyScalar(0.16);
+  const perp = new THREE.Vector3(-dir.z, 0, dir.x).normalize().multiplyScalar(0.18);
 
   const woodMat = new THREE.MeshPhysicalMaterial({
     color: new THREE.Color(colorHex),
-    roughness: 0.42,
-    metalness: 0.08,
-    clearcoat: 0.35,
+    roughness: 0.36,
+    metalness: 0.12,
+    clearcoat: 0.45,
   });
+  const capMat = new THREE.MeshStandardMaterial({ color: 0xf5c542, metalness: 0.85, roughness: 0.24 });
 
-  const railGeo = new THREE.CylinderGeometry(0.042, 0.042, len, 10);
+  const railGeo = new THREE.CylinderGeometry(0.052, 0.052, len, 12);
+  const capGeo = new THREE.SphereGeometry(0.06, 10, 8);
   const up = new THREE.Vector3(0, 1, 0);
   const quat = new THREE.Quaternion().setFromUnitVectors(up, dir.clone().normalize());
 
   for (const sign of [-1, 1]) {
     const rail = new THREE.Mesh(railGeo, woodMat);
     rail.position.copy(mid).addScaledVector(perp, sign);
-    rail.position.y = 0.14;
+    rail.position.y = 0.16;
     rail.quaternion.copy(quat);
     rail.castShadow = true;
     group.add(rail);
+
+    for (const endPt of [from, to]) {
+      const cap = new THREE.Mesh(capGeo, capMat);
+      cap.position.copy(endPt).addScaledVector(perp, sign);
+      cap.position.y = 0.16;
+      group.add(cap);
+    }
   }
 
-  const rungs = Math.max(3, Math.floor(len / 0.42));
-  const rungGeo = new THREE.CylinderGeometry(0.028, 0.028, 0.34, 8);
+  const rungs = Math.max(4, Math.floor(len / 0.38));
+  const rungGeo = new THREE.CylinderGeometry(0.032, 0.032, 0.38, 10);
   const rungQuat = new THREE.Quaternion().setFromUnitVectors(up, perp.clone().normalize());
   for (let i = 1; i < rungs; i++) {
     const t = i / rungs;
     const p = new THREE.Vector3().lerpVectors(from, to, t);
     const rung = new THREE.Mesh(rungGeo, woodMat);
-    rung.position.set(p.x, 0.14, p.z);
+    rung.position.set(p.x, 0.16, p.z);
     rung.quaternion.copy(rungQuat);
     rung.castShadow = true;
     group.add(rung);
@@ -121,31 +341,37 @@ function buildSnake3D(
   const perp = new THREE.Vector3(-dir.z, 0, dir.x).normalize();
 
   const pts: THREE.Vector3[] = [];
-  const segs = 7;
+  const segs = 9;
   for (let i = 0; i <= segs; i++) {
     const t = i / segs;
     const p = new THREE.Vector3().lerpVectors(from, to, t);
-    const wave = Math.sin(t * Math.PI * 2.5 + seed) * 0.34 * Math.sin(t * Math.PI);
+    const wave = Math.sin(t * Math.PI * 3.0 + seed) * 0.36 * Math.sin(t * Math.PI);
     p.addScaledVector(perp, wave);
-    p.y = 0.13 + Math.sin(t * Math.PI) * 0.08;
+    p.y = 0.14 + Math.sin(t * Math.PI) * 0.11;
     pts.push(p);
   }
   const curve = new THREE.CatmullRomCurve3(pts);
-  const tubeGeo = new THREE.TubeGeometry(curve, 32, 0.085, 10, false);
+  const tubeGeo = new THREE.TubeGeometry(curve, 40, 0.1, 12, false);
   const bodyMat = new THREE.MeshPhysicalMaterial({
     color: new THREE.Color(primaryHex),
-    roughness: 0.32,
-    clearcoat: 0.6,
+    roughness: 0.28,
+    clearcoat: 0.72,
+    clearcoatRoughness: 0.18,
   });
   const body = new THREE.Mesh(tubeGeo, bodyMat);
   body.castShadow = true;
   group.add(body);
 
-  // Anillos decorativos de color a lo largo de la serpiente
-  const stripeMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(stripeHex), roughness: 0.4 });
-  const ringGeo = new THREE.TorusGeometry(0.088, 0.022, 8, 14);
-  for (let i = 1; i <= 5; i++) {
-    const u = i / 6;
+  // Anillos de escamas brillantes
+  const stripeMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color(stripeHex),
+    roughness: 0.3,
+    metalness: 0.2,
+    clearcoat: 0.5,
+  });
+  const ringGeo = new THREE.TorusGeometry(0.104, 0.025, 8, 16);
+  for (let i = 1; i <= 7; i++) {
+    const u = i / 8;
     const pos = curve.getPoint(u);
     const tan = curve.getTangent(u);
     const ring = new THREE.Mesh(ringGeo, stripeMat);
@@ -154,63 +380,110 @@ function buildSnake3D(
     group.add(ring);
   }
 
-  // Cabeza esculpida en el origen (from) con ojos brillantes
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 12), bodyMat);
-  head.position.copy(from).setY(0.18);
-  head.scale.set(1.1, 0.85, 1.3);
-  head.castShadow = true;
-  group.add(head);
+  // Cabeza esculpida mirando en dirección contraria al cuerpo + ojos dorados + lengua roja bífida
+  const headGroup = new THREE.Group();
+  headGroup.position.copy(from).setY(0.2);
+  const startTan = curve.getTangent(0);
+  headGroup.rotation.y = Math.atan2(-startTan.x, -startTan.z);
+
+  const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.165, 16, 12), bodyMat);
+  cranium.scale.set(1.15, 0.78, 1.38);
+  cranium.castShadow = true;
+  headGroup.add(cranium);
 
   const eyeMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
   const pupilMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
   for (const s of [-1, 1]) {
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 8), eyeMat);
-    eye.position.set(from.x + s * 0.075, 0.24, from.z + 0.07);
-    const pup = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 6), pupilMat);
-    pup.position.set(from.x + s * 0.078, 0.25, from.z + 0.095);
-    group.add(eye, pup);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 8), eyeMat);
+    eye.position.set(s * 0.09, 0.065, 0.09);
+    const pup = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 6), pupilMat);
+    pup.position.set(s * 0.094, 0.07, 0.125);
+    headGroup.add(eye, pup);
   }
 
+  const tongueMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+  const tongueStem = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.014, 0.14), tongueMat);
+  tongueStem.position.set(0, -0.02, 0.25);
+  headGroup.add(tongueStem);
+
+  group.add(headGroup);
   return group;
+}
+
+function buildFloatingCloud(scale = 1): THREE.Group {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, transparent: true, opacity: 0.88 });
+  for (const [x, y, z, r] of [
+    [0, 0, 0, 0.34],
+    [-0.28, -0.04, 0.04, 0.24],
+    [0.28, -0.03, -0.03, 0.25],
+    [0.08, 0.12, 0.06, 0.22],
+  ] as const) {
+    const puff = new THREE.Mesh(new THREE.SphereGeometry(r * scale, 10, 8), mat);
+    puff.position.set(x * scale, y * scale, z * scale);
+    g.add(puff);
+  }
+  return g;
 }
 
 interface TokenVisual {
   group: THREE.Group;
+  modelSlot: THREE.Group;
   ring: THREE.Mesh;
+  beacon: THREE.Mesh;
   currentPos: THREE.Vector3;
-  targetPos: THREE.Vector3;
+  queue: THREE.Vector3[];
+  mixer: THREE.AnimationMixer | null;
+  idleAction: THREE.AnimationAction | null;
+  walkAction: THREE.AnimationAction | null;
+  rig: ProceduralRig | null;
+  isWalkingClip: boolean;
+  isLoadingBall: boolean;
+  idlePhase: number;
+  baseY: number;
   dispose: () => void;
 }
 
 export function BoardSnakes3D({
   state,
   skin,
+  sceneBg = "stadium",
   tokenFinish = "plastic",
   className = "",
 }: {
   state: SnakesState;
   skin: SnakesSkinDef;
+  sceneBg?: SceneBg;
   tokenFinish?: TokenFinishPref;
   className?: string;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const tokensRef = useRef<Map<string, TokenVisual>>(new Map());
+  const dieRef = useRef<{
+    group: THREE.Group;
+    ripple: THREE.Mesh;
+    anim: { start: number; from: THREE.Quaternion; to: THREE.Quaternion } | null;
+    rippleStart: number;
+    lastSeq: number;
+  } | null>(null);
   const stateRef = useRef(state);
   stateRef.current = state;
 
-  const boardWorldSize = 9.2;
+  const boardWorldSize = 9.4;
   const tileSize = boardWorldSize / state.gridSize;
+  const playersKey = state.players.map((p) => `${p.id}:${p.tokenDex}`).join("|");
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
+    let disposed = false;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.1;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.domElement.style.width = "100%";
     renderer.domElement.style.height = "100%";
@@ -218,110 +491,341 @@ export function BoardSnakes3D({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(skin.feltBg);
-
     const pmrem = new THREE.PMREMGenerator(renderer);
     const roomEnv = new RoomEnvironment();
     const envRT = pmrem.fromScene(roomEnv, 0.04);
     roomEnv.dispose();
     scene.environment = envRT.texture;
-    scene.environmentIntensity = 0.45;
+    scene.environmentIntensity = 0.48;
 
-    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
-    camera.position.set(0, 9.8, 9.2);
+    // Skybox 360° dinámico
+    const skyTex = makeSkyboxTexture(sceneBg);
+    const skyMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(68, 24, 16),
+      new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide }),
+    );
+    scene.add(skyMesh);
+
+    const camera = new THREE.PerspectiveCamera(41, 1, 0.1, 150);
+    camera.position.set(0, 10.6, 10.2);
 
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(0, 0, 0.2);
+    controls.target.set(0, 0, 0.1);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
     controls.enablePan = false;
-    controls.minDistance = 6;
-    controls.maxDistance = 20;
+    controls.minDistance = 6.2;
+    controls.maxDistance = 22;
     controls.maxPolarAngle = 1.25;
 
-    scene.add(new THREE.HemisphereLight(0xdff2ff, 0x3b2a1a, 1.0));
-    const sun = new THREE.DirectionalLight(0xfff5e4, 2.2);
-    sun.position.set(7, 14, 7);
+    // Iluminación estudio 3 puntos igual que Monopoly 3D
+    const hemi = new THREE.HemisphereLight(
+      sceneBg === "night" ? 0x8bb6ff : sceneBg === "sunset" ? 0xffcaa0 : 0xe3f4ff,
+      0x403122,
+      sceneBg === "night" ? 0.72 : 1.05,
+    );
+    scene.add(hemi);
+    const sun = new THREE.DirectionalLight(sceneBg === "sunset" ? 0xffba78 : 0xfff6e5, 2.25);
+    sun.position.set(8, 15, 7);
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
-    sun.shadow.camera.left = -8;
-    sun.shadow.camera.right = 8;
-    sun.shadow.camera.top = 8;
-    sun.shadow.camera.bottom = -8;
+    sun.shadow.camera.left = -9;
+    sun.shadow.camera.right = 9;
+    sun.shadow.camera.top = 9;
+    sun.shadow.camera.bottom = -9;
+    sun.shadow.bias = -0.0004;
     scene.add(sun);
+    const fill = new THREE.DirectionalLight(0x7cc4ff, 0.72);
+    fill.position.set(-8, 7, -6);
+    scene.add(fill);
 
-    // Mesa + marco de lujo 3D igual que Monopoly 3D
-    const base = new THREE.Mesh(
-      new RoundedBoxGeometry(boardWorldSize + 0.7, 0.42, boardWorldSize + 0.7, 3, 0.1),
-      new THREE.MeshStandardMaterial({ color: new THREE.Color(skin.frameColor), roughness: 0.38, metalness: 0.25 }),
+    // Partículas ambientales doradas flotantes
+    const pRand = seededRandom(5512);
+    const pCount = 72;
+    const pPos = new Float32Array(pCount * 3);
+    for (let i = 0; i < pCount; i++) {
+      pPos[i * 3] = (pRand() - 0.5) * 16;
+      pPos[i * 3 + 1] = 0.7 + pRand() * 5.8;
+      pPos[i * 3 + 2] = (pRand() - 0.5) * 16;
+    }
+    const pGeo = new THREE.BufferGeometry();
+    pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
+    const particles = new THREE.Points(
+      pGeo,
+      new THREE.PointsMaterial({
+        color: 0xffe58f,
+        size: 0.14,
+        transparent: true,
+        opacity: 0.55,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      }),
     );
-    base.position.y = -0.17;
+    scene.add(particles);
+
+    // Mesa de madera de lujo + marco biselado con moldura dorada y remaches
+    const woodTex = makeWoodTexture();
+    const table = new THREE.Mesh(
+      new RoundedBoxGeometry(boardWorldSize + 4.4, 0.6, boardWorldSize + 4.4, 4, 0.18),
+      new THREE.MeshPhysicalMaterial({ map: woodTex, roughness: 0.5, clearcoat: 0.35 }),
+    );
+    table.position.y = -0.44;
+    table.receiveShadow = true;
+    scene.add(table);
+
+    const base = new THREE.Mesh(
+      new RoundedBoxGeometry(boardWorldSize + 0.64, 0.34, boardWorldSize + 0.64, 3, 0.08),
+      new THREE.MeshStandardMaterial({ color: new THREE.Color(skin.frameColor), roughness: 0.35, metalness: 0.25 }),
+    );
+    base.position.y = -0.14;
     base.receiveShadow = true;
     base.castShadow = true;
     scene.add(base);
 
     const goldRim = new THREE.Mesh(
-      new RoundedBoxGeometry(boardWorldSize + 0.78, 0.07, boardWorldSize + 0.78, 2, 0.02),
-      new THREE.MeshStandardMaterial({ color: 0xf5c542, metalness: 0.85, roughness: 0.25 }),
+      new RoundedBoxGeometry(boardWorldSize + 0.74, 0.07, boardWorldSize + 0.74, 2, 0.02),
+      new THREE.MeshStandardMaterial({ color: 0xf5c542, metalness: 0.86, roughness: 0.22 }),
     );
-    goldRim.position.y = -0.22;
+    goldRim.position.y = -0.19;
     scene.add(goldRim);
 
+    const studGeo = new THREE.SphereGeometry(0.11, 12, 10);
+    const studMat = new THREE.MeshStandardMaterial({ color: 0xffcb05, metalness: 0.88, roughness: 0.2 });
+    const halfE = boardWorldSize / 2 + 0.24;
+    for (const [sx, sz] of [[-halfE, -halfE], [halfE, -halfE], [-halfE, halfE], [halfE, halfE]] as const) {
+      const stud = new THREE.Mesh(studGeo, studMat);
+      stud.position.set(sx, 0.05, sz);
+      scene.add(stud);
+    }
+
+    // Diorama 3D alrededor del tablero (montañas nevadas, pinos, balizas y nubes flotantes)
+    const isNeon = skin.id.includes("neon");
+    const mtnRegion = isNeon ? "paldea" : "kanto";
+    const beacons: THREE.Mesh[] = [];
+    for (const [mx, mz, mh, seed] of [
+      [-5.9, -4.6, 1.35, 1.1],
+      [-5.5, -3.1, 0.95, 2.4],
+      [5.9, -4.5, 1.4, 3.7],
+      [5.6, -2.9, 0.9, 4.9],
+    ] as const) {
+      const mtn = buildDetailedMountain(mh * 0.78, mh, seed, mtnRegion);
+      mtn.position.set(mx, -0.14, mz);
+      scene.add(mtn);
+    }
+    for (const [tx, tz, sc, seed] of [
+      [-5.9, -1.2, 1.25, 1.2],
+      [-5.7, 0.4, 1.1, 2.1],
+      [-6.0, 2.1, 1.3, 3.3],
+      [-5.8, 3.8, 1.15, 4.2],
+      [5.9, -1.1, 1.25, 5.1],
+      [6.0, 0.8, 1.15, 6.2],
+      [5.8, 2.5, 1.25, 7.3],
+    ] as const) {
+      const tree = buildDetailedTree(sc, seed);
+      tree.position.set(tx, -0.14, tz);
+      scene.add(tree);
+    }
+    for (const [bx, bz, col] of [
+      [-5.7, 5.1, 0x22c55e],
+      [5.7, -5.4, 0xfacc15],
+    ] as const) {
+      const b = buildGymBeacon(col);
+      b.group.position.set(bx, -0.14, bz);
+      scene.add(b.group);
+      beacons.push(b.gem);
+    }
+    const clouds: THREE.Group[] = [];
+    for (const [cx, cy, cz, sc] of [
+      [-3.8, 3.2, -4.8, 1.15],
+      [3.6, 3.5, -4.2, 1.05],
+      [0.4, 3.8, -5.3, 1.25],
+    ] as const) {
+      const cl = buildFloatingCloud(sc);
+      cl.position.set(cx, cy, cz);
+      scene.add(cl);
+      clouds.push(cl);
+    }
+
+    // Tablero ilustrado de alta resolución
     const boardTex = makeSnakesBoardTexture(stateRef.current, skin);
     const boardPlane = new THREE.Mesh(
       new THREE.PlaneGeometry(boardWorldSize, boardWorldSize),
-      new THREE.MeshPhysicalMaterial({ map: boardTex, roughness: 0.55, clearcoat: 0.25 }),
+      new THREE.MeshPhysicalMaterial({ map: boardTex, roughness: 0.52, clearcoat: 0.25 }),
     );
     boardPlane.rotation.x = -Math.PI / 2;
-    boardPlane.position.y = 0.05;
+    boardPlane.position.y = 0.04;
     boardPlane.receiveShadow = true;
     scene.add(boardPlane);
 
-    // Construir escaleras y serpientes 3D reales
+    // Escaleras y serpientes 3D esculpidas
     stateRef.current.links.forEach((link, idx) => {
       const pFrom = tileWorldPos(link.from, stateRef.current.gridSize, tileSize);
       const pTo = tileWorldPos(link.to, stateRef.current.gridSize, tileSize);
       if (link.kind === "ladder") {
         scene.add(buildLadder3D(pFrom, pTo, skin.ladderColor));
       } else {
-        scene.add(buildSnake3D(pFrom, pTo, skin.snakePrimary, skin.snakeStripe, idx * 1.7));
+        scene.add(buildSnake3D(pFrom, pTo, skin.snakePrimary, skin.snakeStripe, idx * 1.9));
       }
     });
 
-    // Fichas 3D de los jugadores
+    // Dado 3D físico en la charola lateral derecha + onda expansiva al aterrizar
+    const dieFaceValues = [3, 4, 1, 6, 2, 5];
+    const dieMaterials = dieFaceValues.map(
+      (v) => new THREE.MeshPhysicalMaterial({ map: makeDieTexture(v), roughness: 0.22, clearcoat: 0.65 }),
+    );
+    const dieMesh = new THREE.Mesh(new RoundedBoxGeometry(0.86, 0.86, 0.86, 3, 0.12), dieMaterials);
+    dieMesh.castShadow = true;
+    const dieGroup = new THREE.Group();
+    dieGroup.add(dieMesh);
+    dieGroup.position.set(5.9, 0.34, 4.1);
+    scene.add(dieGroup);
+
+    const ripple = new THREE.Mesh(
+      new THREE.RingGeometry(0.42, 0.58, 32),
+      new THREE.MeshBasicMaterial({
+        color: 0xffcb05,
+        transparent: true,
+        opacity: 0,
+        side: THREE.DoubleSide,
+      }),
+    );
+    ripple.rotation.x = -Math.PI / 2;
+    ripple.position.set(5.9, -0.1, 4.1);
+    scene.add(ripple);
+
+    dieRef.current = {
+      group: dieGroup,
+      ripple,
+      anim: null,
+      rippleStart: 0,
+      lastSeq: stateRef.current.rollSeq,
+    };
+
+    // Fichas 3D REALES (Pokémon .glb animados O fichas clásicas 3D)
     const tokenMap = new Map<string, TokenVisual>();
     stateRef.current.players.forEach((p, idx) => {
       const group = new THREE.Group();
-      const classic = buildClassicToken3D(p.tokenDex, tokenFinish, 0.62);
-      group.add(classic.root);
+
+      // Pedestal metálico delgado solo en acabado Metalizado
+      const showMetalBase = tokenFinish === "metal";
+      if (showMetalBase) {
+        const ped = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.24, 0.27, 0.07, 24),
+          new THREE.MeshPhysicalMaterial({ color: 0xb4becb, metalness: 0.94, roughness: 0.24, clearcoat: 0.5 }),
+        );
+        ped.position.y = 0.035;
+        ped.castShadow = true;
+        group.add(ped);
+      }
+
+      const shadowDisk = new THREE.Mesh(
+        new THREE.CircleGeometry(0.24, 24),
+        new THREE.MeshBasicMaterial({ color: 0x0b1222, transparent: true, opacity: 0.3, depthWrite: false }),
+      );
+      shadowDisk.rotation.x = -Math.PI / 2;
+      shadowDisk.position.y = 0.008;
+      group.add(shadowDisk);
 
       const ring = new THREE.Mesh(
-        new THREE.RingGeometry(0.24, 0.31, 24),
+        new THREE.RingGeometry(0.27, 0.33, 28),
         new THREE.MeshBasicMaterial({
           color: new THREE.Color(p.color),
           side: THREE.DoubleSide,
           transparent: true,
-          opacity: 0.85,
+          opacity: 0.78,
         }),
       );
       ring.rotation.x = -Math.PI / 2;
-      ring.position.y = 0.015;
+      ring.position.y = 0.012;
       group.add(ring);
 
+      const beacon = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.32, 0.38, 1.3, 20, 1, true),
+        new THREE.MeshBasicMaterial({
+          color: new THREE.Color(p.color),
+          transparent: true,
+          opacity: 0.16,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+        }),
+      );
+      beacon.position.y = 0.66;
+      beacon.visible = false;
+      group.add(beacon);
+
+      const modelSlot = new THREE.Group();
+      const baseY = showMetalBase ? 0.075 : 0.006;
+      modelSlot.position.y = baseY;
+      group.add(modelSlot);
+
       const startP = tileWorldPos(p.pos, stateRef.current.gridSize, tileSize);
-      const offX = ((idx % 2) - 0.5) * 0.26;
-      const offZ = (Math.floor(idx / 2) - 0.5) * 0.26;
-      startP.x += offX;
-      startP.z += offZ;
+      startP.x += ((idx % 2) - 0.5) * 0.28;
+      startP.z += (Math.floor(idx / 2) - 0.5) * 0.28;
       group.position.copy(startP);
       scene.add(group);
-      tokenMap.set(p.id, {
+
+      let cancelled = false;
+      let innerDispose = () => {};
+      const tv: TokenVisual = {
         group,
+        modelSlot,
         ring,
+        beacon,
         currentPos: startP.clone(),
-        targetPos: startP.clone(),
-        dispose: classic.dispose,
-      });
+        queue: [],
+        mixer: null,
+        idleAction: null,
+        walkAction: null,
+        rig: null,
+        isWalkingClip: false,
+        isLoadingBall: false,
+        idlePhase: idx * 1.3,
+        baseY,
+        dispose: () => {
+          cancelled = true;
+          innerDispose();
+        },
+      };
+
+      if (p.tokenDex < 0) {
+        const cl = buildClassicToken3D(p.tokenDex, tokenFinish, 0.72);
+        modelSlot.add(cl.root);
+        innerDispose = cl.dispose;
+      } else {
+        const ball = buildLoadingPokeball(0.18);
+        modelSlot.add(ball.group);
+        tv.isLoadingBall = true;
+        innerDispose = ball.dispose;
+
+        void loadPokemonGltf(p.tokenDex, { priority: true, maxBytes: 15_000_000 }).then((cached) => {
+          if (cancelled || disposed) return;
+          if (cached) {
+            const inst = instantiatePokemon3D(cached, {
+              targetHeight: 0.88,
+              finish: tokenFinish,
+              castShadow: true,
+              animate: true,
+              uniformVolume: true,
+            });
+            if (cancelled || disposed) {
+              inst.dispose();
+              return;
+            }
+            innerDispose();
+            while (modelSlot.children.length > 0) modelSlot.remove(modelSlot.children[0]!);
+            modelSlot.add(inst.root);
+            tv.mixer = inst.mixer;
+            tv.idleAction = inst.idleAction;
+            tv.walkAction = inst.walkAction;
+            tv.rig = inst.rig;
+            tv.isLoadingBall = false;
+            innerDispose = inst.dispose;
+          }
+        });
+      }
+
+      tokenMap.set(p.id, tv);
     });
     tokensRef.current = tokenMap;
 
@@ -339,6 +843,7 @@ export function BoardSnakes3D({
     const clock = new THREE.Clock();
     let raf = 0;
     const animate = () => {
+      if (disposed) return;
       raf = requestAnimationFrame(animate);
       if (document.hidden) {
         clock.getDelta();
@@ -349,18 +854,99 @@ export function BoardSnakes3D({
       const st = stateRef.current;
       const curPlayer = st.players[st.turnIdx];
 
-      for (const [id, tv] of tokenMap) {
-        const dist = tv.currentPos.distanceTo(tv.targetPos);
-        if (dist > 0.01) {
-          tv.currentPos.lerp(tv.targetPos, Math.min(1, dt * 6.5));
-          const hop = Math.sin(Math.min(1, dist) * Math.PI) * 0.45;
-          tv.group.position.set(tv.currentPos.x, 0.06 + hop, tv.currentPos.z);
-        } else {
-          const isTurn = curPlayer?.id === id && !st.winnerId;
-          const bob = isTurn ? Math.abs(Math.sin(t * 4.5)) * 0.14 : 0;
-          tv.group.position.set(tv.targetPos.x, 0.06 + bob, tv.targetPos.z);
-          tv.ring.scale.setScalar(isTurn ? 1.15 + Math.sin(t * 5) * 0.1 : 1);
+      particles.rotation.y = t * 0.04;
+      for (let i = 0; i < beacons.length; i++) {
+        beacons[i]!.rotation.y = t * 1.4 + i;
+        beacons[i]!.position.y = 0.34 + Math.sin(t * 2.2 + i) * 0.06;
+      }
+      for (let i = 0; i < clouds.length; i++) {
+        clouds[i]!.position.x += Math.sin(t * 0.3 + i * 2) * dt * 0.08;
+      }
+
+      // Animación del dado 3D
+      const dObj = dieRef.current;
+      if (dObj?.anim) {
+        const k = Math.min(1, (performance.now() - dObj.anim.start) / 680);
+        const ease = 1 - Math.pow(1 - k, 3);
+        const spin = new THREE.Quaternion().setFromAxisAngle(
+          new THREE.Vector3(1, 0.5, 0.7).normalize(),
+          (1 - ease) * Math.PI * 4,
+        );
+        dObj.group.quaternion.copy(spin.multiply(dObj.anim.from.clone().slerp(dObj.anim.to, ease)));
+        dObj.group.position.y = 0.34 + Math.sin(k * Math.PI) * 1.1;
+        if (k >= 1) {
+          dObj.group.position.y = 0.34;
+          dObj.anim = null;
+          dObj.rippleStart = performance.now();
         }
+      }
+      if (dObj && dObj.rippleStart > 0) {
+        const el = (performance.now() - dObj.rippleStart) / 750;
+        const rMat = dObj.ripple.material as THREE.MeshBasicMaterial;
+        if (el >= 1) {
+          rMat.opacity = 0;
+          dObj.rippleStart = 0;
+        } else {
+          dObj.ripple.scale.setScalar(1 + el * 3.8);
+          rMat.opacity = (1 - el) * 0.78;
+        }
+      }
+
+      // Animación viva de cada figura 3D (caminata paso a paso + escaleras/serpientes + idle)
+      for (const [id, tv] of tokenMap) {
+        const isTurn = curPlayer?.id === id && !st.winnerId;
+        const nextPt = tv.queue[0];
+        const wantWalk = nextPt != null;
+
+        if (tv.mixer) {
+          if (tv.walkAction && wantWalk !== tv.isWalkingClip) {
+            tv.isWalkingClip = wantWalk;
+            if (wantWalk) {
+              tv.idleAction?.fadeOut(0.14);
+              tv.walkAction.reset().fadeIn(0.14).play();
+            } else {
+              tv.walkAction.fadeOut(0.18);
+              tv.idleAction?.reset().fadeIn(0.18).play();
+            }
+          }
+          tv.mixer.update(dt * (wantWalk ? 1.35 : isTurn ? 1.05 : 0.75));
+        }
+        if (tv.rig && (!tv.mixer || (wantWalk && !tv.walkAction))) {
+          tv.rig.update(t, wantWalk, isTurn, tv.idlePhase);
+        }
+        if (tv.isLoadingBall) tv.modelSlot.rotation.y += dt * 3.5;
+
+        if (nextPt) {
+          const dx = nextPt.x - tv.currentPos.x;
+          const dz = nextPt.z - tv.currentPos.z;
+          const dist = Math.hypot(dx, dz);
+          const step = dt * 4.4;
+          if (dist <= step || dist < 0.01) {
+            tv.currentPos.copy(nextPt);
+            tv.queue.shift();
+          } else {
+            tv.currentPos.x += (dx / dist) * step;
+            tv.currentPos.z += (dz / dist) * step;
+            if (!tv.isLoadingBall) {
+              tv.modelSlot.rotation.y = Math.atan2(dx, dz);
+            }
+          }
+          const hop = Math.sin(Math.min(1, dist) * Math.PI) * 0.34;
+          tv.group.position.set(tv.currentPos.x, 0.04 + hop, tv.currentPos.z);
+          tv.modelSlot.position.y = tv.baseY;
+        } else {
+          tv.group.position.set(tv.currentPos.x, 0.04, tv.currentPos.z);
+          const hasSkel = Boolean(tv.rig || tv.idleAction);
+          const bob = isTurn
+            ? Math.abs(Math.sin(t * 4.4)) * (hasSkel ? 0.06 : 0.14)
+            : hasSkel
+              ? 0
+              : Math.abs(Math.sin(t * 2.2 + tv.idlePhase)) * 0.04;
+          tv.modelSlot.position.y = tv.baseY + bob;
+        }
+
+        tv.beacon.visible = isTurn;
+        tv.ring.scale.setScalar(isTurn ? 1.16 + Math.sin(t * 5) * 0.08 : 1);
       }
 
       controls.update();
@@ -369,28 +955,53 @@ export function BoardSnakes3D({
     animate();
 
     return () => {
+      disposed = true;
       cancelAnimationFrame(raf);
       ro.disconnect();
       controls.dispose();
       for (const tv of tokenMap.values()) tv.dispose();
       tokenMap.clear();
       boardTex.dispose();
+      woodTex.dispose();
+      skyTex.dispose();
       envRT.dispose();
       pmrem.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) container.removeChild(renderer.domElement);
     };
-  }, [state.mode, skin.id, tokenFinish, tileSize]);
+  }, [state.mode, skin.id, sceneBg, tokenFinish, tileSize, playersKey]);
 
-  // Actualizar posiciones destino de las fichas 3D sin reconstruir la escena
+  // Encolar recorrido paso a paso + activar giro del dado 3D
   useEffect(() => {
+    if (dieRef.current && state.lastDie && state.rollSeq !== dieRef.current.lastSeq) {
+      dieRef.current.lastSeq = state.rollSeq;
+      dieRef.current.anim = {
+        start: performance.now(),
+        from: dieRef.current.group.quaternion.clone(),
+        to: dieQuaternion(state.lastDie),
+      };
+    }
+
     state.players.forEach((p, idx) => {
       const tv = tokensRef.current.get(p.id);
       if (!tv) return;
-      const dest = tileWorldPos(p.pos, state.gridSize, tileSize);
-      dest.x += ((idx % 2) - 0.5) * 0.26;
-      dest.z += (Math.floor(idx / 2) - 0.5) * 0.26;
-      tv.targetPos.copy(dest);
+      const offX = ((idx % 2) - 0.5) * 0.28;
+      const offZ = (Math.floor(idx / 2) - 0.5) * 0.28;
+      if (state.lastMove && state.lastMove.playerId === p.id && state.lastMove.path.length > 0) {
+        tv.queue = state.lastMove.path.map((tile) => {
+          const pt = tileWorldPos(tile, state.gridSize, tileSize);
+          pt.x += offX;
+          pt.z += offZ;
+          return pt;
+        });
+      } else {
+        const dest = tileWorldPos(p.pos, state.gridSize, tileSize);
+        dest.x += offX;
+        dest.z += offZ;
+        if (tv.queue.length === 0 && tv.currentPos.distanceTo(dest) > 0.05) {
+          tv.queue = [dest];
+        }
+      }
     });
   }, [state, tileSize]);
 

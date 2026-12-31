@@ -20,6 +20,8 @@ import {
 import type { TutorialTopic } from "../Tutorials";
 import { Confetti } from "../physical";
 import { playSfx } from "../audio";
+import { PlayerIdentityStrip, TokenThumb, useSharedProfile } from "../PlayerProfileBar";
+import { TrainerAvatar } from "../trainers";
 
 const PATTERN_LABELS: Record<LoteriaPattern, { name: string; desc: string }> = {
   linea: { name: "Línea de 4", desc: "Horizontal, vertical o diagonal" },
@@ -243,13 +245,13 @@ export function LoteriaGame({
   onOpenTutorial?: (topic: TutorialTopic) => void;
   sfxOn?: boolean;
 }) {
+  const [profile, setProfile] = useSharedProfile();
   const [decks, setDecks] = useState<LoteriaDeckDef[]>(() => getAllLoteriaDecks());
   useEffect(() => subscribePacks(() => setDecks(getAllLoteriaDecks())), []);
 
   const [view, setView] = useState<"submenu" | "play" | "editor">("submenu");
   const [tvMode, setTvMode] = useState(false);
   const [deckId, setDeckId] = useState<string>(decks[0]?.id ?? "loteria_mexicana_clasica");
-  const [playerName, setPlayerName] = useState("Jugador 1");
   const [autoSpeedMs, setAutoSpeedMs] = useState<number>(3500); // 0 = manual
   const [voiceOn, setVoiceOn] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -295,7 +297,7 @@ export function LoteriaGame({
 
   const start = (pat: LoteriaPattern) => {
     setPaused(false);
-    const st = createLoteriaState(activeDeck, pat, 3, playerName);
+    const st = createLoteriaState(activeDeck, pat, 3, profile.name);
     // Cantar la primera carta inmediatamente
     setGame(callNextLoteriaCard(st, activeDeck.cards));
     if (sfxOn) playSfx("card");
@@ -340,12 +342,16 @@ export function LoteriaGame({
             ¡Corre y se va corriendo! Marca tu tabla 4×4 con frijolitos 3D, activa la voz del Cantor o proyecta el <strong>Modo Cantor en Android TV</strong> para toda la familia.
           </p>
 
-          <div className="mt-5 grid gap-3 rounded-2xl border border-white/15 bg-black/35 p-4 sm:grid-cols-3">
+          <div className="mt-4">
+            <PlayerIdentityStrip profile={profile} onChange={setProfile} />
+          </div>
+
+          <div className="mt-3 grid gap-3 rounded-2xl border border-white/15 bg-black/35 p-4 sm:grid-cols-3">
             <label className="block">
               <span className="text-[11px] font-extrabold text-slate-300">Tu nombre</span>
               <input
-                value={playerName}
-                onChange={(e) => setPlayerName(e.target.value)}
+                value={profile.name}
+                onChange={(e) => setProfile({ ...profile, name: e.target.value })}
                 className="mt-1 w-full rounded-xl border border-white/20 bg-[#16213a] px-3 py-2 text-sm font-bold text-white"
               />
             </label>
@@ -541,9 +547,13 @@ export function LoteriaGame({
           ) : (
             <div className="flex flex-col justify-between gap-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-display text-lg font-extrabold text-[#ffcb05]">
-                  Tu Tabla ({human.marked.length}/16 marcadas)
-                </p>
+                <div className="flex items-center gap-2">
+                  <TrainerAvatar trainerId={profile.trainerId} size={32} ringColor="#ffcb05" />
+                  <TokenThumb dex={profile.tokenDex} size={22} />
+                  <p className="font-display text-lg font-extrabold text-[#ffcb05]">
+                    Tabla de {profile.name} ({human.marked.length}/16)
+                  </p>
+                </div>
                 <div className="flex gap-2 text-xs font-bold text-white/80">
                   {game.players.slice(1).map((b) => (
                     <span key={b.id} className="rounded-full bg-black/40 px-2.5 py-0.5">

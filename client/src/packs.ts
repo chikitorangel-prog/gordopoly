@@ -90,6 +90,7 @@ export interface OchoColorDef {
   hex: string;
   darkHex: string;
   icon: string;
+  imageUrl?: string;
 }
 
 export interface OchoSkinDef {
@@ -101,6 +102,8 @@ export interface OchoSkinDef {
   backBg: string;
   backIcon: string;
   wildIcon: string;
+  wildImageUrl?: string;
+  wild4ImageUrl?: string;
   colors: [OchoColorDef, OchoColorDef, OchoColorDef, OchoColorDef];
   actionIcons?: { skip?: string; reverse?: string; draw2?: string; wild4?: string };
   isCustom?: boolean;

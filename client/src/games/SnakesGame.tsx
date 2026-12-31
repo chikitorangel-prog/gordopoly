@@ -1,4 +1,4 @@
-// Módulo completo de Serpientes y Escaleras 3D (Three.js Real + Submenú + Editor + Modo TV)
+// Módulo completo de Serpientes y Escaleras 3D (Diorama Three.js Real + Pokémon 3D + Editor + Modo TV)
 import { useEffect, useMemo, useState } from "react";
 import { createSnakesState, rollSnakesTurn, type SnakesState } from "./snakesEngine";
 import { BoardSnakes3D } from "./BoardSnakes3D";
@@ -9,10 +9,17 @@ import {
   subscribePacks,
   type SnakesSkinDef,
 } from "../packs";
-import type { TokenFinishPref } from "../boardTheme";
+import { SCENE_BG_OPTIONS, type SceneBg, type TokenFinishPref } from "../boardTheme";
 import type { TutorialTopic } from "../Tutorials";
 import { Confetti } from "../physical";
-import { playSfx } from "../audio";
+import { playPokemonCry, playSfx } from "../audio";
+import {
+  getBotRoster,
+  PlayerIdentityStrip,
+  TokenThumb,
+  useSharedProfile,
+} from "../PlayerProfileBar";
+import { TrainerAvatar } from "../trainers";
 
 function SnakesSkinEditor({
   initialSkin,
@@ -108,7 +115,10 @@ function SnakesSkinEditor({
             ["feltBg", "Fondo Escena"],
           ] as const
         ).map(([field, label]) => (
-          <label key={field} className="flex items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2 text-xs font-extrabold text-[var(--text)]">
+          <label
+            key={field}
+            className="flex items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2 text-xs font-extrabold text-[var(--text)]"
+          >
             <span>{label}</span>
             <input
               type="color"
@@ -136,13 +146,14 @@ export function SnakesGame({
   tokenFinish?: TokenFinishPref;
   sfxOn?: boolean;
 }) {
+  const [profile, setProfile] = useSharedProfile();
   const [skins, setSkins] = useState<SnakesSkinDef[]>(() => getAllSnakesSkins());
   useEffect(() => subscribePacks(() => setSkins(getAllSnakesSkins())), []);
 
   const [view, setView] = useState<"submenu" | "play" | "editor">("submenu");
   const [tvMode, setTvMode] = useState(false);
   const [skinId, setSkinId] = useState<string>(skins[0]?.id ?? "snakes_jungle");
-  const [playerName, setPlayerName] = useState("Jugador 1");
+  const [sceneBg, setSceneBg] = useState<SceneBg>("stadium");
   const [playerCount, setPlayerCount] = useState(4);
   const [exactFinish, setExactFinish] = useState(false);
   const [game, setGame] = useState<SnakesState | null>(null);
@@ -156,7 +167,7 @@ export function SnakesGame({
     const t = setTimeout(() => {
       if (sfxOn) playSfx("dice");
       setGame((cur) => (cur ? rollSnakesTurn(cur) : cur));
-    }, 1050);
+    }, 1250);
     return () => clearTimeout(t);
   }, [view, game, sfxOn]);
 
@@ -170,7 +181,16 @@ export function SnakesGame({
   }, [tvMode]);
 
   const start = (mode: "classic_100" | "express_49") => {
-    setGame(createSnakesState(mode, playerCount, playerName, exactFinish));
+    const preferPack = activeSkin.id.includes("pokemon") || profile.tokenDex > 0;
+    const bots = getBotRoster(preferPack);
+    setGame(
+      createSnakesState(mode, playerCount, profile.name, exactFinish, {
+        name: profile.name,
+        trainerId: profile.trainerId,
+        tokenDex: profile.tokenDex,
+        tokenName: profile.tokenName,
+      }, bots),
+    );
     setView("play");
   };
 
@@ -205,19 +225,23 @@ export function SnakesGame({
           </div>
         </div>
 
-        <section className="rounded-[2rem] border-4 border-[#22c55e] bg-gradient-to-br from-[#064e3b] via-[#10192e] to-[#1a2e05] p-6 text-white shadow-[0_10px_0_#070b16]">
-          <p className="font-pixel text-[10px] tracking-widest text-emerald-300">TABLERO 3D EN TIEMPO REAL</p>
-          <h1 className="font-display mt-1 text-4xl font-black text-[#ffcb05]">🐍 Serpientes y Escaleras 3D</h1>
-          <p className="mt-1 max-w-xl text-sm font-semibold text-slate-200">
-            El mismo motor 3D de Gordopoly con escaleras de madera esculpidas, serpientes 3D curvas y fichas animadas. Arrastra para rotar la cámara o proyéctalo en Android TV.
-          </p>
+        <section className="space-y-4 rounded-[2rem] border-4 border-[#22c55e] bg-gradient-to-br from-[#064e3b] via-[#10192e] to-[#1a2e05] p-6 text-white shadow-[0_10px_0_#070b16]">
+          <div>
+            <p className="font-pixel text-[10px] tracking-widest text-emerald-300">DIORAMA 3D EN TIEMPO REAL</p>
+            <h1 className="font-display mt-1 text-4xl font-black text-[#ffcb05]">🐍 Serpientes y Escaleras 3D</h1>
+            <p className="mt-1 max-w-xl text-sm font-semibold text-slate-200">
+              Con montañas 3D, cielo 360°, dado 3D físico, escaleras de madera, serpientes esculpidas y tus <strong>mismas figuras 3D animadas</strong> de Monopoly.
+            </p>
+          </div>
 
-          <div className="mt-5 grid gap-3 rounded-2xl border border-white/15 bg-black/35 p-4 sm:grid-cols-3">
+          <PlayerIdentityStrip profile={profile} onChange={setProfile} />
+
+          <div className="grid gap-3 rounded-2xl border border-white/15 bg-black/35 p-4 sm:grid-cols-3">
             <label className="block">
               <span className="text-[11px] font-extrabold text-slate-300">Tu nombre</span>
               <input
-                value={playerName}
-                onChange={(e) => setPlayerName(e.target.value)}
+                value={profile.name}
+                onChange={(e) => setProfile({ ...profile, name: e.target.value })}
                 className="mt-1 w-full rounded-xl border border-white/20 bg-[#16213a] px-3 py-2 text-sm font-bold text-white"
               />
             </label>
@@ -316,7 +340,7 @@ export function SnakesGame({
     const isMyTurn = !game.winnerId && !actor.isBot;
 
     return (
-      <div className={tvMode ? "fixed inset-0 z-50 flex flex-col bg-[#060e1c] p-4 text-white" : "mx-auto max-w-5xl space-y-3 pb-10"}>
+      <div className={tvMode ? "fixed inset-0 z-50 flex flex-col bg-[#060e1c] p-4 text-white" : "mx-auto max-w-6xl space-y-3 pb-10"}>
         {game.winnerId === "sn0" && <Confetti />}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <button
@@ -326,7 +350,21 @@ export function SnakesGame({
           >
             ← Menú Serpientes
           </button>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {SCENE_BG_OPTIONS.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setSceneBg(opt.id)}
+                className={`rounded-full px-2.5 py-1 text-xs font-extrabold ${
+                  sceneBg === opt.id
+                    ? "bg-[#2a75bb] text-white"
+                    : "border border-white/15 bg-[#10192e] text-slate-300"
+                }`}
+              >
+                {opt.icon} {opt.label}
+              </button>
+            ))}
             <select
               value={activeSkin.id}
               onChange={(e) => setSkinId(e.target.value)}
@@ -357,11 +395,12 @@ export function SnakesGame({
           </div>
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-[1fr_290px]">
+        <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
           <div className="relative">
             <BoardSnakes3D
               state={game}
               skin={activeSkin}
+              sceneBg={sceneBg}
               tokenFinish={tokenFinish}
               className={tvMode ? "h-[calc(100vh-110px)]" : "aspect-[5/4]"}
             />
@@ -374,24 +413,31 @@ export function SnakesGame({
             )}
           </div>
 
-          {/* Panel lateral de jugadores y dado */}
           <div className="flex flex-col justify-between gap-3 rounded-3xl border-2 border-white/15 bg-[#10192e] p-4 text-white shadow-xl">
             <div className="space-y-2">
               <p className="font-pixel text-[9px] text-[#ffcb05]">POSICIONES (META {game.maxTile})</p>
               {game.players.map((p, idx) => (
                 <div
                   key={p.id}
-                  className={`flex items-center justify-between rounded-2xl border-2 px-3 py-2 ${
+                  className={`flex items-center justify-between gap-2 rounded-2xl border-2 px-2.5 py-2 ${
                     !game.winnerId && game.turnIdx === idx
                       ? "border-[#ffcb05] bg-white/10"
                       : "border-white/10 bg-[#0b1122]"
                   }`}
                 >
-                  <div className="flex items-center gap-2">
-                    <span className="h-3.5 w-3.5 rounded-full" style={{ background: p.color }} />
-                    <span className="text-sm font-extrabold">{p.name}</span>
+                  <div className="flex min-w-0 items-center gap-2">
+                    <div className="relative flex shrink-0 items-center">
+                      <TrainerAvatar trainerId={p.trainerId} size={34} ringColor={p.color} />
+                      <span className="-ml-2 mt-3">
+                        <TokenThumb dex={p.tokenDex} size={20} />
+                      </span>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-extrabold">{p.name}</p>
+                      <p className="truncate text-[10px] text-slate-400">{p.tokenName}</p>
+                    </div>
                   </div>
-                  <span className="font-pixel text-[11px] text-[#ffcb05]">#{p.pos}</span>
+                  <span className="font-pixel shrink-0 text-[11px] text-[#ffcb05]">#{p.pos}</span>
                 </div>
               ))}
             </div>
@@ -416,6 +462,7 @@ export function SnakesGame({
                   type="button"
                   onClick={() => {
                     if (sfxOn) playSfx("dice");
+                    if (actor.tokenDex > 0) playPokemonCry(actor.tokenDex);
                     setGame(rollSnakesTurn(game));
                   }}
                   className="retro-btn w-full rounded-2xl border-2 border-[#fde047] bg-gradient-to-b from-[#f97316] to-[#dc2626] px-4 py-3.5 font-display text-xl font-black text-white"

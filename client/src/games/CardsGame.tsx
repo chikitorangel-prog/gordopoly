@@ -34,6 +34,13 @@ import {
 import { playSfx } from "../audio";
 import { Confetti } from "../physical";
 import type { TutorialTopic } from "../Tutorials";
+import {
+  getBotRoster,
+  PlayerIdentityStrip,
+  TokenThumb,
+  useSharedProfile,
+} from "../PlayerProfileBar";
+import { TrainerAvatar } from "../trainers";
 
 function PokerChipStack({ amount }: { amount: number }) {
   const chips = [
@@ -359,14 +366,15 @@ export function CardsGame({
   onOpenTutorial?: (topic: TutorialTopic) => void;
   sfxOn?: boolean;
 }) {
+  const [profile, setProfile] = useSharedProfile();
   const [skins, setSkins] = useState<CardSkinDef[]>(() => getAllCardSkins());
   useEffect(() => subscribePacks(() => setSkins(getAllCardSkins())), []);
 
   const [view, setView] = useState<"submenu" | "poker" | "conquian" | "editor" | "rules">("submenu");
   const [tvMode, setTvMode] = useState(false);
   const [skinId, setSkinId] = useState<string>(skins[0]?.id ?? "classic_casino");
-  const [playerName, setPlayerName] = useState("Jugador 1");
   const [playerCount, setPlayerCount] = useState(4);
+  const bots = useMemo(() => getBotRoster(skinId.includes("pokemon") || profile.tokenDex > 0), [skinId, profile.tokenDex]);
 
   const [poker, setPoker] = useState<PokerState | null>(null);
   const [conquian, setConquian] = useState<ConquianState | null>(null);
@@ -414,18 +422,17 @@ export function CardsGame({
   const startPoker = () => {
     const pkSkin = skins.find((s) => s.id === skinId) ?? skins[0]!;
     setSkinId(pkSkin.id);
-    setPoker(createPokerState(playerCount, playerName, 1000));
+    setPoker(createPokerState(playerCount, profile.name, 1000));
     if (sfxOn) playSfx("card");
     setView("poker");
   };
 
   const startConquian = () => {
-    // Si el usuario tiene seleccionada la baraja de casino estándar, sugerir Española o Pokémon Conquián si existe
     if (skinId === "classic_casino") {
       const preferred = skins.find((s) => s.id === "pokemon_conquian_kanto") ?? skins.find((s) => s.id === "spanish_classic");
       if (preferred) setSkinId(preferred.id);
     }
-    setConquian(createConquianState(Math.min(3, Math.max(2, playerCount)), playerName));
+    setConquian(createConquianState(Math.min(3, Math.max(2, playerCount)), profile.name));
     setSelectedIds(new Set());
     if (sfxOn) playSfx("card");
     setView("conquian");
@@ -487,13 +494,17 @@ export function CardsGame({
             </div>
           </div>
 
+          <div className="mt-4">
+            <PlayerIdentityStrip profile={profile} onChange={setProfile} />
+          </div>
+
           {/* Configuración rápida */}
-          <div className="mt-5 grid gap-3 rounded-2xl border border-white/15 bg-black/35 p-4 sm:grid-cols-3">
+          <div className="mt-3 grid gap-3 rounded-2xl border border-white/15 bg-black/35 p-4 sm:grid-cols-3">
             <label className="block">
               <span className="text-[11px] font-extrabold text-slate-300">Tu nombre</span>
               <input
-                value={playerName}
-                onChange={(e) => setPlayerName(e.target.value)}
+                value={profile.name}
+                onChange={(e) => setProfile({ ...profile, name: e.target.value })}
                 className="mt-1 w-full rounded-xl border border-white/20 bg-[#16213a] px-3 py-2 text-sm font-bold text-white"
               />
             </label>
@@ -687,9 +698,10 @@ export function CardsGame({
             minHeight: tvMode ? "calc(100vh - 96px)" : "490px",
           }}
         >
-          {/* Rivales arriba */}
+          {/* Rivales arriba con Avatar y Ficha */}
           <div className="flex flex-wrap justify-center gap-2.5">
-            {poker.players.slice(1).map((p) => {
+            {poker.players.slice(1).map((p, idx) => {
+              const meta = bots[idx % bots.length]!;
               const isTurn = poker.street !== "showdown" && activePlayer?.id === p.id;
               const isWin = poker.winnerIds.includes(p.id);
               return (
@@ -706,7 +718,9 @@ export function CardsGame({
                   }`}
                 >
                   <div className="flex items-center gap-1.5 text-xs font-extrabold">
-                    <span>{p.name}</span>
+                    <TrainerAvatar trainerId={meta.trainerId} size={24} />
+                    <TokenThumb dex={meta.tokenDex} size={20} />
+                    <span>{meta.name}</span>
                     <span className="rounded-full bg-[#ffcb05] px-2 py-0.5 text-[10px] text-[#1b2a4a]">
                       ${p.chips}
                     </span>
@@ -774,12 +788,20 @@ export function CardsGame({
                   />
                 ))}
               </div>
-              <div className="rounded-2xl border border-white/20 bg-black/45 px-3.5 py-2 text-left">
-                <p className="font-display text-base font-extrabold">{human.name}</p>
-                <p className="font-pixel text-[11px] text-[#ffcb05]">${human.chips}</p>
-                {!tvMode && (
-                  <p className="mt-1 text-xs font-bold text-emerald-300">✨ {myEval.name}</p>
-                )}
+              <div className="flex items-center gap-2.5 rounded-2xl border border-white/20 bg-black/45 px-3.5 py-2 text-left">
+                <div className="relative flex items-center">
+                  <TrainerAvatar trainerId={profile.trainerId} size={38} ringColor="#ffcb05" />
+                  <span className="-ml-2 mt-4">
+                    <TokenThumb dex={profile.tokenDex} size={22} />
+                  </span>
+                </div>
+                <div>
+                  <p className="font-display text-base font-extrabold">{human.name}</p>
+                  <p className="font-pixel text-[11px] text-[#ffcb05]">${human.chips}</p>
+                  {!tvMode && (
+                    <p className="mt-0.5 text-xs font-bold text-emerald-300">✨ {myEval.name}</p>
+                  )}
+                </div>
               </div>
             </div>
 

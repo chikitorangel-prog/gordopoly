@@ -3377,34 +3377,40 @@
       "backBg": "#dc2626",
       "backIcon": "⚡",
       "wildIcon": "🌟",
+      "wildImageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/150.png",
+      "wild4ImageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/384.png",
       "colors": [
         {
           "id": "red",
           "name": "Fuego",
           "hex": "#ef4444",
           "darkHex": "#991b1b",
-          "icon": "🔥"
+          "icon": "🔥",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/6.png"
         },
         {
           "id": "blue",
           "name": "Agua",
           "hex": "#0284c7",
           "darkHex": "#0c4a6e",
-          "icon": "💧"
+          "icon": "💧",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/9.png"
         },
         {
           "id": "green",
           "name": "Planta",
           "hex": "#16a34a",
           "darkHex": "#14532d",
-          "icon": "🌿"
+          "icon": "🌿",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/3.png"
         },
         {
           "id": "yellow",
           "name": "Rayo",
           "hex": "#eab308",
           "darkHex": "#a16207",
-          "icon": "⚡"
+          "icon": "⚡",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png"
         }
       ],
       "isCustom": true
