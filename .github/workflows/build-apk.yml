@@ -1,0 +1,88 @@
+name: Build Gordopoly Android APK (Cloud)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Etiqueta opcional para publicar Release (ej. v1.0.0)"
+        required: false
+        default: ""
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Setup Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Install dependencies & build clean Base Gordopoly APK bundle
+        run: |
+          npm ci
+          VITE_CLEAN_APK=1 npm run build:client
+          # Mantener la APK base 100% limpia (los packs comunitarios se descargan aparte desde community-packs/)
+          rm -rf client/dist/packs client/dist/assets/pokemon
+
+      - name: Add Capacitor Android project (cloud only, zero local SDK on Windows)
+        run: |
+          npm install --no-save @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npx cap add android
+          npx cap sync android
+
+      - name: Patch AndroidManifest for LAN Wi-Fi cleartext & Android TV Leanback
+        run: |
+          node -e '
+            const fs = require("fs");
+            const p = "android/app/src/main/AndroidManifest.xml";
+            let xml = fs.readFileSync(p, "utf8");
+            if (!xml.includes("usesCleartextTraffic")) {
+              xml = xml.replace("<application", "<application android:usesCleartextTraffic=\"true\"");
+            }
+            if (!xml.includes("android.software.leanback")) {
+              xml = xml.replace(
+                "<application",
+                "<uses-feature android:name=\"android.software.leanback\" android:required=\"false\" />\n    <uses-feature android:name=\"android.hardware.touchscreen\" android:required=\"false\" />\n    <application"
+              );
+            }
+            if (!xml.includes("LEANBACK_LAUNCHER")) {
+              xml = xml.replace(
+                "<category android:name=\"android.intent.category.LAUNCHER\" />",
+                "<category android:name=\"android.intent.category.LAUNCHER\" />\n                <category android:name=\"android.intent.category.LEANBACK_LAUNCHER\" />"
+              );
+            }
+            fs.writeFileSync(p, xml, "utf8");
+          '
+
+      - name: Compile Android Debug APK with Gradle
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Copy APK to artifacts folder
+        run: |
+          mkdir -p release-artifacts
+          cp android/app/build/outputs/apk/debug/app-debug.apk release-artifacts/Gordopoly-3D-Android.apk
+
+      - name: Upload Gordopoly-3D-Android.apk artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Gordopoly-3D-Android-APK
+          path: release-artifacts/Gordopoly-3D-Android.apk
+          retention-days: 30

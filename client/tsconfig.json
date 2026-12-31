@@ -1,0 +1,11 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "types": ["react", "react-dom"],
+    "rootDir": "..",
+    "tsBuildInfoFile": "./.tsbuildinfo.client"
+  },
+  "include": ["src/**/*", "../server/src/boards.ts", "../server/src/engine.ts", "../server/src/actions.ts", "../server/src/sdk.ts"]
+}

@@ -1,0 +1,3351 @@
+{
+  "format": "gordopack",
+  "version": 1,
+  "id": "pokemon_universe",
+  "name": "Universo Pokémon (Pack Comunitario)",
+  "author": "Comunidad Gordopoly",
+  "description": "Pack completo de la comunidad: 5 tableros Monopoly 3D (Kanto 2014, Johto 2016, Captura 2024, Kanto 1999 y Johto 2001), Barajas Pokémon para Póker y Conquián, y Dominó Pokémon Doble-6.",
+  "icon": "⚡",
+  "accentColor": "#ffcb05",
+  "tags": [
+    "monopoly",
+    "cartas",
+    "domino"
+  ],
+  "monopolyBoards": [
+    {
+      "id": "kanto2014",
+      "title": "Monopoly Pokémon: Edición Kanto",
+      "short": "Kanto 2014",
+      "year": "2014",
+      "publisher": "USAopoly / Hasbro",
+      "mode": "classic",
+      "minPlayers": 2,
+      "maxPlayers": 6,
+      "description": "El tablero de Kanto con los 8 gimnasios: compra los Pokémon de Brock a Giovanni, construye Poké Marts y Centros Pokémon, y cobra renta a tus rivales. Poké Balls en vez de ferrocarriles y Zapdos/Articuno como servicios.",
+      "spaces": [
+        {
+          "index": 0,
+          "kind": "go",
+          "name": "SALIDA",
+          "sub": "Cobra ₽200"
+        },
+        {
+          "index": 1,
+          "kind": "property",
+          "name": "Geodude",
+          "dex": 74,
+          "group": "g0",
+          "sub": "Gimnasio de Brock",
+          "price": 60,
+          "rents": [
+            2,
+            10,
+            30,
+            90,
+            160,
+            250
+          ],
+          "houseCost": 50
+        },
+        {
+          "index": 2,
+          "kind": "community",
+          "name": "Batalla de Entrenador"
+        },
+        {
+          "index": 3,
+          "kind": "property",
+          "name": "Onix",
+          "dex": 95,
+          "group": "g0",
+          "sub": "Gimnasio de Brock",
+          "price": 60,
+          "rents": [
+            4,
+            20,
+            60,
+            180,
+            320,
+            450
+          ],
+          "houseCost": 50
+        },
+        {
+          "index": 4,
+          "kind": "tax",
+          "name": "¡Ataque de Azul!",
+          "taxAmount": 200,
+          "sub": "Paga ₽200"
+        },
+        {
+          "index": 5,
+          "kind": "railroad",
+          "name": "Poké Ball",
+          "price": 200,
+          "group": "rail"
+        },
+        {
+          "index": 6,
+          "kind": "property",
+          "name": "Staryu",
+          "dex": 120,
+          "group": "g1",
+          "sub": "Gimnasio de Misty",
+          "price": 100,
+          "rents": [
+            6,
+            30,
+            90,
+            270,
+            400,
+            550
+          ],
+          "houseCost": 50
+        },
+        {
+          "index": 7,
+          "kind": "chance",
+          "name": "Profesor Oak"
+        },
+        {
+          "index": 8,
+          "kind": "property",
+          "name": "Starmie",
+          "dex": 121,
+          "group": "g1",
+          "sub": "Gimnasio de Misty",
+          "price": 100,
+          "rents": [
+            6,
+            30,
+            90,
+            270,
+            400,
+            550
+          ],
+          "houseCost": 50
+        },
+        {
+          "index": 9,
+          "kind": "property",
+          "name": "Horsea",
+          "dex": 116,
+          "group": "g1",
+          "sub": "Gimnasio de Misty",
+          "price": 120,
+          "rents": [
+            8,
+            40,
+            100,
+            300,
+            450,
+            600
+          ],
+          "houseCost": 50
+        },
+        {
+          "index": 10,
+          "kind": "jail",
+          "name": "CÁRCEL",
+          "sub": "Solo de visita"
+        },
+        {
+          "index": 11,
+          "kind": "property",
+          "name": "Voltorb",
+          "dex": 100,
+          "group": "g2",
+          "sub": "Gimnasio del Tte. Surge",
+          "price": 140,
+          "rents": [
+            10,
+            50,
+            150,
+            450,
+            625,
+            750
+          ],
+          "houseCost": 100
+        },
+        {
+          "index": 12,
+          "kind": "utility",
+          "name": "Zapdos",
+          "dex": 145,
+          "price": 150,
+          "group": "util"
+        },
+        {
+          "index": 13,
+          "kind": "property",
+          "name": "Electabuzz",
+          "dex": 125,
+          "group": "g2",
+          "sub": "Gimnasio del Tte. Surge",
+          "price": 140,
+          "rents": [
+            10,
+            50,
+            150,
+            450,
+            625,
+            750
+          ],
+          "houseCost": 100
+        },
+        {
+          "index": 14,
+          "kind": "property",
+          "name": "Raichu",
+          "dex": 26,
+          "group": "g2",
+          "sub": "Gimnasio del Tte. Surge",
+          "price": 160,
+          "rents": [
+            12,
+            60,
+            180,
+            500,
+            700,
+            900
+          ],
+          "houseCost": 100
+        },
+        {
+          "index": 15,
+          "kind": "railroad",
+          "name": "Super Ball",
+          "price": 200,
+          "group": "rail"
+        },
+        {
+          "index": 16,
+          "kind": "property",
+          "name": "Victreebel",
+          "dex": 71,
+          "group": "g3",
+          "sub": "Gimnasio de Erika",
+          "price": 180,
+          "rents": [
+            14,
+            70,
+            200,
+            550,
+            750,
+            950
+          ],
+          "houseCost": 100
+        },
+        {
+          "index": 17,
+          "kind": "community",
+          "name": "Batalla de Entrenador"
+        },
+        {
+          "index": 18,
+          "kind": "property",
+          "name": "Tangela",
+          "dex": 114,
+          "group": "g3",
+          "sub": "Gimnasio de Erika",
+          "price": 180,
+          "rents": [
+            14,
+            70,
+            200,
+            550,
+            750,
+            950
+          ],
+          "houseCost": 100
+        },
+        {
+          "index": 19,
+          "kind": "property",
+          "name": "Vileplume",
+          "dex": 45,
+          "group": "g3",
+          "sub": "Gimnasio de Erika",
+          "price": 200,
+          "rents": [
+            16,
+            80,
+            220,
+            600,
+            800,
+            1000
+          ],
+          "houseCost": 100
+        },
+        {
+          "index": 20,
+          "kind": "free",
+          "name": "ESTACIONAMIENTO LIBRE",
+          "sub": "Descansa"
+        },
+        {
+          "index": 21,
+          "kind": "property",
+          "name": "Kadabra",
+          "dex": 64,
+          "group": "g4",
+          "sub": "Gimnasio de Sabrina",
+          "price": 220,
+          "rents": [
+            18,
+            90,
+            250,
+            700,
+            875,
+            1050
+          ],
+          "houseCost": 150
+        },
+        {
+          "index": 22,
+          "kind": "chance",
+          "name": "Profesor Oak"
+        },
+        {
+          "index": 23,
+          "kind": "property",
+          "name": "Mr. Mime",
+          "dex": 122,
+          "group": "g4",
+          "sub": "Gimnasio de Sabrina",
+          "price": 220,
+          "rents": [
+            18,
+            90,
+            250,
+            700,
+            875,
+            1050
+          ],
+          "houseCost": 150
+        },
+        {
+          "index": 24,
+          "kind": "property",
+          "name": "Venomoth",
+          "dex": 49,
+          "group": "g4",
+          "sub": "Gimnasio de Sabrina",
+          "price": 240,
+          "rents": [
+            20,
+            100,
+            300,
+            750,
+            925,
+            1100
+          ],
+          "houseCost": 150
+        },
+        {
+          "index": 25,
+          "kind": "railroad",
+          "name": "Ultra Ball",
+          "price": 200,
+          "group": "rail"
+        },
+        {
+          "index": 26,
+          "kind": "property",
+          "name": "Koffing",
+          "dex": 109,
+          "group": "g5",
+          "sub": "Gimnasio de Koga",
+          "price": 260,
+          "rents": [
+            22,
+            110,
+            330,
+            800,
+            975,
+            1150
+          ],
+          "houseCost": 150
+        },
+        {
+          "index": 27,
+          "kind": "property",
+          "name": "Muk",
+          "dex": 89,
+          "group": "g5",
+          "sub": "Gimnasio de Koga",
+          "price": 260,
+          "rents": [
+            22,
+            110,
+            330,
+            800,
+            975,
+            1150
+          ],
+          "houseCost": 150
+        },
+        {
+          "index": 28,
+          "kind": "utility",
+          "name": "Articuno",
+          "dex": 144,
+          "price": 150,
+          "group": "util"
+        },
+        {
+          "index": 29,
+          "kind": "property",
+          "name": "Weezing",
+          "dex": 110,
+          "group": "g5",
+          "sub": "Gimnasio de Koga",
+          "price": 280,
+          "rents": [
+            24,
+            120,
+            360,
+            850,
+            1025,
+            1200
+          ],
+          "houseCost": 150
+        },
+        {
+          "index": 30,
+          "kind": "gotojail",
+          "name": "VE A LA CÁRCEL",
+          "sub": "Directo, sin cobrar"
+        },
+        {
+          "index": 31,
+          "kind": "property",
+          "name": "Growlithe",
+          "dex": 58,
+          "group": "g6",
+          "sub": "Gimnasio de Blaine",
+          "price": 300,
+          "rents": [
+            26,
+            130,
+            390,
+            900,
+            1100,
+            1275
+          ],
+          "houseCost": 200
+        },
+        {
+          "index": 32,
+          "kind": "property",
+          "name": "Ponyta",
+          "dex": 77,
+          "group": "g6",
+          "sub": "Gimnasio de Blaine",
+          "price": 300,
+          "rents": [
+            26,
+            130,
+            390,
+            900,
+            1100,
+            1275
+          ],
+          "houseCost": 200
+        },
+        {
+          "index": 33,
+          "kind": "community",
+          "name": "Batalla de Entrenador"
+        },
+        {
+          "index": 34,
+          "kind": "property",
+          "name": "Rapidash",
+          "dex": 78,
+          "group": "g6",
+          "sub": "Gimnasio de Blaine",
+          "price": 320,
+          "rents": [
+            28,
+            150,
+            450,
+            1000,
+            1200,
+            1400
+          ],
+          "houseCost": 200
+        },
+        {
+          "index": 35,
+          "kind": "railroad",
+          "name": "Master Ball",
+          "price": 200,
+          "group": "rail"
+        },
+        {
+          "index": 36,
+          "kind": "chance",
+          "name": "Profesor Oak"
+        },
+        {
+          "index": 37,
+          "kind": "property",
+          "name": "Nidoqueen",
+          "dex": 31,
+          "group": "g7",
+          "sub": "Gimnasio de Giovanni",
+          "price": 350,
+          "rents": [
+            35,
+            175,
+            500,
+            1100,
+            1300,
+            1500
+          ],
+          "houseCost": 200
+        },
+        {
+          "index": 38,
+          "kind": "tax",
+          "name": "¡Ataque del Equipo Rocket!",
+          "taxAmount": 100,
+          "sub": "Paga ₽100"
+        },
+        {
+          "index": 39,
+          "kind": "property",
+          "name": "Nidoking",
+          "dex": 34,
+          "group": "g7",
+          "sub": "Gimnasio de Giovanni",
+          "price": 400,
+          "rents": [
+            50,
+            200,
+            600,
+            1400,
+            1700,
+            2000
+          ],
+          "houseCost": 200
+        }
+      ],
+      "groups": [
+        {
+          "id": "g0",
+          "name": "Gimnasio de Brock",
+          "color": "#955436",
+          "darkText": false
+        },
+        {
+          "id": "g1",
+          "name": "Gimnasio de Misty",
+          "color": "#AAE0FA",
+          "darkText": true
+        },
+        {
+          "id": "g2",
+          "name": "Gimnasio del Tte. Surge",
+          "color": "#D93A96",
+          "darkText": false
+        },
+        {
+          "id": "g3",
+          "name": "Gimnasio de Erika",
+          "color": "#F7922C",
+          "darkText": true
+        },
+        {
+          "id": "g4",
+          "name": "Gimnasio de Sabrina",
+          "color": "#ED1B24",
+          "darkText": false
+        },
+        {
+          "id": "g5",
+          "name": "Gimnasio de Koga",
+          "color": "#FEF200",
+          "darkText": true
+        },
+        {
+          "id": "g6",
+          "name": "Gimnasio de Blaine",
+          "color": "#1FB25A",
+          "darkText": false
+        },
+        {
+          "id": "g7",
+          "name": "Gimnasio de Giovanni",
+          "color": "#254AA5",
+          "darkText": false
+        }
+      ],
+      "tokens": [
+        {
+          "dex": 25,
+          "name": "Pikachu"
+        },
+        {
+          "dex": 1,
+          "name": "Bulbasaur"
+        },
+        {
+          "dex": 4,
+          "name": "Charmander"
+        },
+        {
+          "dex": 7,
+          "name": "Squirtle"
+        },
+        {
+          "dex": 39,
+          "name": "Jigglypuff"
+        },
+        {
+          "dex": 133,
+          "name": "Eevee"
+        },
+        {
+          "dex": 52,
+          "name": "Meowth"
+        },
+        {
+          "dex": 54,
+          "name": "Psyduck"
+        },
+        {
+          "dex": 104,
+          "name": "Cubone"
+        },
+        {
+          "dex": 129,
+          "name": "Magikarp"
+        }
+      ],
+      "tokenSets": [
+        {
+          "name": "Edición estándar (metal)",
+          "dexes": [
+            25,
+            1,
+            4,
+            7,
+            39,
+            133
+          ]
+        },
+        {
+          "name": "Exclusiva GameStop (metal)",
+          "dexes": [
+            25,
+            1,
+            4,
+            7,
+            39,
+            133,
+            52,
+            54,
+            104,
+            129
+          ]
+        }
+      ],
+      "tokenNote": "Fichas de metal originales: Pikachu, Bulbasaur, Charmander, Squirtle, Jigglypuff y Eevee (más Meowth, Psyduck, Cubone y Magikarp de la edición exclusiva de GameStop).",
+      "chanceName": "Profesor Oak",
+      "communityName": "Batalla de Entrenador",
+      "houseName": "Poké Mart",
+      "hotelName": "Centro Pokémon",
+      "startMoney": 1500,
+      "goMoney": 200,
+      "powerDoubles": false,
+      "sourceUrl": "https://bulbapedia.bulbagarden.net/wiki/Monopoly:_Pok%C3%A9mon_Kanto_Edition",
+      "isCustom": true,
+      "author": "Comunidad Gordopoly"
+    },
+    {
+      "id": "johto2016",
+      "title": "Monopoly Pokémon: Edición Johto",
+      "short": "Johto 2016",
+      "year": "2016",
+      "publisher": "USAopoly / Hasbro",
+      "mode": "classic",
+      "minPlayers": 2,
+      "maxPlayers": 6,
+      "description": "Los 8 gimnasios de Johto, de Pegaso a Débora: Dragonite es la casilla más cara del tablero. Raikou y Suicune son los servicios y las cartas son del Profesor Elm y de Batalla de Entrenador.",
+      "spaces": [
+        {
+          "index": 0,
+          "kind": "go",
+          "name": "SALIDA",
+          "sub": "Cobra ₽200"
+        },
+        {
+          "index": 1,
+          "kind": "property",
+          "name": "Noctowl",
+          "dex": 164,
+          "group": "g0",
+          "sub": "Gimnasio de Pegaso",
+          "price": 60,
+          "rents": [
+            2,
+            10,
+            30,
+            90,
+            160,
+            250
+          ],
+          "houseCost": 50
+        },
+        {
+          "index": 2,
+          "kind": "community",
+          "name": "Batalla de Entrenador"
+        },
+        {
+          "index": 3,
+          "kind": "property",
+          "name": "Pidgeotto",
+          "dex": 17,
+          "group": "g0",
+          "sub": "Gimnasio de Pegaso",
+          "price": 60,
+          "rents": [
+            4,
+            20,
+            60,
+            180,
+            320,
+            450
+          ],
+          "houseCost": 50
+        },
+        {
+          "index": 4,
+          "kind": "tax",
+          "name": "¡Ataque de tu rival!",
+          "taxAmount": 200,
+          "sub": "Paga ₽200"
+        },
+        {
+          "index": 5,
+          "kind": "railroad",
+          "name": "Poké Ball",
+          "price": 200,
+          "group": "rail"
+        },
+        {
+          "index": 6,
+          "kind": "property",
+          "name": "Pinsir",
+          "dex": 127,
+          "group": "g1",
+          "sub": "Gimnasio de Antón",
+          "price": 100,
+          "rents": [
+            6,
+            30,
+            90,
+            270,
+            400,
+            550
+          ],
+          "houseCost": 50
+        },
+        {
+          "index": 7,
+          "kind": "chance",
+          "name": "Profesor Elm"
+        },
+        {
+          "index": 8,
+          "kind": "property",
+          "name": "Heracross",
+          "dex": 214,
+          "group": "g1",
+          "sub": "Gimnasio de Antón",
+          "price": 100,
+          "rents": [
+            6,
+            30,
+            90,
+            270,
+            400,
+            550
+          ],
+          "houseCost": 50
+        },
+        {
+          "index": 9,
+          "kind": "property",
+          "name": "Scizor",
+          "dex": 212,
+          "group": "g1",
+          "sub": "Gimnasio de Antón",
+          "price": 120,
+          "rents": [
+            8,
+            40,
+            100,
+            300,
+            450,
+            600
+          ],
+          "houseCost": 50
+        },
+        {
+          "index": 10,
+          "kind": "jail",
+          "name": "CÁRCEL",
+          "sub": "Solo de visita"
+        },
+        {
+          "index": 11,
+          "kind": "property",
+          "name": "Clefable",
+          "dex": 36,
+          "group": "g2",
+          "sub": "Gimnasio de Blanca",
+          "price": 140,
+          "rents": [
+            10,
+            50,
+            150,
+            450,
+            625,
+            750
+          ],
+          "houseCost": 100
+        },
+        {
+          "index": 12,
+          "kind": "utility",
+          "name": "Raikou",
+          "dex": 243,
+          "price": 150,
+          "group": "util"
+        },
+        {
+          "index": 13,
+          "kind": "property",
+          "name": "Girafarig",
+          "dex": 203,
+          "group": "g2",
+          "sub": "Gimnasio de Blanca",
+          "price": 140,
+          "rents": [
+            10,
+            50,
+            150,
+            450,
+            625,
+            750
+          ],
+          "houseCost": 100
+        },
+        {
+          "index": 14,
+          "kind": "property",
+          "name": "Miltank",
+          "dex": 241,
+          "group": "g2",
+          "sub": "Gimnasio de Blanca",
+          "price": 160,
+          "rents": [
+            12,
+            60,
+            180,
+            500,
+            700,
+            900
+          ],
+          "houseCost": 100
+        },
+        {
+          "index": 15,
+          "kind": "railroad",
+          "name": "Super Ball",
+          "price": 200,
+          "group": "rail"
+        },
+        {
+          "index": 16,
+          "kind": "property",
+          "name": "Gastly",
+          "dex": 92,
+          "group": "g3",
+          "sub": "Gimnasio de Morti",
+          "price": 180,
+          "rents": [
+            14,
+            70,
+            200,
+            550,
+            750,
+            950
+          ],
+          "houseCost": 100
+        },
+        {
+          "index": 17,
+          "kind": "community",
+          "name": "Batalla de Entrenador"
+        },
+        {
+          "index": 18,
+          "kind": "property",
+          "name": "Haunter",
+          "dex": 93,
+          "group": "g3",
+          "sub": "Gimnasio de Morti",
+          "price": 180,
+          "rents": [
+            14,
+            70,
+            200,
+            550,
+            750,
+            950
+          ],
+          "houseCost": 100
+        },
+        {
+          "index": 19,
+          "kind": "property",
+          "name": "Gengar",
+          "dex": 94,
+          "group": "g3",
+          "sub": "Gimnasio de Morti",
+          "price": 200,
+          "rents": [
+            16,
+            80,
+            220,
+            600,
+            800,
+            1000
+          ],
+          "houseCost": 100
+        },
+        {
+          "index": 20,
+          "kind": "free",
+          "name": "ESTACIONAMIENTO LIBRE",
+          "sub": "Descansa"
+        },
+        {
+          "index": 21,
+          "kind": "property",
+          "name": "Hitmonchan",
+          "dex": 107,
+          "group": "g4",
+          "sub": "Gimnasio de Aníbal",
+          "price": 220,
+          "rents": [
+            18,
+            90,
+            250,
+            700,
+            875,
+            1050
+          ],
+          "houseCost": 150
+        },
+        {
+          "index": 22,
+          "kind": "chance",
+          "name": "Profesor Elm"
+        },
+        {
+          "index": 23,
+          "kind": "property",
+          "name": "Hitmonlee",
+          "dex": 106,
+          "group": "g4",
+          "sub": "Gimnasio de Aníbal",
+          "price": 220,
+          "rents": [
+            18,
+            90,
+            250,
+            700,
+            875,
+            1050
+          ],
+          "houseCost": 150
+        },
+        {
+          "index": 24,
+          "kind": "property",
+          "name": "Primeape",
+          "dex": 57,
+          "group": "g4",
+          "sub": "Gimnasio de Aníbal",
+          "price": 240,
+          "rents": [
+            20,
+            100,
+            300,
+            750,
+            925,
+            1100
+          ],
+          "houseCost": 150
+        },
+        {
+          "index": 25,
+          "kind": "railroad",
+          "name": "Ultra Ball",
+          "price": 200,
+          "group": "rail"
+        },
+        {
+          "index": 26,
+          "kind": "property",
+          "name": "Magnemite",
+          "dex": 81,
+          "group": "g5",
+          "sub": "Gimnasio de Yasmina",
+          "price": 260,
+          "rents": [
+            22,
+            110,
+            330,
+            800,
+            975,
+            1150
+          ],
+          "houseCost": 150
+        },
+        {
+          "index": 27,
+          "kind": "property",
+          "name": "Skarmory",
+          "dex": 227,
+          "group": "g5",
+          "sub": "Gimnasio de Yasmina",
+          "price": 260,
+          "rents": [
+            22,
+            110,
+            330,
+            800,
+            975,
+            1150
+          ],
+          "houseCost": 150
+        },
+        {
+          "index": 28,
+          "kind": "utility",
+          "name": "Suicune",
+          "dex": 245,
+          "price": 150,
+          "group": "util"
+        },
+        {
+          "index": 29,
+          "kind": "property",
+          "name": "Steelix",
+          "dex": 208,
+          "group": "g5",
+          "sub": "Gimnasio de Yasmina",
+          "price": 280,
+          "rents": [
+            24,
+            120,
+            360,
+            850,
+            1025,
+            1200
+          ],
+          "houseCost": 150
+        },
+        {
+          "index": 30,
+          "kind": "gotojail",
+          "name": "VE A LA CÁRCEL",
+          "sub": "Directo, sin cobrar"
+        },
+        {
+          "index": 31,
+          "kind": "property",
+          "name": "Seel",
+          "dex": 86,
+          "group": "g6",
+          "sub": "Gimnasio de Fredo",
+          "price": 300,
+          "rents": [
+            26,
+            130,
+            390,
+            900,
+            1100,
+            1275
+          ],
+          "houseCost": 200
+        },
+        {
+          "index": 32,
+          "kind": "property",
+          "name": "Dewgong",
+          "dex": 87,
+          "group": "g6",
+          "sub": "Gimnasio de Fredo",
+          "price": 300,
+          "rents": [
+            26,
+            130,
+            390,
+            900,
+            1100,
+            1275
+          ],
+          "houseCost": 200
+        },
+        {
+          "index": 33,
+          "kind": "community",
+          "name": "Batalla de Entrenador"
+        },
+        {
+          "index": 34,
+          "kind": "property",
+          "name": "Piloswine",
+          "dex": 221,
+          "group": "g6",
+          "sub": "Gimnasio de Fredo",
+          "price": 320,
+          "rents": [
+            28,
+            150,
+            450,
+            1000,
+            1200,
+            1400
+          ],
+          "houseCost": 200
+        },
+        {
+          "index": 35,
+          "kind": "railroad",
+          "name": "Master Ball",
+          "price": 200,
+          "group": "rail"
+        },
+        {
+          "index": 36,
+          "kind": "chance",
+          "name": "Profesor Elm"
+        },
+        {
+          "index": 37,
+          "kind": "property",
+          "name": "Kingdra",
+          "dex": 230,
+          "group": "g7",
+          "sub": "Gimnasio de Débora",
+          "price": 350,
+          "rents": [
+            35,
+            175,
+            500,
+            1100,
+            1300,
+            1500
+          ],
+          "houseCost": 200
+        },
+        {
+          "index": 38,
+          "kind": "tax",
+          "name": "¡Ataque del Equipo Rocket!",
+          "taxAmount": 100,
+          "sub": "Paga ₽100"
+        },
+        {
+          "index": 39,
+          "kind": "property",
+          "name": "Dragonite",
+          "dex": 149,
+          "group": "g7",
+          "sub": "Gimnasio de Débora",
+          "price": 400,
+          "rents": [
+            50,
+            200,
+            600,
+            1400,
+            1700,
+            2000
+          ],
+          "houseCost": 200
+        }
+      ],
+      "groups": [
+        {
+          "id": "g0",
+          "name": "Gimnasio de Pegaso",
+          "color": "#955436",
+          "darkText": false
+        },
+        {
+          "id": "g1",
+          "name": "Gimnasio de Antón",
+          "color": "#AAE0FA",
+          "darkText": true
+        },
+        {
+          "id": "g2",
+          "name": "Gimnasio de Blanca",
+          "color": "#D93A96",
+          "darkText": false
+        },
+        {
+          "id": "g3",
+          "name": "Gimnasio de Morti",
+          "color": "#F7922C",
+          "darkText": true
+        },
+        {
+          "id": "g4",
+          "name": "Gimnasio de Aníbal",
+          "color": "#ED1B24",
+          "darkText": false
+        },
+        {
+          "id": "g5",
+          "name": "Gimnasio de Yasmina",
+          "color": "#FEF200",
+          "darkText": true
+        },
+        {
+          "id": "g6",
+          "name": "Gimnasio de Fredo",
+          "color": "#1FB25A",
+          "darkText": false
+        },
+        {
+          "id": "g7",
+          "name": "Gimnasio de Débora",
+          "color": "#254AA5",
+          "darkText": false
+        }
+      ],
+      "tokens": [
+        {
+          "dex": 25,
+          "name": "Pikachu"
+        },
+        {
+          "dex": 152,
+          "name": "Chikorita"
+        },
+        {
+          "dex": 155,
+          "name": "Cyndaquil"
+        },
+        {
+          "dex": 158,
+          "name": "Totodile"
+        },
+        {
+          "dex": 172,
+          "name": "Pichu"
+        },
+        {
+          "dex": 175,
+          "name": "Togepi"
+        }
+      ],
+      "tokenSets": [
+        {
+          "name": "Fichas de metal",
+          "dexes": [
+            25,
+            152,
+            155,
+            158,
+            172,
+            175
+          ]
+        }
+      ],
+      "tokenNote": "Fichas de metal originales: Pikachu, Chikorita, Cyndaquil, Totodile, Pichu y Togepi.",
+      "chanceName": "Profesor Elm",
+      "communityName": "Batalla de Entrenador",
+      "houseName": "Poké Mart",
+      "hotelName": "Centro Pokémon",
+      "startMoney": 1500,
+      "goMoney": 200,
+      "powerDoubles": false,
+      "sourceUrl": "https://bulbapedia.bulbagarden.net/wiki/Monopoly:_Pok%C3%A9mon_Johto_Edition",
+      "isCustom": true,
+      "author": "Comunidad Gordopoly"
+    },
+    {
+      "id": "edition2024",
+      "title": "Monopoly: Edición Pokémon (2024)",
+      "short": "Pokémon 2024",
+      "year": "2024",
+      "publisher": "Hasbro",
+      "mode": "catch",
+      "minPlayers": 2,
+      "maxPlayers": 4,
+      "description": "La edición nueva, distinta a todas: sin dinero, pagas con Poké Balls. Explora 16 ubicaciones, captura un Pokémon de cada uno de los 8 tipos con el dado de captura, batalla por las ubicaciones rivales y navega con Lapras. Gana quien complete su registro o sea el último con Poké Balls.",
+      "spaces": [
+        {
+          "index": 0,
+          "kind": "go",
+          "name": "SALIDA",
+          "sub": "Cobra 2 Poké Balls"
+        },
+        {
+          "index": 1,
+          "kind": "location",
+          "name": "Sendero Rocoso",
+          "typeId": "rock",
+          "group": "rock",
+          "price": 1,
+          "dex": 74,
+          "sub": "Tipo Roca"
+        },
+        {
+          "index": 2,
+          "kind": "challenge",
+          "name": "Desafío"
+        },
+        {
+          "index": 3,
+          "kind": "location",
+          "name": "Acantilado",
+          "typeId": "rock",
+          "group": "rock",
+          "price": 1,
+          "dex": 112,
+          "sub": "Tipo Roca"
+        },
+        {
+          "index": 4,
+          "kind": "lapras",
+          "name": "Lapras",
+          "dex": 131,
+          "sub": "Navega adelante"
+        },
+        {
+          "index": 5,
+          "kind": "location",
+          "name": "Montaña Nevada",
+          "typeId": "ice",
+          "group": "ice",
+          "price": 1,
+          "dex": 613,
+          "sub": "Tipo Hielo"
+        },
+        {
+          "index": 6,
+          "kind": "adventure",
+          "name": "Aventura"
+        },
+        {
+          "index": 7,
+          "kind": "location",
+          "name": "Glaciar",
+          "typeId": "ice",
+          "group": "ice",
+          "price": 1,
+          "dex": 478,
+          "sub": "Tipo Hielo"
+        },
+        {
+          "index": 8,
+          "kind": "jail",
+          "name": "CÁRCEL",
+          "sub": "Solo de visita"
+        },
+        {
+          "index": 9,
+          "kind": "location",
+          "name": "Cueva",
+          "typeId": "psychic",
+          "group": "psychic",
+          "price": 2,
+          "dex": 79,
+          "sub": "Tipo Psíquico"
+        },
+        {
+          "index": 10,
+          "kind": "adventure",
+          "name": "Aventura"
+        },
+        {
+          "index": 11,
+          "kind": "location",
+          "name": "Bosque",
+          "typeId": "psychic",
+          "group": "psychic",
+          "price": 2,
+          "dex": 282,
+          "sub": "Tipo Psíquico"
+        },
+        {
+          "index": 12,
+          "kind": "lapras",
+          "name": "Lapras",
+          "dex": 131,
+          "sub": "Navega adelante"
+        },
+        {
+          "index": 13,
+          "kind": "location",
+          "name": "Gimnasio",
+          "typeId": "fighting",
+          "group": "fighting",
+          "price": 2,
+          "dex": 56,
+          "sub": "Tipo Lucha"
+        },
+        {
+          "index": 14,
+          "kind": "challenge",
+          "name": "Desafío"
+        },
+        {
+          "index": 15,
+          "kind": "location",
+          "name": "Estadio",
+          "typeId": "fighting",
+          "group": "fighting",
+          "price": 2,
+          "dex": 448,
+          "sub": "Tipo Lucha"
+        },
+        {
+          "index": 16,
+          "kind": "free",
+          "name": "ESTACIONAMIENTO LIBRE",
+          "sub": "Descansa"
+        },
+        {
+          "index": 17,
+          "kind": "location",
+          "name": "Meseta",
+          "typeId": "fire",
+          "group": "fire",
+          "price": 3,
+          "dex": 324,
+          "sub": "Tipo Fuego"
+        },
+        {
+          "index": 18,
+          "kind": "adventure",
+          "name": "Aventura"
+        },
+        {
+          "index": 19,
+          "kind": "location",
+          "name": "Desierto",
+          "typeId": "fire",
+          "group": "fire",
+          "price": 3,
+          "dex": 78,
+          "sub": "Tipo Fuego"
+        },
+        {
+          "index": 20,
+          "kind": "lapras",
+          "name": "Lapras",
+          "dex": 131,
+          "sub": "Navega adelante"
+        },
+        {
+          "index": 21,
+          "kind": "location",
+          "name": "Pueblo",
+          "typeId": "electric",
+          "group": "electric",
+          "price": 3,
+          "dex": 835,
+          "sub": "Tipo Eléctrico"
+        },
+        {
+          "index": 22,
+          "kind": "challenge",
+          "name": "Desafío"
+        },
+        {
+          "index": 23,
+          "kind": "location",
+          "name": "Ciudad",
+          "typeId": "electric",
+          "group": "electric",
+          "price": 3,
+          "dex": 181,
+          "sub": "Tipo Eléctrico"
+        },
+        {
+          "index": 24,
+          "kind": "gotojail",
+          "name": "VE A LA CÁRCEL",
+          "sub": "Directo, sin cobrar"
+        },
+        {
+          "index": 25,
+          "kind": "location",
+          "name": "Campo",
+          "typeId": "grass",
+          "group": "grass",
+          "price": 4,
+          "dex": 928,
+          "sub": "Tipo Planta"
+        },
+        {
+          "index": 26,
+          "kind": "challenge",
+          "name": "Desafío"
+        },
+        {
+          "index": 27,
+          "kind": "location",
+          "name": "Campiña",
+          "typeId": "grass",
+          "group": "grass",
+          "price": 4,
+          "dex": 722,
+          "sub": "Tipo Planta"
+        },
+        {
+          "index": 28,
+          "kind": "lapras",
+          "name": "Lapras",
+          "dex": 131,
+          "sub": "Navega adelante"
+        },
+        {
+          "index": 29,
+          "kind": "location",
+          "name": "Río",
+          "typeId": "water",
+          "group": "water",
+          "price": 5,
+          "dex": 418,
+          "sub": "Tipo Agua"
+        },
+        {
+          "index": 30,
+          "kind": "adventure",
+          "name": "Aventura"
+        },
+        {
+          "index": 31,
+          "kind": "location",
+          "name": "Playa",
+          "typeId": "water",
+          "group": "water",
+          "price": 5,
+          "dex": 658,
+          "sub": "Tipo Agua"
+        }
+      ],
+      "groups": [
+        {
+          "id": "rock",
+          "name": "Tipo Roca",
+          "color": "#955436"
+        },
+        {
+          "id": "ice",
+          "name": "Tipo Hielo",
+          "color": "#AAE0FA",
+          "darkText": true
+        },
+        {
+          "id": "psychic",
+          "name": "Tipo Psíquico",
+          "color": "#D93A96"
+        },
+        {
+          "id": "fighting",
+          "name": "Tipo Lucha",
+          "color": "#F7922C",
+          "darkText": true
+        },
+        {
+          "id": "fire",
+          "name": "Tipo Fuego",
+          "color": "#ED1B24"
+        },
+        {
+          "id": "electric",
+          "name": "Tipo Eléctrico",
+          "color": "#FEF200",
+          "darkText": true
+        },
+        {
+          "id": "grass",
+          "name": "Tipo Planta",
+          "color": "#1FB25A"
+        },
+        {
+          "id": "water",
+          "name": "Tipo Agua",
+          "color": "#254AA5"
+        }
+      ],
+      "tokens": [
+        {
+          "dex": 25,
+          "name": "Pikachu"
+        },
+        {
+          "dex": 906,
+          "name": "Sprigatito"
+        },
+        {
+          "dex": 909,
+          "name": "Fuecoco"
+        },
+        {
+          "dex": 912,
+          "name": "Quaxly"
+        }
+      ],
+      "tokenSets": [
+        {
+          "name": "Fichas de plástico",
+          "dexes": [
+            25,
+            906,
+            909,
+            912
+          ]
+        }
+      ],
+      "tokenNote": "Fichas de plástico originales: Pikachu, Sprigatito, Fuecoco y Quaxly, cada una con su registro de tipos.",
+      "chanceName": "Aventura",
+      "communityName": "Desafío",
+      "houseName": "Poké Mart",
+      "hotelName": "Centro Pokémon",
+      "startMoney": 20,
+      "goMoney": 2,
+      "powerDoubles": false,
+      "sourceUrl": "https://bulbapedia.bulbagarden.net/wiki/Monopoly:_Pok%C3%A9mon_Edition_(2024)",
+      "wild": {
+        "rock": [
+          {
+            "dex": 74,
+            "name": "Geodude"
+          },
+          {
+            "dex": 75,
+            "name": "Graveler"
+          },
+          {
+            "dex": 95,
+            "name": "Onix"
+          },
+          {
+            "dex": 112,
+            "name": "Rhydon"
+          },
+          {
+            "dex": 248,
+            "name": "Tyranitar"
+          },
+          {
+            "dex": 744,
+            "name": "Rockruff"
+          }
+        ],
+        "ice": [
+          {
+            "dex": 363,
+            "name": "Spheal"
+          },
+          {
+            "dex": 460,
+            "name": "Abomasnow"
+          },
+          {
+            "dex": 473,
+            "name": "Mamoswine"
+          },
+          {
+            "dex": 478,
+            "name": "Froslass"
+          },
+          {
+            "dex": 613,
+            "name": "Cubchoo"
+          },
+          {
+            "dex": 875,
+            "name": "Eiscue"
+          }
+        ],
+        "psychic": [
+          {
+            "dex": 65,
+            "name": "Alakazam"
+          },
+          {
+            "dex": 79,
+            "name": "Slowpoke"
+          },
+          {
+            "dex": 196,
+            "name": "Espeon"
+          },
+          {
+            "dex": 202,
+            "name": "Wobbuffet"
+          },
+          {
+            "dex": 282,
+            "name": "Gardevoir"
+          },
+          {
+            "dex": 575,
+            "name": "Gothorita"
+          }
+        ],
+        "fighting": [
+          {
+            "dex": 56,
+            "name": "Mankey"
+          },
+          {
+            "dex": 68,
+            "name": "Machamp"
+          },
+          {
+            "dex": 106,
+            "name": "Hitmonlee"
+          },
+          {
+            "dex": 448,
+            "name": "Lucario"
+          },
+          {
+            "dex": 701,
+            "name": "Hawlucha"
+          },
+          {
+            "dex": 760,
+            "name": "Bewear"
+          }
+        ],
+        "fire": [
+          {
+            "dex": 4,
+            "name": "Charmander"
+          },
+          {
+            "dex": 37,
+            "name": "Vulpix"
+          },
+          {
+            "dex": 59,
+            "name": "Arcanine"
+          },
+          {
+            "dex": 78,
+            "name": "Rapidash"
+          },
+          {
+            "dex": 126,
+            "name": "Magmar"
+          },
+          {
+            "dex": 324,
+            "name": "Torkoal"
+          }
+        ],
+        "electric": [
+          {
+            "dex": 100,
+            "name": "Voltorb"
+          },
+          {
+            "dex": 135,
+            "name": "Jolteon"
+          },
+          {
+            "dex": 181,
+            "name": "Ampharos"
+          },
+          {
+            "dex": 239,
+            "name": "Elekid"
+          },
+          {
+            "dex": 523,
+            "name": "Zebstrika"
+          },
+          {
+            "dex": 835,
+            "name": "Yamper"
+          }
+        ],
+        "grass": [
+          {
+            "dex": 1,
+            "name": "Bulbasaur"
+          },
+          {
+            "dex": 103,
+            "name": "Exeggutor"
+          },
+          {
+            "dex": 254,
+            "name": "Sceptile"
+          },
+          {
+            "dex": 511,
+            "name": "Pansage"
+          },
+          {
+            "dex": 722,
+            "name": "Rowlet"
+          },
+          {
+            "dex": 928,
+            "name": "Smoliv"
+          }
+        ],
+        "water": [
+          {
+            "dex": 7,
+            "name": "Squirtle"
+          },
+          {
+            "dex": 129,
+            "name": "Magikarp"
+          },
+          {
+            "dex": 183,
+            "name": "Marill"
+          },
+          {
+            "dex": 258,
+            "name": "Mudkip"
+          },
+          {
+            "dex": 458,
+            "name": "Mantyke"
+          },
+          {
+            "dex": 658,
+            "name": "Greninja"
+          }
+        ]
+      },
+      "isCustom": true,
+      "author": "Comunidad Gordopoly"
+    },
+    {
+      "id": "kanto1999",
+      "title": "Monopoly Pokémon: Edición Coleccionista (1999)",
+      "short": "Kanto 1999",
+      "year": "1999",
+      "publisher": "Parker Brothers / Hasbro",
+      "mode": "classic",
+      "minPlayers": 2,
+      "maxPlayers": 6,
+      "description": "La primera edición, la del anime clásico: mismos gimnasios de Kanto y la regla especial Pokémon Power — si sacas dobles puedes activar un poder en vez de tirar otra vez (teletransporte de Mewtwo, Drenadoras de Bulbasaur y más).",
+      "spaces": [
+        {
+          "index": 0,
+          "kind": "go",
+          "name": "SALIDA",
+          "sub": "Cobra ₽200"
+        },
+        {
+          "index": 1,
+          "kind": "property",
+          "name": "Geodude",
+          "dex": 74,
+          "group": "g0",
+          "sub": "Gimnasio de Brock",
+          "price": 60,
+          "rents": [
+            2,
+            10,
+            30,
+            90,
+            160,
+            250
+          ],
+          "houseCost": 50
+        },
+        {
+          "index": 2,
+          "kind": "community",
+          "name": "Batalla de Entrenador"
+        },
+        {
+          "index": 3,
+          "kind": "property",
+          "name": "Onix",
+          "dex": 95,
+          "group": "g0",
+          "sub": "Gimnasio de Brock",
+          "price": 60,
+          "rents": [
+            4,
+            20,
+            60,
+            180,
+            320,
+            450
+          ],
+          "houseCost": 50
+        },
+        {
+          "index": 4,
+          "kind": "tax",
+          "name": "¡Ataque de Gary!",
+          "taxAmount": 200,
+          "sub": "Paga ₽200"
+        },
+        {
+          "index": 5,
+          "kind": "railroad",
+          "name": "Poké Ball",
+          "price": 200,
+          "group": "rail"
+        },
+        {
+          "index": 6,
+          "kind": "property",
+          "name": "Staryu",
+          "dex": 120,
+          "group": "g1",
+          "sub": "Gimnasio de Misty",
+          "price": 100,
+          "rents": [
+            6,
+            30,
+            90,
+            270,
+            400,
+            550
+          ],
+          "houseCost": 50
+        },
+        {
+          "index": 7,
+          "kind": "chance",
+          "name": "Profesor Oak"
+        },
+        {
+          "index": 8,
+          "kind": "property",
+          "name": "Starmie",
+          "dex": 121,
+          "group": "g1",
+          "sub": "Gimnasio de Misty",
+          "price": 100,
+          "rents": [
+            6,
+            30,
+            90,
+            270,
+            400,
+            550
+          ],
+          "houseCost": 50
+        },
+        {
+          "index": 9,
+          "kind": "property",
+          "name": "Horsea",
+          "dex": 116,
+          "group": "g1",
+          "sub": "Gimnasio de Misty",
+          "price": 120,
+          "rents": [
+            8,
+            40,
+            100,
+            300,
+            450,
+            600
+          ],
+          "houseCost": 50
+        },
+        {
+          "index": 10,
+          "kind": "jail",
+          "name": "CÁRCEL",
+          "sub": "Solo de visita"
+        },
+        {
+          "index": 11,
+          "kind": "property",
+          "name": "Voltorb",
+          "dex": 100,
+          "group": "g2",
+          "sub": "Gimnasio del Tte. Surge",
+          "price": 140,
+          "rents": [
+            10,
+            50,
+            150,
+            450,
+            625,
+            750
+          ],
+          "houseCost": 100
+        },
+        {
+          "index": 12,
+          "kind": "utility",
+          "name": "Zapdos",
+          "dex": 145,
+          "price": 150,
+          "group": "util"
+        },
+        {
+          "index": 13,
+          "kind": "property",
+          "name": "Electabuzz",
+          "dex": 125,
+          "group": "g2",
+          "sub": "Gimnasio del Tte. Surge",
+          "price": 140,
+          "rents": [
+            10,
+            50,
+            150,
+            450,
+            625,
+            750
+          ],
+          "houseCost": 100
+        },
+        {
+          "index": 14,
+          "kind": "property",
+          "name": "Raichu",
+          "dex": 26,
+          "group": "g2",
+          "sub": "Gimnasio del Tte. Surge",
+          "price": 160,
+          "rents": [
+            12,
+            60,
+            180,
+            500,
+            700,
+            900
+          ],
+          "houseCost": 100
+        },
+        {
+          "index": 15,
+          "kind": "railroad",
+          "name": "Super Ball",
+          "price": 200,
+          "group": "rail"
+        },
+        {
+          "index": 16,
+          "kind": "property",
+          "name": "Victreebel",
+          "dex": 71,
+          "group": "g3",
+          "sub": "Gimnasio de Erika",
+          "price": 180,
+          "rents": [
+            14,
+            70,
+            200,
+            550,
+            750,
+            950
+          ],
+          "houseCost": 100
+        },
+        {
+          "index": 17,
+          "kind": "community",
+          "name": "Batalla de Entrenador"
+        },
+        {
+          "index": 18,
+          "kind": "property",
+          "name": "Tangela",
+          "dex": 114,
+          "group": "g3",
+          "sub": "Gimnasio de Erika",
+          "price": 180,
+          "rents": [
+            14,
+            70,
+            200,
+            550,
+            750,
+            950
+          ],
+          "houseCost": 100
+        },
+        {
+          "index": 19,
+          "kind": "property",
+          "name": "Vileplume",
+          "dex": 45,
+          "group": "g3",
+          "sub": "Gimnasio de Erika",
+          "price": 200,
+          "rents": [
+            16,
+            80,
+            220,
+            600,
+            800,
+            1000
+          ],
+          "houseCost": 100
+        },
+        {
+          "index": 20,
+          "kind": "free",
+          "name": "ESTACIONAMIENTO LIBRE",
+          "sub": "Descansa"
+        },
+        {
+          "index": 21,
+          "kind": "property",
+          "name": "Kadabra",
+          "dex": 64,
+          "group": "g4",
+          "sub": "Gimnasio de Sabrina",
+          "price": 220,
+          "rents": [
+            18,
+            90,
+            250,
+            700,
+            875,
+            1050
+          ],
+          "houseCost": 150
+        },
+        {
+          "index": 22,
+          "kind": "chance",
+          "name": "Profesor Oak"
+        },
+        {
+          "index": 23,
+          "kind": "property",
+          "name": "Mr. Mime",
+          "dex": 122,
+          "group": "g4",
+          "sub": "Gimnasio de Sabrina",
+          "price": 220,
+          "rents": [
+            18,
+            90,
+            250,
+            700,
+            875,
+            1050
+          ],
+          "houseCost": 150
+        },
+        {
+          "index": 24,
+          "kind": "property",
+          "name": "Venomoth",
+          "dex": 49,
+          "group": "g4",
+          "sub": "Gimnasio de Sabrina",
+          "price": 240,
+          "rents": [
+            20,
+            100,
+            300,
+            750,
+            925,
+            1100
+          ],
+          "houseCost": 150
+        },
+        {
+          "index": 25,
+          "kind": "railroad",
+          "name": "Ultra Ball",
+          "price": 200,
+          "group": "rail"
+        },
+        {
+          "index": 26,
+          "kind": "property",
+          "name": "Koffing",
+          "dex": 109,
+          "group": "g5",
+          "sub": "Gimnasio de Koga",
+          "price": 260,
+          "rents": [
+            22,
+            110,
+            330,
+            800,
+            975,
+            1150
+          ],
+          "houseCost": 150
+        },
+        {
+          "index": 27,
+          "kind": "property",
+          "name": "Muk",
+          "dex": 89,
+          "group": "g5",
+          "sub": "Gimnasio de Koga",
+          "price": 260,
+          "rents": [
+            22,
+            110,
+            330,
+            800,
+            975,
+            1150
+          ],
+          "houseCost": 150
+        },
+        {
+          "index": 28,
+          "kind": "utility",
+          "name": "Articuno",
+          "dex": 144,
+          "price": 150,
+          "group": "util"
+        },
+        {
+          "index": 29,
+          "kind": "property",
+          "name": "Weezing",
+          "dex": 110,
+          "group": "g5",
+          "sub": "Gimnasio de Koga",
+          "price": 280,
+          "rents": [
+            24,
+            120,
+            360,
+            850,
+            1025,
+            1200
+          ],
+          "houseCost": 150
+        },
+        {
+          "index": 30,
+          "kind": "gotojail",
+          "name": "VE A LA CÁRCEL",
+          "sub": "Directo, sin cobrar"
+        },
+        {
+          "index": 31,
+          "kind": "property",
+          "name": "Growlithe",
+          "dex": 58,
+          "group": "g6",
+          "sub": "Gimnasio de Blaine",
+          "price": 300,
+          "rents": [
+            26,
+            130,
+            390,
+            900,
+            1100,
+            1275
+          ],
+          "houseCost": 200
+        },
+        {
+          "index": 32,
+          "kind": "property",
+          "name": "Ponyta",
+          "dex": 77,
+          "group": "g6",
+          "sub": "Gimnasio de Blaine",
+          "price": 300,
+          "rents": [
+            26,
+            130,
+            390,
+            900,
+            1100,
+            1275
+          ],
+          "houseCost": 200
+        },
+        {
+          "index": 33,
+          "kind": "community",
+          "name": "Batalla de Entrenador"
+        },
+        {
+          "index": 34,
+          "kind": "property",
+          "name": "Rapidash",
+          "dex": 78,
+          "group": "g6",
+          "sub": "Gimnasio de Blaine",
+          "price": 320,
+          "rents": [
+            28,
+            150,
+            450,
+            1000,
+            1200,
+            1400
+          ],
+          "houseCost": 200
+        },
+        {
+          "index": 35,
+          "kind": "railroad",
+          "name": "Master Ball",
+          "price": 200,
+          "group": "rail"
+        },
+        {
+          "index": 36,
+          "kind": "chance",
+          "name": "Profesor Oak"
+        },
+        {
+          "index": 37,
+          "kind": "property",
+          "name": "Nidoqueen",
+          "dex": 31,
+          "group": "g7",
+          "sub": "Gimnasio de Giovanni",
+          "price": 350,
+          "rents": [
+            35,
+            175,
+            500,
+            1100,
+            1300,
+            1500
+          ],
+          "houseCost": 200
+        },
+        {
+          "index": 38,
+          "kind": "tax",
+          "name": "¡Ataque del Equipo Rocket!",
+          "taxAmount": 100,
+          "sub": "Paga ₽100"
+        },
+        {
+          "index": 39,
+          "kind": "property",
+          "name": "Nidoking",
+          "dex": 34,
+          "group": "g7",
+          "sub": "Gimnasio de Giovanni",
+          "price": 400,
+          "rents": [
+            50,
+            200,
+            600,
+            1400,
+            1700,
+            2000
+          ],
+          "houseCost": 200
+        }
+      ],
+      "groups": [
+        {
+          "id": "g0",
+          "name": "Gimnasio de Brock",
+          "color": "#955436",
+          "darkText": false
+        },
+        {
+          "id": "g1",
+          "name": "Gimnasio de Misty",
+          "color": "#AAE0FA",
+          "darkText": true
+        },
+        {
+          "id": "g2",
+          "name": "Gimnasio del Tte. Surge",
+          "color": "#D93A96",
+          "darkText": false
+        },
+        {
+          "id": "g3",
+          "name": "Gimnasio de Erika",
+          "color": "#F7922C",
+          "darkText": true
+        },
+        {
+          "id": "g4",
+          "name": "Gimnasio de Sabrina",
+          "color": "#ED1B24",
+          "darkText": false
+        },
+        {
+          "id": "g5",
+          "name": "Gimnasio de Koga",
+          "color": "#FEF200",
+          "darkText": true
+        },
+        {
+          "id": "g6",
+          "name": "Gimnasio de Blaine",
+          "color": "#1FB25A",
+          "darkText": false
+        },
+        {
+          "id": "g7",
+          "name": "Gimnasio de Giovanni",
+          "color": "#254AA5",
+          "darkText": false
+        }
+      ],
+      "tokens": [
+        {
+          "dex": 25,
+          "name": "Pikachu"
+        },
+        {
+          "dex": 1,
+          "name": "Bulbasaur"
+        },
+        {
+          "dex": 4,
+          "name": "Charmander"
+        },
+        {
+          "dex": 9,
+          "name": "Blastoise"
+        },
+        {
+          "dex": 35,
+          "name": "Clefairy"
+        },
+        {
+          "dex": 150,
+          "name": "Mewtwo"
+        },
+        {
+          "dex": 52,
+          "name": "Meowth"
+        },
+        {
+          "dex": 54,
+          "name": "Psyduck"
+        },
+        {
+          "dex": 61,
+          "name": "Poliwhirl"
+        },
+        {
+          "dex": 143,
+          "name": "Snorlax"
+        }
+      ],
+      "tokenSets": [
+        {
+          "name": "Edición pintada",
+          "dexes": [
+            25,
+            1,
+            4,
+            9,
+            35,
+            150
+          ]
+        },
+        {
+          "name": "Edición pewter",
+          "dexes": [
+            25,
+            4,
+            52,
+            54,
+            61,
+            143
+          ]
+        }
+      ],
+      "tokenNote": "Fichas originales de 1999: la edición pintada (Bulbasaur, Charmander, Blastoise, Pikachu, Clefairy, Mewtwo) y la edición pewter (Charmander, Pikachu, Meowth, Psyduck, Poliwhirl, Snorlax).",
+      "chanceName": "Profesor Oak",
+      "communityName": "Batalla de Entrenador",
+      "houseName": "Centro Pokémon",
+      "hotelName": "Poké Mart",
+      "startMoney": 1500,
+      "goMoney": 200,
+      "powerDoubles": true,
+      "sourceUrl": "https://bulbapedia.bulbagarden.net/wiki/Pokemon_Monopoly_1999",
+      "isCustom": true,
+      "author": "Comunidad Gordopoly"
+    },
+    {
+      "id": "johto2001",
+      "title": "Monopoly Pokémon: Oro y Plata (2001)",
+      "short": "Johto 2001",
+      "year": "2001",
+      "publisher": "Parker Brothers / Hasbro",
+      "mode": "classic",
+      "minPlayers": 2,
+      "maxPlayers": 6,
+      "description": "La edición Oro y Plata: Entei es la casilla más cara, Pichu su pareja, los iniciales de Johto y Heracross hacen de ferrocarriles, y las medallas Céfiro y Colmena son los servicios. También trae Pokémon Power al sacar dobles.",
+      "spaces": [
+        {
+          "index": 0,
+          "kind": "go",
+          "name": "SALIDA",
+          "sub": "Cobra ₽200"
+        },
+        {
+          "index": 1,
+          "kind": "property",
+          "name": "Pikachu",
+          "dex": 25,
+          "group": "g0",
+          "sub": "Grupo morado",
+          "price": 60,
+          "rents": [
+            2,
+            10,
+            30,
+            90,
+            160,
+            250
+          ],
+          "houseCost": 50
+        },
+        {
+          "index": 2,
+          "kind": "community",
+          "name": "Ash"
+        },
+        {
+          "index": 3,
+          "kind": "property",
+          "name": "Hoothoot",
+          "dex": 163,
+          "group": "g0",
+          "sub": "Grupo morado",
+          "price": 60,
+          "rents": [
+            4,
+            20,
+            60,
+            180,
+            320,
+            450
+          ],
+          "houseCost": 50
+        },
+        {
+          "index": 4,
+          "kind": "tax",
+          "name": "¡Ataque de Gary!",
+          "taxAmount": 200,
+          "sub": "Paga ₽200"
+        },
+        {
+          "index": 5,
+          "kind": "railroad",
+          "name": "Chikorita",
+          "dex": 152,
+          "price": 200,
+          "group": "rail"
+        },
+        {
+          "index": 6,
+          "kind": "property",
+          "name": "Bellossom",
+          "dex": 182,
+          "group": "g1",
+          "sub": "Grupo azul claro",
+          "price": 100,
+          "rents": [
+            6,
+            30,
+            90,
+            270,
+            400,
+            550
+          ],
+          "houseCost": 50
+        },
+        {
+          "index": 7,
+          "kind": "chance",
+          "name": "Profesor Elm"
+        },
+        {
+          "index": 8,
+          "kind": "property",
+          "name": "Spinarak",
+          "dex": 167,
+          "group": "g1",
+          "sub": "Grupo azul claro",
+          "price": 100,
+          "rents": [
+            6,
+            30,
+            90,
+            270,
+            400,
+            550
+          ],
+          "houseCost": 50
+        },
+        {
+          "index": 9,
+          "kind": "property",
+          "name": "Snubbull",
+          "dex": 209,
+          "group": "g1",
+          "sub": "Grupo azul claro",
+          "price": 120,
+          "rents": [
+            8,
+            40,
+            100,
+            300,
+            450,
+            600
+          ],
+          "houseCost": 50
+        },
+        {
+          "index": 10,
+          "kind": "jail",
+          "name": "CÁRCEL",
+          "sub": "Solo de visita"
+        },
+        {
+          "index": 11,
+          "kind": "property",
+          "name": "Stantler",
+          "dex": 234,
+          "group": "g2",
+          "sub": "Grupo rosa",
+          "price": 140,
+          "rents": [
+            10,
+            50,
+            150,
+            450,
+            625,
+            750
+          ],
+          "houseCost": 100
+        },
+        {
+          "index": 12,
+          "kind": "utility",
+          "name": "Medalla Céfiro",
+          "price": 150,
+          "group": "util"
+        },
+        {
+          "index": 13,
+          "kind": "property",
+          "name": "Quagsire",
+          "dex": 195,
+          "group": "g2",
+          "sub": "Grupo rosa",
+          "price": 140,
+          "rents": [
+            10,
+            50,
+            150,
+            450,
+            625,
+            750
+          ],
+          "houseCost": 100
+        },
+        {
+          "index": 14,
+          "kind": "property",
+          "name": "Blissey",
+          "dex": 242,
+          "group": "g2",
+          "sub": "Grupo rosa",
+          "price": 160,
+          "rents": [
+            12,
+            60,
+            180,
+            500,
+            700,
+            900
+          ],
+          "houseCost": 100
+        },
+        {
+          "index": 15,
+          "kind": "railroad",
+          "name": "Cyndaquil",
+          "dex": 155,
+          "price": 200,
+          "group": "rail"
+        },
+        {
+          "index": 16,
+          "kind": "property",
+          "name": "Sentret",
+          "dex": 161,
+          "group": "g3",
+          "sub": "Grupo naranja",
+          "price": 180,
+          "rents": [
+            14,
+            70,
+            200,
+            550,
+            750,
+            950
+          ],
+          "houseCost": 100
+        },
+        {
+          "index": 17,
+          "kind": "community",
+          "name": "Ash"
+        },
+        {
+          "index": 18,
+          "kind": "property",
+          "name": "Sunflora",
+          "dex": 192,
+          "group": "g3",
+          "sub": "Grupo naranja",
+          "price": 180,
+          "rents": [
+            14,
+            70,
+            200,
+            550,
+            750,
+            950
+          ],
+          "houseCost": 100
+        },
+        {
+          "index": 19,
+          "kind": "property",
+          "name": "Hoppip",
+          "dex": 187,
+          "group": "g3",
+          "sub": "Grupo naranja",
+          "price": 200,
+          "rents": [
+            16,
+            80,
+            220,
+            600,
+            800,
+            1000
+          ],
+          "houseCost": 100
+        },
+        {
+          "index": 20,
+          "kind": "free",
+          "name": "ESTACIONAMIENTO LIBRE",
+          "sub": "Descansa"
+        },
+        {
+          "index": 21,
+          "kind": "property",
+          "name": "Gligar",
+          "dex": 207,
+          "group": "g4",
+          "sub": "Grupo rojo",
+          "price": 220,
+          "rents": [
+            18,
+            90,
+            250,
+            700,
+            875,
+            1050
+          ],
+          "houseCost": 150
+        },
+        {
+          "index": 22,
+          "kind": "chance",
+          "name": "Profesor Elm"
+        },
+        {
+          "index": 23,
+          "kind": "property",
+          "name": "Mareep",
+          "dex": 179,
+          "group": "g4",
+          "sub": "Grupo rojo",
+          "price": 220,
+          "rents": [
+            18,
+            90,
+            250,
+            700,
+            875,
+            1050
+          ],
+          "houseCost": 150
+        },
+        {
+          "index": 24,
+          "kind": "property",
+          "name": "Scizor",
+          "dex": 212,
+          "group": "g4",
+          "sub": "Grupo rojo",
+          "price": 240,
+          "rents": [
+            20,
+            100,
+            300,
+            750,
+            925,
+            1100
+          ],
+          "houseCost": 150
+        },
+        {
+          "index": 25,
+          "kind": "railroad",
+          "name": "Totodile",
+          "dex": 158,
+          "price": 200,
+          "group": "rail"
+        },
+        {
+          "index": 26,
+          "kind": "property",
+          "name": "Pineco",
+          "dex": 204,
+          "group": "g5",
+          "sub": "Grupo amarillo",
+          "price": 260,
+          "rents": [
+            22,
+            110,
+            330,
+            800,
+            975,
+            1150
+          ],
+          "houseCost": 150
+        },
+        {
+          "index": 27,
+          "kind": "property",
+          "name": "Wobbuffet",
+          "dex": 202,
+          "group": "g5",
+          "sub": "Grupo amarillo",
+          "price": 260,
+          "rents": [
+            22,
+            110,
+            330,
+            800,
+            975,
+            1150
+          ],
+          "houseCost": 150
+        },
+        {
+          "index": 28,
+          "kind": "utility",
+          "name": "Medalla Colmena",
+          "price": 150,
+          "group": "util"
+        },
+        {
+          "index": 29,
+          "kind": "property",
+          "name": "Wooper",
+          "dex": 194,
+          "group": "g5",
+          "sub": "Grupo amarillo",
+          "price": 280,
+          "rents": [
+            24,
+            120,
+            360,
+            850,
+            1025,
+            1200
+          ],
+          "houseCost": 150
+        },
+        {
+          "index": 30,
+          "kind": "gotojail",
+          "name": "VE A LA CÁRCEL",
+          "sub": "Directo, sin cobrar"
+        },
+        {
+          "index": 31,
+          "kind": "property",
+          "name": "Houndour",
+          "dex": 228,
+          "group": "g6",
+          "sub": "Grupo verde",
+          "price": 300,
+          "rents": [
+            26,
+            130,
+            390,
+            900,
+            1100,
+            1275
+          ],
+          "houseCost": 200
+        },
+        {
+          "index": 32,
+          "kind": "property",
+          "name": "Skarmory",
+          "dex": 227,
+          "group": "g6",
+          "sub": "Grupo verde",
+          "price": 300,
+          "rents": [
+            26,
+            130,
+            390,
+            900,
+            1100,
+            1275
+          ],
+          "houseCost": 200
+        },
+        {
+          "index": 33,
+          "kind": "community",
+          "name": "Ash"
+        },
+        {
+          "index": 34,
+          "kind": "property",
+          "name": "Azumarill",
+          "dex": 184,
+          "group": "g6",
+          "sub": "Grupo verde",
+          "price": 320,
+          "rents": [
+            28,
+            150,
+            450,
+            1000,
+            1200,
+            1400
+          ],
+          "houseCost": 200
+        },
+        {
+          "index": 35,
+          "kind": "railroad",
+          "name": "Heracross",
+          "dex": 214,
+          "price": 200,
+          "group": "rail"
+        },
+        {
+          "index": 36,
+          "kind": "chance",
+          "name": "Profesor Elm"
+        },
+        {
+          "index": 37,
+          "kind": "property",
+          "name": "Pichu",
+          "dex": 172,
+          "group": "g7",
+          "sub": "Grupo azul",
+          "price": 350,
+          "rents": [
+            35,
+            175,
+            500,
+            1100,
+            1300,
+            1500
+          ],
+          "houseCost": 200
+        },
+        {
+          "index": 38,
+          "kind": "tax",
+          "name": "¡Ataque del Equipo Rocket!",
+          "taxAmount": 100,
+          "sub": "Paga ₽100"
+        },
+        {
+          "index": 39,
+          "kind": "property",
+          "name": "Entei",
+          "dex": 244,
+          "group": "g7",
+          "sub": "Grupo azul",
+          "price": 400,
+          "rents": [
+            50,
+            200,
+            600,
+            1400,
+            1700,
+            2000
+          ],
+          "houseCost": 200
+        }
+      ],
+      "groups": [
+        {
+          "id": "g0",
+          "name": "Grupo morado",
+          "color": "#955436",
+          "darkText": false
+        },
+        {
+          "id": "g1",
+          "name": "Grupo azul claro",
+          "color": "#AAE0FA",
+          "darkText": true
+        },
+        {
+          "id": "g2",
+          "name": "Grupo rosa",
+          "color": "#D93A96",
+          "darkText": false
+        },
+        {
+          "id": "g3",
+          "name": "Grupo naranja",
+          "color": "#F7922C",
+          "darkText": true
+        },
+        {
+          "id": "g4",
+          "name": "Grupo rojo",
+          "color": "#ED1B24",
+          "darkText": false
+        },
+        {
+          "id": "g5",
+          "name": "Grupo amarillo",
+          "color": "#FEF200",
+          "darkText": true
+        },
+        {
+          "id": "g6",
+          "name": "Grupo verde",
+          "color": "#1FB25A",
+          "darkText": false
+        },
+        {
+          "id": "g7",
+          "name": "Grupo azul",
+          "color": "#254AA5",
+          "darkText": false
+        }
+      ],
+      "tokens": [
+        {
+          "dex": 25,
+          "name": "Pikachu"
+        },
+        {
+          "dex": 152,
+          "name": "Chikorita"
+        },
+        {
+          "dex": 155,
+          "name": "Cyndaquil"
+        },
+        {
+          "dex": 158,
+          "name": "Totodile"
+        },
+        {
+          "dex": 182,
+          "name": "Bellossom"
+        },
+        {
+          "dex": 183,
+          "name": "Marill"
+        }
+      ],
+      "tokenSets": [
+        {
+          "name": "Fichas pintadas Oro y Plata",
+          "dexes": [
+            25,
+            152,
+            155,
+            158,
+            182,
+            183
+          ]
+        }
+      ],
+      "tokenNote": "Fichas pintadas originales Oro y Plata: Pikachu, Chikorita, Cyndaquil, Totodile, Bellossom y Marill.",
+      "chanceName": "Profesor Elm",
+      "communityName": "Ash",
+      "houseName": "Centro Pokémon",
+      "hotelName": "Poké Mart",
+      "startMoney": 1500,
+      "goMoney": 200,
+      "powerDoubles": true,
+      "sourceUrl": "https://bulbapedia.bulbagarden.net/wiki/Monopoly:_Pok%C3%A9mon_Edition_(2001)",
+      "isCustom": true,
+      "author": "Comunidad Gordopoly"
+    }
+  ],
+  "cardSkins": [
+    {
+      "id": "pokemon_poker_league",
+      "name": "Baraja Pokémon · Liga Maestra",
+      "author": "Comunidad Gordopoly",
+      "mode": "both",
+      "feltColor": "#143563",
+      "feltAccent": "#1b2a4a",
+      "cardBg": "#fffdf5",
+      "cardBorder": "#ffcb05",
+      "backBg": "#dc2626",
+      "backPatternColor": "#ffffff",
+      "backIcon": "⚡",
+      "suits": [
+        {
+          "id": "spades",
+          "name": "Rayo",
+          "symbol": "⚡",
+          "color": "#ca8a04",
+          "bgTint": "#fefce8"
+        },
+        {
+          "id": "hearts",
+          "name": "Fuego",
+          "symbol": "🔥",
+          "color": "#dc2626",
+          "bgTint": "#fef2f2"
+        },
+        {
+          "id": "diamonds",
+          "name": "Agua",
+          "symbol": "💧",
+          "color": "#0284c7",
+          "bgTint": "#f0f9ff"
+        },
+        {
+          "id": "clubs",
+          "name": "Planta",
+          "symbol": "🌿",
+          "color": "#15803d",
+          "bgTint": "#f0fdf4"
+        }
+      ],
+      "faceArt": {
+        "1": {
+          "label": "Pikachu",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png"
+        },
+        "10": {
+          "label": "Pikachu",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png"
+        },
+        "11": {
+          "label": "Dragonite",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/149.png"
+        },
+        "12": {
+          "label": "Charizard",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/6.png"
+        },
+        "A": {
+          "label": "Mewtwo",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/150.png"
+        },
+        "K": {
+          "label": "Charizard",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/6.png"
+        },
+        "Q": {
+          "label": "Gardevoir",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/282.png"
+        },
+        "J": {
+          "label": "Lucario",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/448.png"
+        }
+      },
+      "isCustom": true
+    },
+    {
+      "id": "pokemon_conquian_kanto",
+      "name": "Baraja Pokémon · Conquián Kanto",
+      "author": "Comunidad Gordopoly",
+      "mode": "conquian",
+      "feltColor": "#103f2c",
+      "feltAccent": "#1b2a4a",
+      "cardBg": "#fffbeb",
+      "cardBorder": "#f59e0b",
+      "backBg": "#1d4ed8",
+      "backPatternColor": "#ffcb05",
+      "backIcon": "★",
+      "suits": [
+        {
+          "id": "diamonds",
+          "name": "Oros Eléctricos",
+          "symbol": "⚡",
+          "color": "#d97706",
+          "bgTint": "#fffbeb"
+        },
+        {
+          "id": "hearts",
+          "name": "Copas Fuego",
+          "symbol": "🔥",
+          "color": "#dc2626",
+          "bgTint": "#fef2f2"
+        },
+        {
+          "id": "spades",
+          "name": "Espadas Agua",
+          "symbol": "💧",
+          "color": "#0369a1",
+          "bgTint": "#f0f9ff"
+        },
+        {
+          "id": "clubs",
+          "name": "Bastos Planta",
+          "symbol": "🌿",
+          "color": "#15803d",
+          "bgTint": "#f0fdf4"
+        }
+      ],
+      "faceArt": {
+        "1": {
+          "label": "Pikachu",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png"
+        },
+        "2": {
+          "label": "Bulbasaur",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png"
+        },
+        "3": {
+          "label": "Charmander",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png"
+        },
+        "4": {
+          "label": "Squirtle",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png"
+        },
+        "5": {
+          "label": "Eevee",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/133.png"
+        },
+        "6": {
+          "label": "Gengar",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/94.png"
+        },
+        "7": {
+          "label": "Snorlax",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/143.png"
+        },
+        "10": {
+          "label": "Blastoise",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/9.png"
+        },
+        "11": {
+          "label": "Dragonite",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/149.png"
+        },
+        "12": {
+          "label": "Mewtwo",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/150.png"
+        }
+      },
+      "isCustom": true
+    }
+  ],
+  "dominoSkins": [
+    {
+      "id": "pokemon_domino_d6",
+      "name": "Dominó Pokémon (Doble-6)",
+      "author": "Comunidad Gordopoly",
+      "feltColor": "#132c52",
+      "feltAccent": "#1e3a8a",
+      "tileBg": "#fffdf7",
+      "tileBorder": "#f59e0b",
+      "dividerColor": "#1b2a4a",
+      "style": "themed_badges",
+      "pips": [
+        {
+          "value": 0,
+          "label": "Blanca",
+          "color": "#64748b",
+          "emoji": "⚪"
+        },
+        {
+          "value": 1,
+          "label": "Pikachu",
+          "color": "#ca8a04",
+          "emoji": "⚡",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png"
+        },
+        {
+          "value": 2,
+          "label": "Charmander",
+          "color": "#dc2626",
+          "emoji": "🔥",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png"
+        },
+        {
+          "value": 3,
+          "label": "Squirtle",
+          "color": "#0284c7",
+          "emoji": "💧",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png"
+        },
+        {
+          "value": 4,
+          "label": "Bulbasaur",
+          "color": "#15803d",
+          "emoji": "🌿",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png"
+        },
+        {
+          "value": 5,
+          "label": "Eevee",
+          "color": "#b45309",
+          "emoji": "⭐",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/133.png"
+        },
+        {
+          "value": 6,
+          "label": "Mewtwo",
+          "color": "#7c3aed",
+          "emoji": "🔮",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/150.png"
+        }
+      ],
+      "isCustom": true
+    }
+  ]
+}

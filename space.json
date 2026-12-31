@@ -1,0 +1,8 @@
+{
+  "description": "A multiplayer Pokémon board game in Monopoly style, based on the real physical Pokémon Monopoly boards, where players roll dice, buy properties and collect rent.",
+  "entry": "client/dist/index.html",
+  "name": "Juego de Pokémon estilo Monopoly",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "juego-de-pokemon-estilo-monopoly"
+}
