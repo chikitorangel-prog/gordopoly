@@ -32,6 +32,34 @@ import {
   type CardSkinDef,
 } from "../packs";
 import { playSfx } from "../audio";
+import { Confetti } from "../physical";
+import type { TutorialTopic } from "../Tutorials";
+
+function PokerChipStack({ amount }: { amount: number }) {
+  const chips = [
+    { color: "#dc2626", offset: 0 },
+    { color: "#2563eb", offset: -4 },
+    { color: "#eab308", offset: -8 },
+  ];
+  return (
+    <div className="flex items-center gap-3 rounded-full border-2 border-[#ffcb05]/70 bg-black/60 px-5 py-2 shadow-[0_8px_20px_rgba(0,0,0,0.45)]">
+      <div className="relative h-8 w-8 shrink-0" aria-hidden>
+        {chips.map((ch, i) => (
+          <span
+            key={i}
+            className="poker-chip-3d absolute left-0 flex h-8 w-8 items-center justify-center text-[10px] font-black text-white"
+            style={{ background: ch.color, top: ch.offset }}
+          >
+            {i === 2 ? "$" : ""}
+          </span>
+        ))}
+      </div>
+      <div className="text-left">
+        <span className="font-pixel block text-[10px] text-[#ffcb05]">BOTE: ${amount}</span>
+      </div>
+    </div>
+  );
+}
 
 function PlayingCardView({
   card,
@@ -52,22 +80,25 @@ function PlayingCardView({
 }) {
   const sizeCls = small
     ? "h-16 w-12 rounded-lg text-xs"
-    : "h-24 w-16 sm:h-28 sm:w-20 rounded-xl text-sm";
+    : "h-26 w-18 sm:h-30 sm:w-21 rounded-xl text-sm";
 
   if (faceDown || !card) {
     return (
       <div
-        className={`relative flex shrink-0 items-center justify-center overflow-hidden border-2 shadow-md transition ${sizeCls}`}
+        className={`card-3d relative flex shrink-0 items-center justify-center overflow-hidden border-2 ${sizeCls}`}
         style={{
-          background: `repeating-linear-gradient(45deg, ${skin.backBg} 0 8px, ${skin.backBg}dd 8px 16px)`,
+          background: `repeating-linear-gradient(45deg, ${skin.backBg} 0 8px, ${skin.backBg}cc 8px 16px)`,
           borderColor: skin.backPatternColor,
         }}
       >
         <div
-          className="flex h-[76%] w-[76%] items-center justify-center rounded-md border-2 text-lg shadow-inner"
-          style={{ borderColor: skin.backPatternColor, background: "rgba(0,0,0,0.22)" }}
+          className="flex h-[78%] w-[78%] items-center justify-center rounded-lg border-2 text-lg shadow-inner"
+          style={{
+            borderColor: skin.backPatternColor,
+            background: "radial-gradient(circle at 35% 30%, rgba(255,255,255,0.22), rgba(0,0,0,0.34))",
+          }}
         >
-          <span>{skin.backIcon}</span>
+          <span className="drop-shadow">{skin.backIcon}</span>
         </div>
       </div>
     );
@@ -75,39 +106,59 @@ function PlayingCardView({
 
   const suit = skin.suits.find((s) => s.id === card.suit) ?? skin.suits[0];
   const art = skin.faceArt?.[card.label];
+  const isFoil =
+    Boolean(art?.imageUrl) ||
+    card.label === "A" ||
+    card.label === "K" ||
+    card.label === "Q" ||
+    card.label === "12" ||
+    highlight;
 
   return (
     <button
       type="button"
       disabled={!onClick}
       onClick={onClick}
-      className={`deed-in relative flex shrink-0 flex-col justify-between overflow-hidden border-2 p-1.5 text-left shadow-lg transition ${sizeCls} ${
-        selected ? "-translate-y-3 ring-4 ring-[#ffcb05]" : ""
-      } ${highlight ? "ring-2 ring-emerald-400" : ""} ${onClick ? "cursor-pointer hover:-translate-y-1.5" : "cursor-default"}`}
+      className={`card-3d relative flex shrink-0 flex-col justify-between overflow-hidden border-2 p-1.5 text-left ${sizeCls} ${
+        isFoil ? "card-foil" : ""
+      } ${selected ? "card-3d-selected ring-4 ring-[#ffcb05]" : ""} ${
+        highlight && !selected ? "ring-2 ring-emerald-400 pulse-glow-gold" : ""
+      } ${onClick ? "card-3d-interactive cursor-pointer" : "cursor-default"}`}
       style={{
-        background: suit.bgTint || skin.cardBg,
+        background: `linear-gradient(155deg, #ffffff 0%, ${suit.bgTint || skin.cardBg} 58%, ${suit.bgTint || skin.cardBg} 100%)`,
         borderColor: selected ? "#ffcb05" : skin.cardBorder,
         color: suit.color,
       }}
     >
-      <div className="flex items-center justify-between leading-none font-extrabold">
+      {/* Marco interior grabado estilo naipe de colección */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-[3px] rounded-[7px] border border-current/20"
+      />
+      <div className="relative z-10 flex items-center justify-between leading-none font-extrabold">
         <span className="font-display">{card.label}</span>
         <span className="text-[11px]">{suit.symbol}</span>
       </div>
-      <div className="flex flex-1 items-center justify-center overflow-hidden">
+      <div className="relative z-10 flex flex-1 items-center justify-center overflow-hidden">
         {art?.imageUrl ? (
           <img
             src={art.imageUrl}
             alt={art.label ?? card.label}
-            className={small ? "h-8 w-8 object-contain" : "h-12 w-12 sm:h-14 sm:w-14 object-contain drop-shadow-xs"}
+            className={
+              small
+                ? "h-8 w-8 object-contain drop-shadow-[0_3px_4px_rgba(0,0,0,0.3)]"
+                : "h-12 w-12 sm:h-14 sm:w-14 object-contain drop-shadow-[0_5px_6px_rgba(0,0,0,0.34)]"
+            }
             draggable={false}
           />
         ) : (
-          <span className={small ? "text-xl" : "text-3xl"}>{art?.emoji ?? suit.symbol}</span>
+          <span className={small ? "text-xl drop-shadow-xs" : "text-3xl drop-shadow-sm"}>
+            {art?.emoji ?? suit.symbol}
+          </span>
         )}
       </div>
-      <div className="flex items-center justify-between leading-none font-extrabold opacity-85">
-        <span className="text-[9px] truncate">{art?.label ?? ""}</span>
+      <div className="relative z-10 flex items-center justify-between leading-none font-extrabold opacity-85">
+        <span className="max-w-[70%] truncate text-[9px]">{art?.label ?? ""}</span>
         <span className="font-display text-[11px]">{card.label}</span>
       </div>
     </button>
@@ -300,10 +351,12 @@ function CardDeckEditor({
 export function CardsGame({
   onBackToHub,
   onOpenPacks,
+  onOpenTutorial,
   sfxOn = true,
 }: {
   onBackToHub: () => void;
   onOpenPacks: () => void;
+  onOpenTutorial?: (topic: TutorialTopic) => void;
   sfxOn?: boolean;
 }) {
   const [skins, setSkins] = useState<CardSkinDef[]>(() => getAllCardSkins());
@@ -391,6 +444,15 @@ export function CardsGame({
             ← Juegos de Mesa
           </button>
           <div className="flex flex-wrap gap-2">
+            {onOpenTutorial && (
+              <button
+                type="button"
+                onClick={() => onOpenTutorial("poker")}
+                className="retro-btn rounded-xl border-2 border-[#38bdf8] bg-[#0c2d48] px-3.5 py-2 text-xs font-extrabold text-[#7dd3fc]"
+              >
+                🎓 Tutorial Cartas
+              </button>
+            )}
             <button
               type="button"
               onClick={onOpenPacks}
@@ -597,6 +659,15 @@ export function CardsGame({
                 </option>
               ))}
             </select>
+            {onOpenTutorial && (
+              <button
+                type="button"
+                onClick={() => onOpenTutorial("poker")}
+                className="retro-btn rounded-xl border-2 border-[#ffcb05]/70 bg-[#1e2948] px-3 py-1.5 text-xs font-extrabold text-[#ffcb05]"
+              >
+                🎓 Guía
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setTvMode((v) => !v)}
@@ -607,12 +678,13 @@ export function CardsGame({
           </div>
         </div>
 
-        {/* Tapete principal */}
+        {/* Tapete principal 3D de casino con riel de madera y foco cenital */}
+        {poker.winnerIds.includes(human.id) && poker.street === "showdown" && <Confetti />}
         <div
-          className="relative flex flex-1 flex-col justify-between overflow-hidden rounded-[2rem] border-[6px] border-[#5c3a21] p-4 text-white shadow-2xl sm:p-6"
+          className="table-stage-3d wood-rail-3d relative flex flex-1 flex-col justify-between overflow-hidden rounded-[2rem] p-4 text-white sm:p-6"
           style={{
-            background: `radial-gradient(ellipse at 50% 45%, ${activeSkin.feltColor}, ${activeSkin.feltAccent})`,
-            minHeight: tvMode ? "calc(100vh - 96px)" : "470px",
+            background: `radial-gradient(ellipse at 50% 38%, ${activeSkin.feltColor} 0%, ${activeSkin.feltAccent} 78%, #070f10 100%)`,
+            minHeight: tvMode ? "calc(100vh - 96px)" : "490px",
           }}
         >
           {/* Rivales arriba */}
@@ -658,11 +730,13 @@ export function CardsGame({
             })}
           </div>
 
-          {/* Centro: Bote + 5 Cartas Comunitarias */}
+          {/* Centro: Bote 3D con fichas apiladas + 5 Cartas Comunitarias */}
           <div className="my-4 flex flex-col items-center gap-3">
-            <div className="flex items-center gap-3 rounded-full border-2 border-[#ffcb05]/60 bg-black/55 px-5 py-1.5 shadow-lg">
-              <span className="font-pixel text-[10px] text-[#ffcb05]">BOTE: ${poker.pot}</span>
-              <span className="text-xs font-bold text-white/75 uppercase">{poker.street}</span>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <PokerChipStack amount={poker.pot} />
+              <span className="rounded-full border border-white/20 bg-black/50 px-3.5 py-1.5 font-pixel text-[9px] uppercase text-[#7dd3fc]">
+                {poker.street}
+              </span>
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-2">
@@ -846,6 +920,15 @@ export function CardsGame({
                 </option>
               ))}
             </select>
+            {onOpenTutorial && (
+              <button
+                type="button"
+                onClick={() => onOpenTutorial("conquian")}
+                className="retro-btn rounded-xl border-2 border-[#ffcb05]/70 bg-[#1e2948] px-3 py-1.5 text-xs font-extrabold text-[#ffcb05]"
+              >
+                🎓 Guía
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setTvMode((v) => !v)}
@@ -856,12 +939,13 @@ export function CardsGame({
           </div>
         </div>
 
-        {/* Mesa de Conquián */}
+        {/* Mesa 3D de Conquián con marco de madera */}
+        {conquian.winnerId === human.id && conquian.step === "finished" && <Confetti />}
         <div
-          className="relative flex flex-1 flex-col justify-between gap-4 rounded-[2rem] border-[6px] border-[#5c3a21] p-4 text-white shadow-2xl sm:p-5"
+          className="table-stage-3d wood-rail-3d relative flex flex-1 flex-col justify-between gap-4 rounded-[2rem] p-4 text-white sm:p-5"
           style={{
-            background: `radial-gradient(ellipse at 50% 45%, ${activeSkin.feltColor}, ${activeSkin.feltAccent})`,
-            minHeight: tvMode ? "calc(100vh - 96px)" : "510px",
+            background: `radial-gradient(ellipse at 50% 38%, ${activeSkin.feltColor} 0%, ${activeSkin.feltAccent} 78%, #071014 100%)`,
+            minHeight: tvMode ? "calc(100vh - 96px)" : "520px",
           }}
         >
           {/* Rivales y sus jugadas bajadas */}

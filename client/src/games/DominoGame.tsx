@@ -25,6 +25,8 @@ import {
   type DominoSkinDef,
 } from "../packs";
 import { playSfx } from "../audio";
+import { Confetti } from "../physical";
+import type { TutorialTopic } from "../Tutorials";
 
 const PIP_LAYOUT: Record<number, [number, number][]> = {
   0: [],
@@ -51,18 +53,31 @@ function DominoHalf({
   if (skin.style === "themed_badges") {
     return (
       <div className={`relative flex items-center justify-center ${size}`}>
+        <span
+          aria-hidden
+          className="absolute inset-1 rounded-lg border border-black/10"
+          style={{
+            background: `radial-gradient(circle at 35% 30%, #ffffff, ${pipSkin.color}22)`,
+          }}
+        />
         {pipSkin.imageUrl ? (
           <img
             src={pipSkin.imageUrl}
             alt={pipSkin.label}
-            className={compact ? "h-7 w-7 sm:h-9 sm:w-9 object-contain" : "h-10 w-10 sm:h-11 sm:w-11 object-contain"}
+            className={
+              compact
+                ? "relative z-10 h-7 w-7 sm:h-9 sm:w-9 object-contain drop-shadow-[0_3px_3px_rgba(0,0,0,0.3)]"
+                : "relative z-10 h-10 w-10 sm:h-11 sm:w-11 object-contain drop-shadow-[0_4px_4px_rgba(0,0,0,0.35)]"
+            }
             draggable={false}
           />
         ) : (
-          <span className={compact ? "text-lg" : "text-2xl"}>{pipSkin.emoji ?? value}</span>
+          <span className={compact ? "relative z-10 text-lg" : "relative z-10 text-2xl"}>
+            {pipSkin.emoji ?? value}
+          </span>
         )}
         <span
-          className="absolute bottom-0.5 right-0.5 flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-black text-white shadow"
+          className="absolute bottom-0.5 right-0.5 z-20 flex h-4 w-4 items-center justify-center rounded-full border border-white/80 text-[9px] font-black text-white shadow"
           style={{ background: pipSkin.color }}
         >
           {value}
@@ -82,10 +97,12 @@ function DominoHalf({
               key={`${r}-${c}`}
               className="rounded-full"
               style={{
-                width: compact ? 6 : 8,
-                height: compact ? 6 : 8,
+                width: compact ? 7 : 9,
+                height: compact ? 7 : 9,
                 background: active ? pipSkin.color : "transparent",
-                boxShadow: active ? "inset 0 1px 1px rgba(0,0,0,0.45)" : "none",
+                boxShadow: active
+                  ? "inset 0 2px 2px rgba(0,0,0,0.58), 0 1px 0 rgba(255,255,255,0.65)"
+                  : "none",
               }}
             />
           );
@@ -117,22 +134,34 @@ function DominoTileView({
       type="button"
       disabled={!onClick}
       onClick={onClick}
-      className={`deed-in relative inline-flex shrink-0 items-center justify-center rounded-xl border-2 shadow-[0_4px_0_rgba(0,0,0,0.45)] transition ${
+      className={`domino-3d inline-flex shrink-0 items-center justify-center rounded-xl border-2 ${
         horizontal ? "flex-row" : "flex-col"
-      } ${selected ? "-translate-y-2.5 ring-4 ring-[#ffcb05]" : ""} ${
-        playable && !selected ? "ring-2 ring-emerald-400 hover:-translate-y-1.5 cursor-pointer" : ""
+      } ${selected ? "domino-3d-selected ring-4 ring-[#ffcb05]" : ""} ${
+        playable && !selected ? "domino-3d-playable ring-2 ring-emerald-400 cursor-pointer" : ""
       } ${!onClick ? "cursor-default" : ""}`}
       style={{
-        background: skin.tileBg,
+        background: `linear-gradient(145deg, ${skin.tileBg}, ${skin.tileBg}ee)`,
         borderColor: selected ? "#ffcb05" : playable ? "#4ade80" : skin.tileBorder,
       }}
       title={`Ficha ${tile.a} | ${tile.b}`}
     >
       <DominoHalf value={tile.a} skin={skin} compact={compact} />
+      {/* Ranura grabada + remache metálico dorado central de ficha profesional */}
       <span
-        className={horizontal ? "h-8 w-[2px] opacity-60" : "h-[2px] w-10 opacity-60"}
+        className={`relative flex items-center justify-center ${
+          horizontal ? "h-8 w-[2px]" : "h-[2px] w-10"
+        }`}
         style={{ background: skin.dividerColor }}
-      />
+      >
+        <span
+          aria-hidden
+          className="absolute h-2 w-2 rounded-full border border-amber-900/60"
+          style={{
+            background: "radial-gradient(circle at 35% 30%, #fef08a, #d97706 70%, #78350f)",
+            boxShadow: "0 1px 2px rgba(0,0,0,0.45)",
+          }}
+        />
+      </span>
       <DominoHalf value={tile.b} skin={skin} compact={compact} />
     </button>
   );
@@ -317,10 +346,12 @@ function DominoSkinEditor({
 export function DominoGame({
   onBackToHub,
   onOpenPacks,
+  onOpenTutorial,
   sfxOn = true,
 }: {
   onBackToHub: () => void;
   onOpenPacks: () => void;
+  onOpenTutorial?: (topic: TutorialTopic) => void;
   sfxOn?: boolean;
 }) {
   const [skins, setSkins] = useState<DominoSkinDef[]>(() => getAllDominoSkins());
@@ -379,6 +410,15 @@ export function DominoGame({
             ← Juegos de Mesa
           </button>
           <div className="flex flex-wrap gap-2">
+            {onOpenTutorial && (
+              <button
+                type="button"
+                onClick={() => onOpenTutorial("domino")}
+                className="retro-btn rounded-xl border-2 border-[#38bdf8] bg-[#0c2d48] px-3.5 py-2 text-xs font-extrabold text-[#7dd3fc]"
+              >
+                🎓 Tutorial Dominó
+              </button>
+            )}
             <button
               type="button"
               onClick={onOpenPacks}
@@ -585,6 +625,15 @@ export function DominoGame({
                 </option>
               ))}
             </select>
+            {onOpenTutorial && (
+              <button
+                type="button"
+                onClick={() => onOpenTutorial("domino")}
+                className="retro-btn rounded-xl border-2 border-[#ffcb05]/70 bg-[#1e2948] px-3 py-1.5 text-xs font-extrabold text-[#ffcb05]"
+              >
+                🎓 Guía
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setTvMode((v) => !v)}
@@ -595,12 +644,13 @@ export function DominoGame({
           </div>
         </div>
 
-        {/* Mesa de Dominó */}
+        {/* Mesa 3D de Dominó con riel de madera y foco cálido */}
+        {domino.matchWinnerId === human.id && domino.status === "match_over" && <Confetti />}
         <div
-          className="relative flex flex-1 flex-col justify-between gap-4 rounded-[2rem] border-[6px] border-[#5c3a21] p-4 text-white shadow-2xl sm:p-5"
+          className="table-stage-3d wood-rail-3d relative flex flex-1 flex-col justify-between gap-4 rounded-[2rem] p-4 text-white sm:p-5"
           style={{
-            background: `radial-gradient(ellipse at 50% 45%, ${activeSkin.feltColor}, ${activeSkin.feltAccent})`,
-            minHeight: tvMode ? "calc(100vh - 96px)" : "500px",
+            background: `radial-gradient(ellipse at 50% 38%, ${activeSkin.feltColor} 0%, ${activeSkin.feltAccent} 78%, #071210 100%)`,
+            minHeight: tvMode ? "calc(100vh - 96px)" : "510px",
           }}
         >
           {/* Marcador de jugadores */}

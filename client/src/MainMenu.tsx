@@ -383,6 +383,7 @@ export function MainMenu({
   onPacks,
   onShare,
   onOptions,
+  onTutorials,
 }: {
   state: GameState | null;
   boards: BoardDef[];
@@ -393,6 +394,7 @@ export function MainMenu({
   onPacks: () => void;
   onShare: () => void;
   onOptions: () => void;
+  onTutorials: () => void;
 }) {
   const hasActiveMonopoly = Boolean(state && (state.phase === "playing" || state.phase === "lobby"));
   const backend = getActiveBackend();
@@ -449,6 +451,13 @@ export function MainMenu({
             <span className="font-pixel text-[9px] text-[#38bdf8]">
               PACKS: {String(installedPacksCount).padStart(2, "0")}
             </span>
+            <button
+              type="button"
+              onClick={onTutorials}
+              className="rounded-lg border border-[#ffcb05]/70 bg-[#ffcb05]/15 px-2.5 py-1 font-pixel text-[8px] text-[#ffcb05] transition hover:bg-[#ffcb05] hover:text-[#121a30]"
+            >
+              🎓 TUTORIALES
+            </button>
           </div>
         </div>
 
@@ -612,50 +621,65 @@ export function MainMenu({
         </button>
       </section>
 
-      {/* BARRA INFERIOR DE PLATAFORMA: PACKS COMUNITARIOS, COMPARTIR APK Y OPCIONES */}
-      <section className="grid gap-3 sm:grid-cols-3">
+      {/* BARRA INFERIOR DE PLATAFORMA: PACKS, TUTORIALES, COMPARTIR APK Y OPCIONES */}
+      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <button
           type="button"
           onClick={onPacks}
-          className="retro-card flex items-center gap-3.5 rounded-2xl border-[3px] border-[#a855f7] bg-[#10192e] p-4 text-left text-white"
+          className="retro-card flex items-center gap-3 rounded-2xl border-[3px] border-[#a855f7] bg-[#10192e] p-3.5 text-left text-white"
         >
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-purple-600/30 text-2xl">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-purple-600/30 text-2xl">
             📦
           </span>
-          <div>
-            <p className="font-pixel text-[9px] text-[#d8b4fe]">CONTENIDO EXTRA</p>
-            <p className="font-display text-lg font-extrabold leading-tight">Packs Comunitarios</p>
-            <p className="text-[11px] text-slate-300">Instala tableros, barajas y dominós .json</p>
+          <div className="min-w-0">
+            <p className="font-pixel text-[8px] text-[#d8b4fe]">CONTENIDO EXTRA</p>
+            <p className="font-display text-base font-extrabold leading-tight">Packs Comunitarios</p>
+            <p className="text-[11px] text-slate-300">Instala temas .json</p>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={onTutorials}
+          className="retro-card flex items-center gap-3 rounded-2xl border-[3px] border-[#ffcb05] bg-[#10192e] p-3.5 text-left text-white"
+        >
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/25 text-2xl">
+            🎓
+          </span>
+          <div className="min-w-0">
+            <p className="font-pixel text-[8px] text-[#ffcb05]">GUÍA PASO A PASO</p>
+            <p className="font-display text-base font-extrabold leading-tight">Tutoriales</p>
+            <p className="text-[11px] text-slate-300">Reglas, TV y crear packs</p>
           </div>
         </button>
 
         <button
           type="button"
           onClick={onShare}
-          className="retro-card flex items-center gap-3.5 rounded-2xl border-[3px] border-[#22c55e] bg-[#10192e] p-4 text-left text-white"
+          className="retro-card flex items-center gap-3 rounded-2xl border-[3px] border-[#22c55e] bg-[#10192e] p-3.5 text-left text-white"
         >
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-600/30 text-2xl">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-600/30 text-2xl">
             📲
           </span>
-          <div>
-            <p className="font-pixel text-[9px] text-[#86efac]">INVITAR / APK</p>
-            <p className="font-display text-lg font-extrabold leading-tight">Compartir APK y QR</p>
-            <p className="text-[11px] text-slate-300">Enlace Wi-Fi, Android TV e instalador</p>
+          <div className="min-w-0">
+            <p className="font-pixel text-[8px] text-[#86efac]">INVITAR / APK</p>
+            <p className="font-display text-base font-extrabold leading-tight">Compartir APK</p>
+            <p className="text-[11px] text-slate-300">QR Wi-Fi y Android TV</p>
           </div>
         </button>
 
         <button
           type="button"
           onClick={onOptions}
-          className="retro-card flex items-center gap-3.5 rounded-2xl border-[3px] border-[#38bdf8] bg-[#10192e] p-4 text-left text-white"
+          className="retro-card flex items-center gap-3 rounded-2xl border-[3px] border-[#38bdf8] bg-[#10192e] p-3.5 text-left text-white"
         >
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-sky-600/30 text-2xl">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-600/30 text-2xl">
             ⚙️
           </span>
-          <div>
-            <p className="font-pixel text-[9px] text-[#7dd3fc]">AJUSTES</p>
-            <p className="font-display text-lg font-extrabold leading-tight">Opciones y Red</p>
-            <p className="text-[11px] text-slate-300">Audio, 3D, cámara y servidor LAN/Offline</p>
+          <div className="min-w-0">
+            <p className="font-pixel text-[8px] text-[#7dd3fc]">AJUSTES</p>
+            <p className="font-display text-base font-extrabold leading-tight">Opciones y Red</p>
+            <p className="text-[11px] text-slate-300">Audio, 3D y LAN/Offline</p>
           </div>
         </button>
       </section>

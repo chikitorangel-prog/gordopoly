@@ -51,6 +51,7 @@ import { MainMenu, OptionsModal, ShareApkModal, type AppSettings } from "./MainM
 import { Studio } from "./Studio";
 import { TvView } from "./TvView";
 import { PacksHub } from "./PacksHub";
+import { TutorialModal, type TutorialTopic } from "./Tutorials";
 import { getInstalledPacks, subscribePacks, syncInstalledPackBoards } from "./packs";
 import { playPokemonCry, playSfx, setBackgroundMusic, useShakeToRoll } from "./audio";
 
@@ -669,6 +670,7 @@ export function App() {
   };
   const [showShareModal, setShowShareModal] = useState(false);
   const [showOptionsModal, setShowOptionsModal] = useState(false);
+  const [tutorialTopic, setTutorialTopic] = useState<TutorialTopic | null>(null);
 
   const [toast, setToast] = useState<string | null>(null);
   const [selectedBoard, setSelectedBoard] = useState<BoardId>("gordopolyClassic");
@@ -1031,6 +1033,9 @@ export function App() {
           onClose={() => setShowOptionsModal(false)}
         />
       )}
+      {tutorialTopic && (
+        <TutorialModal initialTopic={tutorialTopic} onClose={() => setTutorialTopic(null)} />
+      )}
     </>
   );
 
@@ -1101,6 +1106,7 @@ export function App() {
           <CardsGame
             onBackToHub={() => setScreen("menu")}
             onOpenPacks={() => setScreen("packs")}
+            onOpenTutorial={(t) => setTutorialTopic(t)}
             sfxOn={settings.sfx}
           />
         </Suspense>
@@ -1117,6 +1123,7 @@ export function App() {
           <DominoGame
             onBackToHub={() => setScreen("menu")}
             onOpenPacks={() => setScreen("packs")}
+            onOpenTutorial={(t) => setTutorialTopic(t)}
             sfxOn={settings.sfx}
           />
         </Suspense>
@@ -1132,6 +1139,7 @@ export function App() {
         <PacksHub
           onBack={() => setScreen("menu")}
           onBoardsChanged={() => setPackRev((n) => n + 1)}
+          onOpenTutorial={() => setTutorialTopic("packs")}
         />
       </div>
     );
@@ -1204,13 +1212,22 @@ export function App() {
             >
               ← Juegos de Mesa
             </button>
-            <button
-              type="button"
-              onClick={() => setScreen("packs")}
-              className="retro-btn rounded-xl border-2 border-[#ffcb05] bg-[#1e2948] px-3.5 py-2 text-xs font-extrabold text-[#ffcb05]"
-            >
-              📦 Packs Comunitarios ({installedPacksCount})
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setTutorialTopic("monopoly")}
+                className="retro-btn rounded-xl border-2 border-[#38bdf8] bg-[#0c2d48] px-3.5 py-2 text-xs font-extrabold text-[#7dd3fc]"
+              >
+                🎓 Tutorial Monopoly
+              </button>
+              <button
+                type="button"
+                onClick={() => setScreen("packs")}
+                className="retro-btn rounded-xl border-2 border-[#ffcb05] bg-[#1e2948] px-3.5 py-2 text-xs font-extrabold text-[#ffcb05]"
+              >
+                📦 Packs Comunitarios ({installedPacksCount})
+              </button>
+            </div>
           </div>
 
           <section className="rounded-[2rem] border-4 border-[#ef4444] bg-gradient-to-br from-[#1b102c] via-[#10192e] to-[#2c1218] p-6 text-white shadow-[0_10px_0_#070b16]">
@@ -1304,6 +1321,7 @@ export function App() {
           onPacks={() => setScreen("packs")}
           onShare={() => setShowShareModal(true)}
           onOptions={() => setShowOptionsModal(true)}
+          onTutorials={() => setTutorialTopic("hub")}
         />
       </div>
     );

@@ -18,9 +18,11 @@ import {
 export function PacksHub({
   onBack,
   onBoardsChanged,
+  onOpenTutorial,
 }: {
   onBack: () => void;
   onBoardsChanged?: () => void;
+  onOpenTutorial?: () => void;
 }) {
   const [installed, setInstalled] = useState<InstalledPackEntry[]>(() => getInstalledPacks());
   const [urlInput, setUrlInput] = useState("");
@@ -106,13 +108,24 @@ export function PacksHub({
             La app base incluye solo juegos y temas originales de Gordopoly. Instala aquí paquetes creados por la comunidad para desbloquear tableros 3D, barajas de cartas y fichas de dominó en un solo archivo.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onBack}
-          className="retro-btn rounded-xl border-2 border-white/25 bg-[#1e2948] px-4 py-2 text-xs font-extrabold text-white"
-        >
-          ← Juegos de Mesa
-        </button>
+        <div className="flex flex-wrap gap-2">
+          {onOpenTutorial && (
+            <button
+              type="button"
+              onClick={onOpenTutorial}
+              className="retro-btn rounded-xl border-2 border-[#38bdf8] bg-[#0c2d48] px-3.5 py-2 text-xs font-extrabold text-[#7dd3fc]"
+            >
+              🎓 Cómo crear e instalar Packs
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onBack}
+            className="retro-btn rounded-xl border-2 border-white/25 bg-[#1e2948] px-4 py-2 text-xs font-extrabold text-white"
+          >
+            ← Juegos de Mesa
+          </button>
+        </div>
       </div>
 
       {status && (
