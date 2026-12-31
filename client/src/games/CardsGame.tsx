@@ -36,11 +36,13 @@ import { Confetti } from "../physical";
 import type { TutorialTopic } from "../Tutorials";
 import {
   getBotRoster,
-  PlayerIdentityStrip,
   TokenThumb,
   useSharedProfile,
 } from "../PlayerProfileBar";
 import { TrainerAvatar } from "../trainers";
+import { GameLobbyShell } from "../GameLobbyShell";
+import { TabletopStage3D } from "./TabletopStage3D";
+import type { SceneBg } from "../boardTheme";
 
 function PokerChipStack({ amount }: { amount: number }) {
   const chips = [
@@ -372,6 +374,7 @@ export function CardsGame({
 
   const [view, setView] = useState<"submenu" | "poker" | "conquian" | "editor" | "rules">("submenu");
   const [tvMode, setTvMode] = useState(false);
+  const [sceneBg, setSceneBg] = useState<SceneBg>("stadium");
   const [skinId, setSkinId] = useState<string>(skins[0]?.id ?? "classic_casino");
   const [playerCount, setPlayerCount] = useState(4);
   const bots = useMemo(() => getBotRoster(skinId.includes("pokemon") || profile.tokenDex > 0), [skinId, profile.tokenDex]);
@@ -438,68 +441,43 @@ export function CardsGame({
     setView("conquian");
   };
 
-  // ---------- SUBMENÚ DE CARTAS ----------
+  // ---------- SUBMENÚ UNIFICADO DE CARTAS 3D ----------
   if (view === "submenu") {
     return (
-      <div className="mx-auto max-w-5xl space-y-5 pb-10">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <GameLobbyShell
+        badge="SUBMENÚ · SALÓN DE CARTAS 3D"
+        title="🃏 Cartas 3D · Póker y Conquián"
+        subtitle="Mesa 3D de casino con cartas holográficas, pilas de fichas y tu figura 3D animada. Juega Póker Texas Hold'em o Conquián Mexicano de 40 cartas."
+        accentColor="#f59e0b"
+        sceneBg={sceneBg}
+        onSceneBg={setSceneBg}
+        profile={profile}
+        onProfileChange={setProfile}
+        onBackToHub={onBackToHub}
+        onOpenTutorial={onOpenTutorial ? () => onOpenTutorial("poker") : undefined}
+        onOpenPacks={onOpenPacks}
+        extraActions={
           <button
             type="button"
-            onClick={onBackToHub}
-            className="retro-btn rounded-xl border-2 border-white/20 bg-[#10192e] px-4 py-2 text-xs font-extrabold text-white"
+            onClick={() => setView("rules")}
+            className="retro-btn rounded-xl border-2 border-white/20 bg-[#10192e] px-3.5 py-2 text-xs font-extrabold text-white"
           >
-            ← Juegos de Mesa
+            📖 Reglas
           </button>
-          <div className="flex flex-wrap gap-2">
-            {onOpenTutorial && (
-              <button
-                type="button"
-                onClick={() => onOpenTutorial("poker")}
-                className="retro-btn rounded-xl border-2 border-[#38bdf8] bg-[#0c2d48] px-3.5 py-2 text-xs font-extrabold text-[#7dd3fc]"
-              >
-                🎓 Tutorial Cartas
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={onOpenPacks}
-              className="retro-btn rounded-xl border-2 border-[#ffcb05] bg-[#1e2948] px-3.5 py-2 text-xs font-extrabold text-[#ffcb05]"
-            >
-              📦 Packs Comunitarios
-            </button>
-            <button
-              type="button"
-              onClick={() => setView("rules")}
-              className="retro-btn rounded-xl border-2 border-white/20 bg-[#10192e] px-3.5 py-2 text-xs font-extrabold text-white"
-            >
-              📖 Reglas
-            </button>
-          </div>
-        </div>
-
-        {/* Hero Cartas */}
-        <section className="relative overflow-hidden rounded-[2rem] border-4 border-[#ef4444] bg-gradient-to-br from-[#0e2d24] via-[#10192e] to-[#2b1025] p-6 text-white shadow-[0_10px_0_#070b16]">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="font-pixel text-[10px] tracking-widest text-[#fca5a5]">SALÓN DE CARTAS</p>
-              <h1 className="font-display mt-1 text-4xl font-black text-[#ffcb05]">🃏 GordoCards</h1>
-              <p className="mt-1 max-w-lg text-sm font-semibold text-slate-200">
-                Elige entre <strong>Póker Texas Hold'em</strong> o <strong>Conquián Clásico Mexicano</strong>. Personaliza tus barajas o carga packs comunitarios al instante.
-              </p>
-            </div>
-            <div className="flex gap-2">
-              <PlayingCardView card={{ id: "h1", suit: "spades", rank: 14, label: "A" }} skin={activeSkin} small />
-              <PlayingCardView card={{ id: "h2", suit: "hearts", rank: 13, label: "K" }} skin={activeSkin} small />
-              <PlayingCardView skin={activeSkin} faceDown small />
-            </div>
-          </div>
-
-          <div className="mt-4">
-            <PlayerIdentityStrip profile={profile} onChange={setProfile} />
-          </div>
-
-          {/* Configuración rápida */}
-          <div className="mt-3 grid gap-3 rounded-2xl border border-white/15 bg-black/35 p-4 sm:grid-cols-3">
+        }
+        stage3D={
+          <TabletopStage3D
+            kind="cards"
+            feltColor={activeSkin.feltColor}
+            accentColor="#ffcb05"
+            tokenDex={profile.tokenDex}
+            sceneBg={sceneBg}
+            title={activeSkin.name}
+            className="aspect-[16/9]"
+          />
+        }
+        configSection={
+          <div className="grid gap-3 rounded-2xl border border-white/15 bg-black/35 p-4 sm:grid-cols-3">
             <label className="block">
               <span className="text-[11px] font-extrabold text-slate-300">Tu nombre</span>
               <input
@@ -536,56 +514,56 @@ export function CardsGame({
               </select>
             </label>
           </div>
-        </section>
+        }
+        modesSection={
+          <div className="grid gap-4 sm:grid-cols-3">
+            <button
+              type="button"
+              onClick={startPoker}
+              className="retro-card flex flex-col justify-between overflow-hidden rounded-2xl border-[3px] border-[#ef4444] bg-[#10192e] text-left text-white"
+            >
+              <div className="bg-[#dc2626] px-4 py-1.5 font-pixel text-[9px]">MODO 01 · CASINO</div>
+              <div className="p-4">
+                <h2 className="font-display text-2xl font-extrabold text-[#fecaca]">♠️ Póker Hold'em</h2>
+                <p className="mt-1 text-xs text-slate-300">
+                  Ciegas, Flop, Turn, River y Showdown con evaluador oficial de manos, apuestas, All-In y bots.
+                </p>
+                <span className="font-pixel mt-4 inline-block text-[10px] text-[#ffcb05]">JUGAR PÓKER ▶</span>
+              </div>
+            </button>
 
-        {/* Modos de Juego + Editor */}
-        <div className="grid gap-4 sm:grid-cols-3">
-          <button
-            type="button"
-            onClick={startPoker}
-            className="retro-card flex flex-col justify-between overflow-hidden rounded-2xl border-[3px] border-[#ef4444] bg-[#10192e] text-left text-white"
-          >
-            <div className="bg-[#dc2626] px-4 py-1.5 font-pixel text-[9px]">MODO 01 · CASINO</div>
-            <div className="p-4">
-              <h2 className="font-display text-2xl font-extrabold text-[#fecaca]">♠️ Póker Hold'em</h2>
-              <p className="mt-1 text-xs text-slate-300">
-                Ciegas, Flop, Turn, River y Showdown con evaluador oficial de manos, apuestas, All-In y bots.
-              </p>
-              <span className="font-pixel mt-4 inline-block text-[10px] text-[#ffcb05]">JUGAR PÓKER ▶</span>
-            </div>
-          </button>
+            <button
+              type="button"
+              onClick={startConquian}
+              className="retro-card flex flex-col justify-between overflow-hidden rounded-2xl border-[3px] border-[#f59e0b] bg-[#10192e] text-left text-white"
+            >
+              <div className="bg-[#d97706] px-4 py-1.5 font-pixel text-[9px]">MODO 02 · CLÁSICO 40</div>
+              <div className="p-4">
+                <h2 className="font-display text-2xl font-extrabold text-[#fde68a]">🎴 Conquián Mexicano</h2>
+                <p className="mt-1 text-xs text-slate-300">
+                  Baraja de 40 cartas (1–7, 10–12). Forma tercias y corridas, pega cartas y gana bajando tus 9 cartas.
+                </p>
+                <span className="font-pixel mt-4 inline-block text-[10px] text-[#ffcb05]">JUGAR CONQUIÁN ▶</span>
+              </div>
+            </button>
 
-          <button
-            type="button"
-            onClick={startConquian}
-            className="retro-card flex flex-col justify-between overflow-hidden rounded-2xl border-[3px] border-[#f59e0b] bg-[#10192e] text-left text-white"
-          >
-            <div className="bg-[#d97706] px-4 py-1.5 font-pixel text-[9px]">MODO 02 · CLÁSICO 40</div>
-            <div className="p-4">
-              <h2 className="font-display text-2xl font-extrabold text-[#fde68a]">🎴 Conquián Mexicano</h2>
-              <p className="mt-1 text-xs text-slate-300">
-                Baraja de 40 cartas (1–7, 10–12). Forma tercias y corridas, pega cartas y gana bajando tus 9 cartas.
-              </p>
-              <span className="font-pixel mt-4 inline-block text-[10px] text-[#ffcb05]">JUGAR CONQUIÁN ▶</span>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setView("editor")}
-            className="retro-card flex flex-col justify-between overflow-hidden rounded-2xl border-[3px] border-[#38bdf8] bg-[#10192e] text-left text-white"
-          >
-            <div className="bg-[#0284c7] px-4 py-1.5 font-pixel text-[9px]">CREAR BARAJA</div>
-            <div className="p-4">
-              <h2 className="font-display text-2xl font-extrabold text-[#bae6fd]">🎨 Editor de Cartas</h2>
-              <p className="mt-1 text-xs text-slate-300">
-                Cambia palos, colores, tapete y reverso para crear tus propias barajas y exportarlas en <code>.gordopack.json</code>.
-              </p>
-              <span className="font-pixel mt-4 inline-block text-[10px] text-[#38bdf8]">EDITAR BARAJA ▶</span>
-            </div>
-          </button>
-        </div>
-      </div>
+            <button
+              type="button"
+              onClick={() => setView("editor")}
+              className="retro-card flex flex-col justify-between overflow-hidden rounded-2xl border-[3px] border-[#38bdf8] bg-[#10192e] text-left text-white"
+            >
+              <div className="bg-[#0284c7] px-4 py-1.5 font-pixel text-[9px]">CREAR BARAJA</div>
+              <div className="p-4">
+                <h2 className="font-display text-2xl font-extrabold text-[#bae6fd]">🎨 Editor de Cartas</h2>
+                <p className="mt-1 text-xs text-slate-300">
+                  Cambia palos, colores, tapete y reverso para crear tus propias barajas y exportarlas en <code>.gordopack.json</code>.
+                </p>
+                <span className="font-pixel mt-4 inline-block text-[10px] text-[#38bdf8]">EDITAR BARAJA ▶</span>
+              </div>
+            </button>
+          </div>
+        }
+      />
     );
   }
 

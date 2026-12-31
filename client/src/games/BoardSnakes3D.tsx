@@ -329,12 +329,19 @@ function buildLadder3D(from: THREE.Vector3, to: THREE.Vector3, colorHex: string)
   return group;
 }
 
+const POKEMON_SNAKE_DEXES = [24, 23, 130, 384, 336, 350, 24, 23]; // Arbok, Ekans, Gyarados, Rayquaza, Seviper, Milotic
+
 function buildSnake3D(
   from: THREE.Vector3,
   to: THREE.Vector3,
   primaryHex: string,
   stripeHex: string,
   seed: number,
+  isPokemonTheme: boolean,
+  snakeIndex: number,
+  registerAnimatedProp: (entry: { mixer: THREE.AnimationMixer | null; rig: ProceduralRig | null; slot: THREE.Group; phase: number }) => void,
+  registerDispose: (fn: () => void) => void,
+  isDisposed: () => boolean,
 ): THREE.Group {
   const group = new THREE.Group();
   const dir = new THREE.Vector3().subVectors(to, from);
@@ -345,13 +352,113 @@ function buildSnake3D(
   for (let i = 0; i <= segs; i++) {
     const t = i / segs;
     const p = new THREE.Vector3().lerpVectors(from, to, t);
-    const wave = Math.sin(t * Math.PI * 3.0 + seed) * 0.36 * Math.sin(t * Math.PI);
+    const wave = Math.sin(t * Math.PI * 3.0 + seed) * 0.34 * Math.sin(t * Math.PI);
     p.addScaledVector(perp, wave);
-    p.y = 0.14 + Math.sin(t * Math.PI) * 0.11;
+    p.y = isPokemonTheme ? 0.075 : 0.14 + Math.sin(t * Math.PI) * 0.1;
     pts.push(p);
   }
   const curve = new THREE.CatmullRomCurve3(pts);
-  const tubeGeo = new THREE.TubeGeometry(curve, 40, 0.1, 12, false);
+
+  if (isPokemonTheme) {
+    // Sendero luminoso venenoso/serpentino que conecta al Arbok 3D real con su casilla destino
+    const trailGeo = new THREE.TubeGeometry(curve, 36, 0.055, 10, false);
+    const trailMat = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color(primaryHex),
+      emissive: new THREE.Color(primaryHex),
+      emissiveIntensity: 0.38,
+      roughness: 0.25,
+      transparent: true,
+      opacity: 0.72,
+    });
+    const trail = new THREE.Mesh(trailGeo, trailMat);
+    group.add(trail);
+
+    // Anillos de aviso dorados marcando la bajada hacia la cola
+    const ringMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(stripeHex),
+      emissive: new THREE.Color(stripeHex),
+      emissiveIntensity: 0.25,
+      metalness: 0.7,
+      roughness: 0.25,
+    });
+    const ringGeo = new THREE.TorusGeometry(0.072, 0.016, 8, 14);
+    for (let i = 1; i <= 5; i++) {
+      const u = i / 6;
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.position.copy(curve.getPoint(u));
+      ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), curve.getTangent(u));
+      group.add(ring);
+    }
+
+    // Pedestal Jefe morado/dorado debajo del Pokémon serpiente 3D para que resalte con calidad consola
+    const bossBase = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.46, 0.52, 0.08, 24),
+      new THREE.MeshPhysicalMaterial({
+        color: new THREE.Color(primaryHex),
+        emissive: new THREE.Color(primaryHex),
+        emissiveIntensity: 0.25,
+        roughness: 0.28,
+        metalness: 0.25,
+        clearcoat: 0.7,
+      }),
+    );
+    bossBase.position.set(from.x, 0.06, from.z);
+    bossBase.receiveShadow = true;
+    group.add(bossBase);
+
+    const bossRim = new THREE.Mesh(
+      new THREE.TorusGeometry(0.49, 0.032, 10, 28),
+      new THREE.MeshStandardMaterial({
+        color: new THREE.Color(stripeHex),
+        emissive: new THREE.Color(stripeHex),
+        emissiveIntensity: 0.3,
+        metalness: 0.85,
+        roughness: 0.2,
+      }),
+    );
+    bossRim.rotation.x = Math.PI / 2;
+    bossRim.position.set(from.x, 0.095, from.z);
+    group.add(bossRim);
+
+    // Cargar MODELO 3D REAL (.glb) de Arbok (#24) / Ekans (#23) / Gyarados (#130) / Rayquaza (#384)
+    const dex = POKEMON_SNAKE_DEXES[snakeIndex % POKEMON_SNAKE_DEXES.length]!;
+    const slot = new THREE.Group();
+    slot.position.set(from.x, 0.1, from.z);
+    const aim = new THREE.Vector3().subVectors(to, from);
+    // Orientar ligeramente al frente para lucir siempre la capucha de Arbok y el rostro 3D
+    slot.rotation.y = Math.atan2(aim.x * 0.55, Math.abs(aim.z) + 0.65);
+    group.add(slot);
+
+    let cancelled = false;
+    let innerDispose = () => {};
+    registerDispose(() => {
+      cancelled = true;
+      innerDispose();
+    });
+
+    void loadPokemonGltf(dex, { priority: true, maxBytes: 12_000_000 }).then((cached) => {
+      if (cancelled || isDisposed() || !cached) return;
+      const inst = instantiatePokemon3D(cached, {
+        targetHeight: 1.55,
+        finish: "plastic",
+        castShadow: true,
+        animate: true,
+        uniformVolume: false,
+      });
+      if (cancelled || isDisposed()) {
+        inst.dispose();
+        return;
+      }
+      slot.add(inst.root);
+      innerDispose = inst.dispose;
+      registerAnimatedProp({ mixer: inst.mixer, rig: inst.rig, slot, phase: seed });
+    });
+
+    return group;
+  }
+
+  // Tema clásico: Cobra Real 3D esculpida con capucha desplegada, colmillos, ojos y lengua bífida
+  const tubeGeo = new THREE.TubeGeometry(curve, 40, 0.095, 12, false);
   const bodyMat = new THREE.MeshPhysicalMaterial({
     color: new THREE.Color(primaryHex),
     roughness: 0.28,
@@ -362,14 +469,13 @@ function buildSnake3D(
   body.castShadow = true;
   group.add(body);
 
-  // Anillos de escamas brillantes
   const stripeMat = new THREE.MeshPhysicalMaterial({
     color: new THREE.Color(stripeHex),
     roughness: 0.3,
     metalness: 0.2,
     clearcoat: 0.5,
   });
-  const ringGeo = new THREE.TorusGeometry(0.104, 0.025, 8, 16);
+  const ringGeo = new THREE.TorusGeometry(0.1, 0.024, 8, 16);
   for (let i = 1; i <= 7; i++) {
     const u = i / 8;
     const pos = curve.getPoint(u);
@@ -380,14 +486,25 @@ function buildSnake3D(
     group.add(ring);
   }
 
-  // Cabeza esculpida mirando en dirección contraria al cuerpo + ojos dorados + lengua roja bífida
   const headGroup = new THREE.Group();
-  headGroup.position.copy(from).setY(0.2);
+  headGroup.position.copy(from).setY(0.24);
   const startTan = curve.getTangent(0);
   headGroup.rotation.y = Math.atan2(-startTan.x, -startTan.z);
 
-  const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.165, 16, 12), bodyMat);
-  cranium.scale.set(1.15, 0.78, 1.38);
+  // Capucha de cobra desplegada
+  const hood = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 12), bodyMat);
+  hood.scale.set(1.25, 1.1, 0.35);
+  hood.position.set(0, -0.02, -0.06);
+  hood.castShadow = true;
+  headGroup.add(hood);
+
+  const hoodMark = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.022, 8, 18), stripeMat);
+  hoodMark.position.set(0, -0.02, 0.025);
+  headGroup.add(hoodMark);
+
+  const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), bodyMat);
+  cranium.scale.set(1.08, 0.78, 1.38);
+  cranium.position.set(0, 0.05, 0.06);
   cranium.castShadow = true;
   headGroup.add(cranium);
 
@@ -395,15 +512,15 @@ function buildSnake3D(
   const pupilMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
   for (const s of [-1, 1]) {
     const eye = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 8), eyeMat);
-    eye.position.set(s * 0.09, 0.065, 0.09);
+    eye.position.set(s * 0.088, 0.1, 0.15);
     const pup = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 6), pupilMat);
-    pup.position.set(s * 0.094, 0.07, 0.125);
+    pup.position.set(s * 0.092, 0.105, 0.185);
     headGroup.add(eye, pup);
   }
 
   const tongueMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
-  const tongueStem = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.014, 0.14), tongueMat);
-  tongueStem.position.set(0, -0.02, 0.25);
+  const tongueStem = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.014, 0.15), tongueMat);
+  tongueStem.position.set(0, 0.02, 0.3);
   headGroup.add(tongueStem);
 
   group.add(headGroup);
@@ -449,12 +566,14 @@ export function BoardSnakes3D({
   skin,
   sceneBg = "stadium",
   tokenFinish = "plastic",
+  preview = false,
   className = "",
 }: {
   state: SnakesState;
   skin: SnakesSkinDef;
   sceneBg?: SceneBg;
   tokenFinish?: TokenFinishPref;
+  preview?: boolean;
   className?: string;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -514,6 +633,8 @@ export function BoardSnakes3D({
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
     controls.enablePan = false;
+    controls.autoRotate = preview;
+    controls.autoRotateSpeed = 0.85;
     controls.minDistance = 6.2;
     controls.maxDistance = 22;
     controls.maxPolarAngle = 1.25;
@@ -657,14 +778,31 @@ export function BoardSnakes3D({
     boardPlane.receiveShadow = true;
     scene.add(boardPlane);
 
-    // Escaleras y serpientes 3D esculpidas
+    // Escaleras y serpientes 3D esculpidas (con modelos 3D .glb reales de Arbok/Ekans/Gyarados/Rayquaza en modo Pokémon)
+    const isPokemonTheme = skin.id.includes("pokemon");
+    const animatedProps: { mixer: THREE.AnimationMixer | null; rig: ProceduralRig | null; slot: THREE.Group; phase: number }[] = [];
+    const extraDisposables: (() => void)[] = [];
+    let snakeCounter = 0;
     stateRef.current.links.forEach((link, idx) => {
       const pFrom = tileWorldPos(link.from, stateRef.current.gridSize, tileSize);
       const pTo = tileWorldPos(link.to, stateRef.current.gridSize, tileSize);
       if (link.kind === "ladder") {
         scene.add(buildLadder3D(pFrom, pTo, skin.ladderColor));
       } else {
-        scene.add(buildSnake3D(pFrom, pTo, skin.snakePrimary, skin.snakeStripe, idx * 1.9));
+        scene.add(
+          buildSnake3D(
+            pFrom,
+            pTo,
+            skin.snakePrimary,
+            skin.snakeStripe,
+            idx * 1.9,
+            isPokemonTheme,
+            snakeCounter++,
+            (entry) => animatedProps.push(entry),
+            (fn) => extraDisposables.push(fn),
+            () => disposed,
+          ),
+        );
       }
     });
 
@@ -862,6 +1000,13 @@ export function BoardSnakes3D({
       for (let i = 0; i < clouds.length; i++) {
         clouds[i]!.position.x += Math.sin(t * 0.3 + i * 2) * dt * 0.08;
       }
+      for (const ap of animatedProps) {
+        if (ap.mixer) ap.mixer.update(dt * 0.9);
+        if (ap.rig && !ap.mixer) ap.rig.update(t, false, true, ap.phase);
+        else if (!ap.mixer && !ap.rig) {
+          ap.slot.scale.y = 1 + Math.sin(t * 2.5 + ap.phase) * 0.04;
+        }
+      }
 
       // Animación del dado 3D
       const dObj = dieRef.current;
@@ -961,6 +1106,7 @@ export function BoardSnakes3D({
       controls.dispose();
       for (const tv of tokenMap.values()) tv.dispose();
       tokenMap.clear();
+      for (const fn of extraDisposables) fn();
       boardTex.dispose();
       woodTex.dispose();
       skyTex.dispose();

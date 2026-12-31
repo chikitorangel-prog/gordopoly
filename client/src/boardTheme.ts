@@ -8,7 +8,7 @@ export type TokenFinishPref = "plastic" | "metal";
 export const SCENE_BG_OPTIONS: { id: SceneBg; label: string; icon: string }[] = [
   { id: "stadium", label: "Estadio", icon: "🏟️" },
   { id: "sunset", label: "Atardecer", icon: "🌅" },
-  { id: "lounge", label: "Sala", icon: "🪵" },
+  { id: "lounge", label: "Sala", icon: "🏠" },
   { id: "night", label: "Noche", icon: "🌌" },
 ];
 

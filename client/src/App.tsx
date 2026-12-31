@@ -52,6 +52,7 @@ import { Studio } from "./Studio";
 import { TvView } from "./TvView";
 import { PacksHub } from "./PacksHub";
 import { TutorialModal, type TutorialTopic } from "./Tutorials";
+import { GameLobbyShell } from "./GameLobbyShell";
 import { getInstalledPacks, subscribePacks, syncInstalledPackBoards } from "./packs";
 import { playPokemonCry, playSfx, setBackgroundMusic, useShakeToRoll } from "./audio";
 
@@ -1261,44 +1262,45 @@ export function App() {
         {header}
         {galleryNode}
         {modals}
-        <div className="mx-auto max-w-5xl space-y-5 pb-12">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={() => setScreen("menu")}
-              className="retro-btn rounded-xl border-2 border-white/20 bg-[#10192e] px-4 py-2 text-xs font-extrabold text-white"
-            >
-              ← Juegos de Mesa
-            </button>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => setTutorialTopic("monopoly")}
-                className="retro-btn rounded-xl border-2 border-[#38bdf8] bg-[#0c2d48] px-3.5 py-2 text-xs font-extrabold text-[#7dd3fc]"
-              >
-                🎓 Tutorial Monopoly
-              </button>
-              <button
-                type="button"
-                onClick={() => setScreen("packs")}
-                className="retro-btn rounded-xl border-2 border-[#ffcb05] bg-[#1e2948] px-3.5 py-2 text-xs font-extrabold text-[#ffcb05]"
-              >
-                📦 Packs Comunitarios ({installedPacksCount})
-              </button>
-            </div>
-          </div>
-
-          <section className="rounded-[2rem] border-4 border-[#ef4444] bg-gradient-to-br from-[#1b102c] via-[#10192e] to-[#2c1218] p-6 text-white shadow-[0_10px_0_#070b16]">
-            <p className="font-pixel text-[10px] tracking-widest text-[#fca5a5]">SUBMENÚ · TABLERO 3D</p>
-            <h1 className="font-display mt-1 text-4xl font-black text-[#ffcb05]">🎲 Gordopoly · Monopoly 3D</h1>
-            <p className="mt-1 max-w-xl text-sm font-semibold text-slate-200">
-              Tableros disponibles: <strong>{allBoards.length}</strong> ({allBoards.map((b) => b.short).join(", ")}). Configura reglas, metas de victoria, tiempo límite o crea tu propio tablero en Studio.
-            </p>
-            <div className="mt-5 flex flex-wrap gap-3">
+        <GameLobbyShell
+          badge="SUBMENÚ · TABLERO 3D"
+          title="🎲 Monopoly 3D"
+          subtitle={`Tableros disponibles: ${allBoards.length} (${allBoards.map((b) => b.short).join(", ")}). Configura reglas, metas de victoria, contrarreloj o diseña tu tablero en Studio.`}
+          accentColor="#ef4444"
+          sceneBg={sceneBg}
+          onSceneBg={setSceneBg}
+          onBackToHub={() => setScreen("menu")}
+          onOpenTutorial={() => setTutorialTopic("monopoly")}
+          onOpenPacks={() => setScreen("packs")}
+          stage3D={
+            <Suspense fallback={<Board3DFallback className="aspect-[16/9]" />}>
+              <Board3D
+                board={board}
+                state={state}
+                sceneBg={sceneBg}
+                quality={quality}
+                tokenFinish={tokenFinish}
+                showTileFigures={showTileFigures}
+                preview
+                onTile={() => undefined}
+                className="aspect-[16/9]"
+                overlay={
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-gradient-to-t from-[#081022]/85 to-transparent p-3 pt-8">
+                    <p className="font-display text-lg font-extrabold text-white drop-shadow">{board.title}</p>
+                    <p className="rounded-full bg-black/50 px-2.5 py-1 text-[11px] font-bold text-white">
+                      Arrastra para girar 3D 🔄
+                    </p>
+                  </div>
+                }
+              />
+            </Suspense>
+          }
+          configSection={
+            <div className="flex flex-wrap gap-3">
               <button
                 type="button"
                 onClick={() => setScreen("play")}
-                className="retro-btn rounded-2xl border-[3px] border-[#fde047] bg-gradient-to-b from-[#f97316] to-[#dc2626] px-6 py-3.5 font-display text-xl font-extrabold text-white"
+                className="retro-btn flex-1 rounded-2xl border-[3px] border-[#fde047] bg-gradient-to-b from-[#f97316] to-[#dc2626] px-6 py-3.5 font-display text-xl font-extrabold text-white"
               >
                 {hasMatch ? `▶ Continuar partida (${state?.seats.length ?? 0} jug.)` : "▶ Nueva partida 3D"}
               </button>
@@ -1310,55 +1312,56 @@ export function App() {
                 📺 Visor Android TV
               </button>
             </div>
-          </section>
+          }
+          modesSection={
+            <div className="grid gap-4 sm:grid-cols-3">
+              <button
+                type="button"
+                onClick={() => setScreen("studio")}
+                className="retro-card flex flex-col justify-between overflow-hidden rounded-2xl border-[3px] border-[#22c55e] bg-[#10192e] text-left text-white"
+              >
+                <div className="bg-[#16a34a] px-4 py-1.5 font-pixel text-[9px]">EDITOR DE TABLEROS</div>
+                <div className="p-4">
+                  <h2 className="font-display text-2xl font-extrabold text-[#86efac]">🛠️ Gordopoly Studio</h2>
+                  <p className="mt-1 text-xs text-slate-300">
+                    Edita casillas, precios, moneda, colores y fichas 3D, o importa escenarios <code>.json</code>.
+                  </p>
+                  <span className="font-pixel mt-4 inline-block text-[10px] text-[#4ade80]">ABRIR STUDIO ▶</span>
+                </div>
+              </button>
 
-          <div className="grid gap-4 sm:grid-cols-3">
-            <button
-              type="button"
-              onClick={() => setScreen("studio")}
-              className="retro-card flex flex-col justify-between overflow-hidden rounded-2xl border-[3px] border-[#22c55e] bg-[#10192e] text-left text-white"
-            >
-              <div className="bg-[#16a34a] px-4 py-1.5 font-pixel text-[9px]">EDITOR DE TABLEROS</div>
-              <div className="p-4">
-                <h2 className="font-display text-2xl font-extrabold text-[#86efac]">🛠️ Gordopoly Studio</h2>
-                <p className="mt-1 text-xs text-slate-300">
-                  Edita casillas, precios, moneda, colores y fichas 3D, o importa escenarios <code>.json</code>.
-                </p>
-                <span className="font-pixel mt-4 inline-block text-[10px] text-[#4ade80]">ABRIR STUDIO ▶</span>
-              </div>
-            </button>
+              <button
+                type="button"
+                onClick={() => setShowGallery(true)}
+                className="retro-card flex flex-col justify-between overflow-hidden rounded-2xl border-[3px] border-[#a855f7] bg-[#10192e] text-left text-white"
+              >
+                <div className="bg-[#7e22ce] px-4 py-1.5 font-pixel text-[9px]">COLECCIÓN 1:1</div>
+                <div className="p-4">
+                  <h2 className="font-display text-2xl font-extrabold text-[#e9d5ff]">🔍 Galería y Billetes</h2>
+                  <p className="mt-1 text-xs text-slate-300">
+                    Revisa tableros en detalle, tarjetas de propiedad, figuras 3D y billetes impresos.
+                  </p>
+                  <span className="font-pixel mt-4 inline-block text-[10px] text-[#c084fc]">EXPLORAR ▶</span>
+                </div>
+              </button>
 
-            <button
-              type="button"
-              onClick={() => setShowGallery(true)}
-              className="retro-card flex flex-col justify-between overflow-hidden rounded-2xl border-[3px] border-[#a855f7] bg-[#10192e] text-left text-white"
-            >
-              <div className="bg-[#7e22ce] px-4 py-1.5 font-pixel text-[9px]">COLECCIÓN 1:1</div>
-              <div className="p-4">
-                <h2 className="font-display text-2xl font-extrabold text-[#e9d5ff]">🔍 Galería y Billetes</h2>
-                <p className="mt-1 text-xs text-slate-300">
-                  Revisa tableros en detalle, tarjetas de propiedad, figuras 3D y billetes impresos.
-                </p>
-                <span className="font-pixel mt-4 inline-block text-[10px] text-[#c084fc]">EXPLORAR ▶</span>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setScreen("packs")}
-              className="retro-card flex flex-col justify-between overflow-hidden rounded-2xl border-[3px] border-[#ffcb05] bg-[#10192e] text-left text-white"
-            >
-              <div className="bg-[#d97706] px-4 py-1.5 font-pixel text-[9px]">MÁS TABLEROS</div>
-              <div className="p-4">
-                <h2 className="font-display text-2xl font-extrabold text-[#fde047]">📦 Packs Comunitarios</h2>
-                <p className="mt-1 text-xs text-slate-300">
-                  Instala packs de la comunidad para desbloquear nuevos mundos, fichas 3D y modos especiales.
-                </p>
-                <span className="font-pixel mt-4 inline-block text-[10px] text-[#ffcb05]">VER PACKS ▶</span>
-              </div>
-            </button>
-          </div>
-        </div>
+              <button
+                type="button"
+                onClick={() => setScreen("packs")}
+                className="retro-card flex flex-col justify-between overflow-hidden rounded-2xl border-[3px] border-[#ffcb05] bg-[#10192e] text-left text-white"
+              >
+                <div className="bg-[#d97706] px-4 py-1.5 font-pixel text-[9px]">MÁS TABLEROS</div>
+                <div className="p-4">
+                  <h2 className="font-display text-2xl font-extrabold text-[#fde047]">📦 Packs Comunitarios</h2>
+                  <p className="mt-1 text-xs text-slate-300">
+                    Instala packs de la comunidad para desbloquear nuevos mundos, fichas 3D y modos especiales.
+                  </p>
+                  <span className="font-pixel mt-4 inline-block text-[10px] text-[#ffcb05]">VER PACKS ▶</span>
+                </div>
+              </button>
+            </div>
+          }
+        />
       </div>
     );
   }

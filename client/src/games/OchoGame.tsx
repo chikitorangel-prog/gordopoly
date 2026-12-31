@@ -22,11 +22,13 @@ import { Confetti } from "../physical";
 import { playSfx } from "../audio";
 import {
   getBotRoster,
-  PlayerIdentityStrip,
   TokenThumb,
   useSharedProfile,
 } from "../PlayerProfileBar";
 import { TrainerAvatar } from "../trainers";
+import { GameLobbyShell } from "../GameLobbyShell";
+import { TabletopStage3D } from "./TabletopStage3D";
+import type { SceneBg } from "../boardTheme";
 
 function OchoCardView({
   card,
@@ -261,6 +263,7 @@ export function OchoGame({
 
   const [view, setView] = useState<"submenu" | "play" | "editor">("submenu");
   const [tvMode, setTvMode] = useState(false);
+  const [sceneBg, setSceneBg] = useState<SceneBg>("stadium");
   const [skinId, setSkinId] = useState<string>(skins[0]?.id ?? "ocho_classic");
   const [playerCount, setPlayerCount] = useState(4);
   const [game, setGame] = useState<OchoState | null>(null);
@@ -296,56 +299,31 @@ export function OchoGame({
 
   if (view === "submenu") {
     return (
-      <div className="mx-auto max-w-5xl space-y-5 pb-10">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={onBackToHub}
-            className="retro-btn rounded-xl border-2 border-white/20 bg-[#10192e] px-4 py-2 text-xs font-extrabold text-white"
-          >
-            ← Juegos de Mesa
-          </button>
-          <div className="flex flex-wrap gap-2">
-            {onOpenTutorial && (
-              <button
-                type="button"
-                onClick={() => onOpenTutorial("ocho")}
-                className="retro-btn rounded-xl border-2 border-[#38bdf8] bg-[#0c2d48] px-3.5 py-2 text-xs font-extrabold text-[#7dd3fc]"
-              >
-                🎓 Tutorial
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={onOpenPacks}
-              className="retro-btn rounded-xl border-2 border-[#ffcb05] bg-[#1e2948] px-3.5 py-2 text-xs font-extrabold text-[#ffcb05]"
-            >
-              📦 Packs Comunitarios
-            </button>
-          </div>
-        </div>
-
-        <section className="rounded-[2rem] border-4 border-[#ec4899] bg-gradient-to-br from-[#3b0764] via-[#10192e] to-[#4c0519] p-6 text-white shadow-[0_10px_0_#070b16]">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="font-pixel text-[10px] tracking-widest text-pink-300">CARTAS DE ACCIÓN 3D</p>
-              <h1 className="font-display mt-1 text-4xl font-black text-[#ffcb05]">🌈 Ocho Loco (GordoUno)</h1>
-              <p className="mt-1 max-w-lg text-sm font-semibold text-slate-200">
-                Combina colores o números, lanza +2, +4, Reversa y Salto, y vacíate la mano antes que nadie. Incluye cartas 3D holográficas y Editor visual.
-              </p>
-            </div>
-            <div className="flex -space-x-3">
-              <OchoCardView card={{ id: "s1", color: "red", kind: "draw2", label: "+2" }} skin={activeSkin} small />
-              <OchoCardView card={{ id: "s2", color: "wild", kind: "wild4", label: "+4" }} skin={activeSkin} small />
-              <OchoCardView card={{ id: "s3", color: "blue", kind: "reverse", label: "⇄" }} skin={activeSkin} small />
-            </div>
-          </div>
-
-          <div className="mt-4">
-            <PlayerIdentityStrip profile={profile} onChange={setProfile} />
-          </div>
-
-          <div className="mt-3 grid gap-3 rounded-2xl border border-white/15 bg-black/35 p-4 sm:grid-cols-3">
+      <GameLobbyShell
+        badge="SUBMENÚ · CARTAS DE ACCIÓN 3D"
+        title="🌈 Ocho Loco (GordoUno) 3D"
+        subtitle="Combina colores o números con cartas 3D holográficas, +2, +4, Reversa y Salto sobre mesa 3D con tu figura animada."
+        accentColor="#ec4899"
+        sceneBg={sceneBg}
+        onSceneBg={setSceneBg}
+        profile={profile}
+        onProfileChange={setProfile}
+        onBackToHub={onBackToHub}
+        onOpenTutorial={onOpenTutorial ? () => onOpenTutorial("ocho") : undefined}
+        onOpenPacks={onOpenPacks}
+        stage3D={
+          <TabletopStage3D
+            kind="ocho"
+            feltColor={activeSkin.feltColor}
+            accentColor="#ec4899"
+            tokenDex={profile.tokenDex}
+            sceneBg={sceneBg}
+            title={activeSkin.name}
+            className="aspect-[16/9]"
+          />
+        }
+        configSection={
+          <div className="grid gap-3 rounded-2xl border border-white/15 bg-black/35 p-4 sm:grid-cols-3">
             <label className="block">
               <span className="text-[11px] font-extrabold text-slate-300">Tu nombre</span>
               <input
@@ -381,36 +359,37 @@ export function OchoGame({
               </select>
             </label>
           </div>
-        </section>
+        }
+        modesSection={
+          <div className="grid gap-4 sm:grid-cols-2">
+            <button
+              type="button"
+              onClick={start}
+              className="retro-card flex flex-col justify-between overflow-hidden rounded-2xl border-[3px] border-[#ec4899] bg-[#10192e] text-left text-white"
+            >
+              <div className="bg-[#db2777] px-4 py-1.5 font-pixel text-[9px]">PARTIDA RÁPIDA</div>
+              <div className="p-5">
+                <h2 className="font-display text-2xl font-extrabold text-pink-200">🔥 ¡Jugar Ocho Loco!</h2>
+                <p className="mt-1 text-xs text-slate-300">7 cartas iniciales, comodines de color, +2, +4 y bots veloces.</p>
+                <span className="font-pixel mt-4 inline-block text-[10px] text-[#ffcb05]">EMPEZAR ▶</span>
+              </div>
+            </button>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <button
-            type="button"
-            onClick={start}
-            className="retro-card flex flex-col justify-between overflow-hidden rounded-2xl border-[3px] border-[#ec4899] bg-[#10192e] text-left text-white"
-          >
-            <div className="bg-[#db2777] px-4 py-1.5 font-pixel text-[9px]">PARTIDA RÁPIDA</div>
-            <div className="p-5">
-              <h2 className="font-display text-2xl font-extrabold text-pink-200">🔥 ¡Jugar Ocho Loco!</h2>
-              <p className="mt-1 text-xs text-slate-300">7 cartas iniciales, comodines de color, +2, +4 y bots veloces.</p>
-              <span className="font-pixel mt-4 inline-block text-[10px] text-[#ffcb05]">EMPEZAR ▶</span>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setView("editor")}
-            className="retro-card flex flex-col justify-between overflow-hidden rounded-2xl border-[3px] border-[#38bdf8] bg-[#10192e] text-left text-white"
-          >
-            <div className="bg-[#0284c7] px-4 py-1.5 font-pixel text-[9px]">CREAR BARAJA</div>
-            <div className="p-5">
-              <h2 className="font-display text-2xl font-extrabold text-sky-200">🎨 Editor de Colores</h2>
-              <p className="mt-1 text-xs text-slate-300">Personaliza los 4 colores, íconos y comodines y exporta en <code>.gordopack.json</code>.</p>
-              <span className="font-pixel mt-4 inline-block text-[10px] text-[#38bdf8]">EDITAR ▶</span>
-            </div>
-          </button>
-        </div>
-      </div>
+            <button
+              type="button"
+              onClick={() => setView("editor")}
+              className="retro-card flex flex-col justify-between overflow-hidden rounded-2xl border-[3px] border-[#38bdf8] bg-[#10192e] text-left text-white"
+            >
+              <div className="bg-[#0284c7] px-4 py-1.5 font-pixel text-[9px]">CREAR BARAJA</div>
+              <div className="p-5">
+                <h2 className="font-display text-2xl font-extrabold text-sky-200">🎨 Editor de Colores</h2>
+                <p className="mt-1 text-xs text-slate-300">Personaliza los 4 colores, íconos y comodines y exporta en <code>.gordopack.json</code>.</p>
+                <span className="font-pixel mt-4 inline-block text-[10px] text-[#38bdf8]">EDITAR ▶</span>
+              </div>
+            </button>
+          </div>
+        }
+      />
     );
   }
 

@@ -20,8 +20,11 @@ import {
 import type { TutorialTopic } from "../Tutorials";
 import { Confetti } from "../physical";
 import { playSfx } from "../audio";
-import { PlayerIdentityStrip, TokenThumb, useSharedProfile } from "../PlayerProfileBar";
+import { TokenThumb, useSharedProfile } from "../PlayerProfileBar";
 import { TrainerAvatar } from "../trainers";
+import { GameLobbyShell } from "../GameLobbyShell";
+import { TabletopStage3D } from "./TabletopStage3D";
+import type { SceneBg } from "../boardTheme";
 
 const PATTERN_LABELS: Record<LoteriaPattern, { name: string; desc: string }> = {
   linea: { name: "Línea de 4", desc: "Horizontal, vertical o diagonal" },
@@ -251,6 +254,7 @@ export function LoteriaGame({
 
   const [view, setView] = useState<"submenu" | "play" | "editor">("submenu");
   const [tvMode, setTvMode] = useState(false);
+  const [sceneBg, setSceneBg] = useState<SceneBg>("stadium");
   const [deckId, setDeckId] = useState<string>(decks[0]?.id ?? "loteria_mexicana_clasica");
   const [autoSpeedMs, setAutoSpeedMs] = useState<number>(3500); // 0 = manual
   const [voiceOn, setVoiceOn] = useState(false);
@@ -306,47 +310,31 @@ export function LoteriaGame({
 
   if (view === "submenu") {
     return (
-      <div className="mx-auto max-w-5xl space-y-5 pb-10">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={onBackToHub}
-            className="retro-btn rounded-xl border-2 border-white/20 bg-[#10192e] px-4 py-2 text-xs font-extrabold text-white"
-          >
-            ← Juegos de Mesa
-          </button>
-          <div className="flex flex-wrap gap-2">
-            {onOpenTutorial && (
-              <button
-                type="button"
-                onClick={() => onOpenTutorial("loteria")}
-                className="retro-btn rounded-xl border-2 border-[#38bdf8] bg-[#0c2d48] px-3.5 py-2 text-xs font-extrabold text-[#7dd3fc]"
-              >
-                🎓 Tutorial
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={onOpenPacks}
-              className="retro-btn rounded-xl border-2 border-[#ffcb05] bg-[#1e2948] px-3.5 py-2 text-xs font-extrabold text-[#ffcb05]"
-            >
-              📦 Packs Comunitarios
-            </button>
-          </div>
-        </div>
-
-        <section className="rounded-[2rem] border-4 border-[#f59e0b] bg-gradient-to-br from-[#581226] via-[#10192e] to-[#451a03] p-6 text-white shadow-[0_10px_0_#070b16]">
-          <p className="font-pixel text-[10px] tracking-widest text-amber-300">FIESTA MEXICANA 3D</p>
-          <h1 className="font-display mt-1 text-4xl font-black text-[#ffcb05]">🎺 Lotería Mexicana 3D</h1>
-          <p className="mt-1 max-w-xl text-sm font-semibold text-slate-200">
-            ¡Corre y se va corriendo! Marca tu tabla 4×4 con frijolitos 3D, activa la voz del Cantor o proyecta el <strong>Modo Cantor en Android TV</strong> para toda la familia.
-          </p>
-
-          <div className="mt-4">
-            <PlayerIdentityStrip profile={profile} onChange={setProfile} />
-          </div>
-
-          <div className="mt-3 grid gap-3 rounded-2xl border border-white/15 bg-black/35 p-4 sm:grid-cols-3">
+      <GameLobbyShell
+        badge="SUBMENÚ · FIESTA MEXICANA 3D"
+        title="🎺 Lotería Mexicana 3D"
+        subtitle="Cantor animado con voz en español, frijolitos 3D y Modo Cantor en Android TV para toda la familia."
+        accentColor="#f97316"
+        sceneBg={sceneBg}
+        onSceneBg={setSceneBg}
+        profile={profile}
+        onProfileChange={setProfile}
+        onBackToHub={onBackToHub}
+        onOpenTutorial={onOpenTutorial ? () => onOpenTutorial("loteria") : undefined}
+        onOpenPacks={onOpenPacks}
+        stage3D={
+          <TabletopStage3D
+            kind="loteria"
+            feltColor={activeDeck.feltColor}
+            accentColor="#f59e0b"
+            tokenDex={profile.tokenDex}
+            sceneBg={sceneBg}
+            title={activeDeck.name}
+            className="aspect-[16/9]"
+          />
+        }
+        configSection={
+          <div className="grid gap-3 rounded-2xl border border-white/15 bg-black/35 p-4 sm:grid-cols-3">
             <label className="block">
               <span className="text-[11px] font-extrabold text-slate-300">Tu nombre</span>
               <input
@@ -387,40 +375,41 @@ export function LoteriaGame({
               🗣️ Activar voz del Cantor en español (lee cada carta y verso)
             </label>
           </div>
-        </section>
-
-        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
-          {(Object.entries(PATTERN_LABELS) as [LoteriaPattern, { name: string; desc: string }][]).map(
-            ([pat, info]) => (
-              <button
-                key={pat}
-                type="button"
-                onClick={() => start(pat)}
-                className="retro-card flex flex-col justify-between rounded-2xl border-[3px] border-[#f59e0b] bg-[#10192e] p-4 text-left text-white"
-              >
-                <div>
-                  <p className="font-pixel text-[8px] text-[#ffcb05]">MODO</p>
-                  <h2 className="font-display mt-1 text-xl font-extrabold">{info.name}</h2>
-                  <p className="mt-1 text-xs text-slate-300">{info.desc}</p>
-                </div>
-                <span className="font-pixel mt-4 text-[9px] text-amber-300">JUGAR ▶</span>
-              </button>
-            ),
-          )}
-          <button
-            type="button"
-            onClick={() => setView("editor")}
-            className="retro-card flex flex-col justify-between rounded-2xl border-[3px] border-[#38bdf8] bg-[#10192e] p-4 text-left text-white"
-          >
-            <div>
-              <p className="font-pixel text-[8px] text-[#38bdf8]">CREADOR</p>
-              <h2 className="font-display mt-1 text-xl font-extrabold text-sky-200">🎨 Editor</h2>
-              <p className="mt-1 text-xs text-slate-300">Crea tu propia Lotería con fotos/versos y exporta <code>.json</code>.</p>
-            </div>
-            <span className="font-pixel mt-4 text-[9px] text-[#38bdf8]">EDITAR ▶</span>
-          </button>
-        </div>
-      </div>
+        }
+        modesSection={
+          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
+            {(Object.entries(PATTERN_LABELS) as [LoteriaPattern, { name: string; desc: string }][]).map(
+              ([pat, info]) => (
+                <button
+                  key={pat}
+                  type="button"
+                  onClick={() => start(pat)}
+                  className="retro-card flex flex-col justify-between rounded-2xl border-[3px] border-[#f59e0b] bg-[#10192e] p-4 text-left text-white"
+                >
+                  <div>
+                    <p className="font-pixel text-[8px] text-[#ffcb05]">MODO</p>
+                    <h2 className="font-display mt-1 text-xl font-extrabold">{info.name}</h2>
+                    <p className="mt-1 text-xs text-slate-300">{info.desc}</p>
+                  </div>
+                  <span className="font-pixel mt-4 text-[9px] text-amber-300">JUGAR ▶</span>
+                </button>
+              ),
+            )}
+            <button
+              type="button"
+              onClick={() => setView("editor")}
+              className="retro-card flex flex-col justify-between rounded-2xl border-[3px] border-[#38bdf8] bg-[#10192e] p-4 text-left text-white"
+            >
+              <div>
+                <p className="font-pixel text-[8px] text-[#38bdf8]">CREADOR</p>
+                <h2 className="font-display mt-1 text-xl font-extrabold text-sky-200">🎨 Editor</h2>
+                <p className="mt-1 text-xs text-slate-300">Crea tu propia Lotería con fotos/versos y exporta <code>.json</code>.</p>
+              </div>
+              <span className="font-pixel mt-4 text-[9px] text-[#38bdf8]">EDITAR ▶</span>
+            </button>
+          </div>
+        }
+      />
     );
   }
 

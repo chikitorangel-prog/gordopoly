@@ -15,11 +15,11 @@ import { Confetti } from "../physical";
 import { playPokemonCry, playSfx } from "../audio";
 import {
   getBotRoster,
-  PlayerIdentityStrip,
   TokenThumb,
   useSharedProfile,
 } from "../PlayerProfileBar";
 import { TrainerAvatar } from "../trainers";
+import { GameLobbyShell } from "../GameLobbyShell";
 
 function SnakesSkinEditor({
   initialSkin,
@@ -194,48 +194,57 @@ export function SnakesGame({
     setView("play");
   };
 
+  const previewState = useMemo(
+    () =>
+      createSnakesState(
+        "express_49",
+        2,
+        profile.name,
+        false,
+        {
+          name: profile.name,
+          trainerId: profile.trainerId,
+          tokenDex: profile.tokenDex,
+          tokenName: profile.tokenName,
+        },
+        getBotRoster(activeSkin.id.includes("pokemon") || profile.tokenDex > 0),
+      ),
+    [profile.name, profile.trainerId, profile.tokenDex, profile.tokenName, activeSkin.id],
+  );
+
   if (view === "submenu") {
     return (
-      <div className="mx-auto max-w-5xl space-y-5 pb-10">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={onBackToHub}
-            className="retro-btn rounded-xl border-2 border-white/20 bg-[#10192e] px-4 py-2 text-xs font-extrabold text-white"
-          >
-            ← Juegos de Mesa
-          </button>
-          <div className="flex flex-wrap gap-2">
-            {onOpenTutorial && (
-              <button
-                type="button"
-                onClick={() => onOpenTutorial("serpientes")}
-                className="retro-btn rounded-xl border-2 border-[#38bdf8] bg-[#0c2d48] px-3.5 py-2 text-xs font-extrabold text-[#7dd3fc]"
-              >
-                🎓 Tutorial
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={onOpenPacks}
-              className="retro-btn rounded-xl border-2 border-[#ffcb05] bg-[#1e2948] px-3.5 py-2 text-xs font-extrabold text-[#ffcb05]"
-            >
-              📦 Packs Comunitarios
-            </button>
+      <GameLobbyShell
+        badge="SUBMENÚ · DIORAMA 3D EN VIVO"
+        title="🐍 Serpientes y Escaleras 3D"
+        subtitle="Mismo motor 3D de Monopoly con cielo 360°, montañas nevadas, dado 3D físico, Arbok/serpientes 3D reales y tus figuras animadas."
+        accentColor="#22c55e"
+        sceneBg={sceneBg}
+        onSceneBg={setSceneBg}
+        profile={profile}
+        onProfileChange={setProfile}
+        onBackToHub={onBackToHub}
+        onOpenTutorial={onOpenTutorial ? () => onOpenTutorial("serpientes") : undefined}
+        onOpenPacks={onOpenPacks}
+        stage3D={
+          <div className="relative">
+            <BoardSnakes3D
+              state={previewState}
+              skin={activeSkin}
+              sceneBg={sceneBg}
+              tokenFinish={tokenFinish}
+              preview
+              className="aspect-[16/9]"
+            />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-[#081022]/85 to-transparent p-3 pt-8">
+              <p className="font-display text-lg font-extrabold text-white drop-shadow">{activeSkin.name}</p>
+              <p className="rounded-full bg-black/50 px-2.5 py-1 text-[11px] font-bold text-white">
+                Arrastra para girar 3D 🔄
+              </p>
+            </div>
           </div>
-        </div>
-
-        <section className="space-y-4 rounded-[2rem] border-4 border-[#22c55e] bg-gradient-to-br from-[#064e3b] via-[#10192e] to-[#1a2e05] p-6 text-white shadow-[0_10px_0_#070b16]">
-          <div>
-            <p className="font-pixel text-[10px] tracking-widest text-emerald-300">DIORAMA 3D EN TIEMPO REAL</p>
-            <h1 className="font-display mt-1 text-4xl font-black text-[#ffcb05]">🐍 Serpientes y Escaleras 3D</h1>
-            <p className="mt-1 max-w-xl text-sm font-semibold text-slate-200">
-              Con montañas 3D, cielo 360°, dado 3D físico, escaleras de madera, serpientes esculpidas y tus <strong>mismas figuras 3D animadas</strong> de Monopoly.
-            </p>
-          </div>
-
-          <PlayerIdentityStrip profile={profile} onChange={setProfile} />
-
+        }
+        configSection={
           <div className="grid gap-3 rounded-2xl border border-white/15 bg-black/35 p-4 sm:grid-cols-3">
             <label className="block">
               <span className="text-[11px] font-extrabold text-slate-300">Tu nombre</span>
@@ -276,49 +285,50 @@ export function SnakesGame({
               🎯 Rebote al pasarse de la meta (llegada exacta)
             </label>
           </div>
-        </section>
+        }
+        modesSection={
+          <div className="grid gap-4 sm:grid-cols-3">
+            <button
+              type="button"
+              onClick={() => start("express_49")}
+              className="retro-card flex flex-col justify-between overflow-hidden rounded-2xl border-[3px] border-[#22c55e] bg-[#10192e] text-left text-white"
+            >
+              <div className="bg-[#16a34a] px-4 py-1.5 font-pixel text-[9px]">MODO 01 · EXPRÉS</div>
+              <div className="p-4">
+                <h2 className="font-display text-2xl font-extrabold text-emerald-200">⚡ Tablero 49 (7×7)</h2>
+                <p className="mt-1 text-xs text-slate-300">Partidas veloces con 4 escaleras y 4 serpientes 3D reales.</p>
+                <span className="font-pixel mt-4 inline-block text-[10px] text-[#ffcb05]">JUGAR 49 ▶</span>
+              </div>
+            </button>
 
-        <div className="grid gap-4 sm:grid-cols-3">
-          <button
-            type="button"
-            onClick={() => start("express_49")}
-            className="retro-card flex flex-col justify-between overflow-hidden rounded-2xl border-[3px] border-[#22c55e] bg-[#10192e] text-left text-white"
-          >
-            <div className="bg-[#16a34a] px-4 py-1.5 font-pixel text-[9px]">MODO 01 · EXPRÉS</div>
-            <div className="p-4">
-              <h2 className="font-display text-2xl font-extrabold text-emerald-200">⚡ Tablero 49 (7×7)</h2>
-              <p className="mt-1 text-xs text-slate-300">Partidas veloces y emocionantes con 4 escaleras y 4 serpientes 3D.</p>
-              <span className="font-pixel mt-4 inline-block text-[10px] text-[#ffcb05]">JUGAR 49 ▶</span>
-            </div>
-          </button>
+            <button
+              type="button"
+              onClick={() => start("classic_100")}
+              className="retro-card flex flex-col justify-between overflow-hidden rounded-2xl border-[3px] border-[#f59e0b] bg-[#10192e] text-left text-white"
+            >
+              <div className="bg-[#d97706] px-4 py-1.5 font-pixel text-[9px]">MODO 02 · CLÁSICO</div>
+              <div className="p-4">
+                <h2 className="font-display text-2xl font-extrabold text-amber-200">👑 Tablero 100 (10×10)</h2>
+                <p className="mt-1 text-xs text-slate-300">La gran aventura clásica de 100 casillas con 7 escaleras y 8 serpientes 3D.</p>
+                <span className="font-pixel mt-4 inline-block text-[10px] text-[#ffcb05]">JUGAR 100 ▶</span>
+              </div>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => start("classic_100")}
-            className="retro-card flex flex-col justify-between overflow-hidden rounded-2xl border-[3px] border-[#f59e0b] bg-[#10192e] text-left text-white"
-          >
-            <div className="bg-[#d97706] px-4 py-1.5 font-pixel text-[9px]">MODO 02 · CLÁSICO</div>
-            <div className="p-4">
-              <h2 className="font-display text-2xl font-extrabold text-amber-200">👑 Tablero 100 (10×10)</h2>
-              <p className="mt-1 text-xs text-slate-300">La gran aventura clásica de 100 casillas con 7 escaleras y 8 serpientes 3D.</p>
-              <span className="font-pixel mt-4 inline-block text-[10px] text-[#ffcb05]">JUGAR 100 ▶</span>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setView("editor")}
-            className="retro-card flex flex-col justify-between overflow-hidden rounded-2xl border-[3px] border-[#38bdf8] bg-[#10192e] text-left text-white"
-          >
-            <div className="bg-[#0284c7] px-4 py-1.5 font-pixel text-[9px]">CREAR TEMA 3D</div>
-            <div className="p-4">
-              <h2 className="font-display text-2xl font-extrabold text-sky-200">🎨 Editor 3D</h2>
-              <p className="mt-1 text-xs text-slate-300">Personaliza colores de casillas, serpientes 3D y escaleras y exporta tu <code>.gordopack.json</code>.</p>
-              <span className="font-pixel mt-4 inline-block text-[10px] text-[#38bdf8]">EDITAR TEMA ▶</span>
-            </div>
-          </button>
-        </div>
-      </div>
+            <button
+              type="button"
+              onClick={() => setView("editor")}
+              className="retro-card flex flex-col justify-between overflow-hidden rounded-2xl border-[3px] border-[#38bdf8] bg-[#10192e] text-left text-white"
+            >
+              <div className="bg-[#0284c7] px-4 py-1.5 font-pixel text-[9px]">CREAR TEMA 3D</div>
+              <div className="p-4">
+                <h2 className="font-display text-2xl font-extrabold text-sky-200">🎨 Editor 3D</h2>
+                <p className="mt-1 text-xs text-slate-300">Personaliza colores de casillas, serpientes y escaleras y exporta en <code>.gordopack.json</code>.</p>
+                <span className="font-pixel mt-4 inline-block text-[10px] text-[#38bdf8]">EDITAR TEMA ▶</span>
+              </div>
+            </button>
+          </div>
+        }
+      />
     );
   }
 

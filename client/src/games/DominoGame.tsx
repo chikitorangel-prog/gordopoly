@@ -29,11 +29,13 @@ import { Confetti } from "../physical";
 import type { TutorialTopic } from "../Tutorials";
 import {
   getBotRoster,
-  PlayerIdentityStrip,
   TokenThumb,
   useSharedProfile,
 } from "../PlayerProfileBar";
 import { TrainerAvatar } from "../trainers";
+import { GameLobbyShell } from "../GameLobbyShell";
+import { TabletopStage3D } from "./TabletopStage3D";
+import type { SceneBg } from "../boardTheme";
 
 const PIP_LAYOUT: Record<number, [number, number][]> = {
   0: [],
@@ -367,6 +369,7 @@ export function DominoGame({
 
   const [view, setView] = useState<"submenu" | "play" | "editor" | "rules">("submenu");
   const [tvMode, setTvMode] = useState(false);
+  const [sceneBg, setSceneBg] = useState<SceneBg>("stadium");
   const [skinId, setSkinId] = useState<string>(skins[0]?.id ?? "classic_ivory");
   const [playerCount, setPlayerCount] = useState(4);
   const [domino, setDomino] = useState<DominoState | null>(null);
@@ -408,63 +411,40 @@ export function DominoGame({
 
   if (view === "submenu") {
     return (
-      <div className="mx-auto max-w-5xl space-y-5 pb-10">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <GameLobbyShell
+        badge="SUBMENÚ · MESA DE DOMINÓ 3D"
+        title="🁣 Dominó Doble-6 3D"
+        subtitle="Fichas 3D extruidas con remache metálico dorado, pozo, juego trancado y tu figura 3D animada sobre la mesa."
+        accentColor="#10b981"
+        sceneBg={sceneBg}
+        onSceneBg={setSceneBg}
+        profile={profile}
+        onProfileChange={setProfile}
+        onBackToHub={onBackToHub}
+        onOpenTutorial={onOpenTutorial ? () => onOpenTutorial("domino") : undefined}
+        onOpenPacks={onOpenPacks}
+        extraActions={
           <button
             type="button"
-            onClick={onBackToHub}
-            className="retro-btn rounded-xl border-2 border-white/20 bg-[#10192e] px-4 py-2 text-xs font-extrabold text-white"
+            onClick={() => setView("rules")}
+            className="retro-btn rounded-xl border-2 border-white/20 bg-[#10192e] px-3.5 py-2 text-xs font-extrabold text-white"
           >
-            ← Juegos de Mesa
+            📖 Reglas
           </button>
-          <div className="flex flex-wrap gap-2">
-            {onOpenTutorial && (
-              <button
-                type="button"
-                onClick={() => onOpenTutorial("domino")}
-                className="retro-btn rounded-xl border-2 border-[#38bdf8] bg-[#0c2d48] px-3.5 py-2 text-xs font-extrabold text-[#7dd3fc]"
-              >
-                🎓 Tutorial Dominó
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={onOpenPacks}
-              className="retro-btn rounded-xl border-2 border-[#ffcb05] bg-[#1e2948] px-3.5 py-2 text-xs font-extrabold text-[#ffcb05]"
-            >
-              📦 Packs Comunitarios
-            </button>
-            <button
-              type="button"
-              onClick={() => setView("rules")}
-              className="retro-btn rounded-xl border-2 border-white/20 bg-[#10192e] px-3.5 py-2 text-xs font-extrabold text-white"
-            >
-              📖 Reglas
-            </button>
-          </div>
-        </div>
-
-        {/* Hero Dominó */}
-        <section className="relative overflow-hidden rounded-[2rem] border-4 border-[#10b981] bg-gradient-to-br from-[#064e3b] via-[#10192e] to-[#0f172a] p-6 text-white shadow-[0_10px_0_#070b16]">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="font-pixel text-[10px] tracking-widest text-emerald-300">MESA DE DOMINÓ DOBLE-6</p>
-              <h1 className="font-display mt-1 text-4xl font-black text-[#ffcb05]">🁣 GordoDominó</h1>
-              <p className="mt-1 max-w-lg text-sm font-semibold text-slate-200">
-                El clásico Dominó Doble-6 con fichas táctiles, pozo, juego trancado y editor visual para crear tus propios estilos o instalar packs comunitarios.
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <DominoTileView tile={{ id: "d1", a: 6, b: 6 }} skin={activeSkin} compact />
-              <DominoTileView tile={{ id: "d2", a: 6, b: 3 }} skin={activeSkin} compact />
-            </div>
-          </div>
-
-          <div className="mt-4">
-            <PlayerIdentityStrip profile={profile} onChange={setProfile} />
-          </div>
-
-          <div className="mt-3 grid gap-3 rounded-2xl border border-white/15 bg-black/35 p-4 sm:grid-cols-3">
+        }
+        stage3D={
+          <TabletopStage3D
+            kind="domino"
+            feltColor={activeSkin.feltColor}
+            accentColor="#10b981"
+            tokenDex={profile.tokenDex}
+            sceneBg={sceneBg}
+            title={activeSkin.name}
+            className="aspect-[16/9]"
+          />
+        }
+        configSection={
+          <div className="grid gap-3 rounded-2xl border border-white/15 bg-black/35 p-4 sm:grid-cols-3">
             <label className="block">
               <span className="text-[11px] font-extrabold text-slate-300">Tu nombre</span>
               <input
@@ -500,55 +480,50 @@ export function DominoGame({
               </select>
             </label>
           </div>
-        </section>
+        }
+        modesSection={
+          <div className="grid gap-4 sm:grid-cols-3">
+            <button
+              type="button"
+              onClick={() => startGame("classic_100")}
+              className="retro-card flex flex-col justify-between overflow-hidden rounded-2xl border-[3px] border-[#10b981] bg-[#10192e] text-left text-white"
+            >
+              <div className="bg-[#059669] px-4 py-1.5 font-pixel text-[9px]">MODO 01 · TORNEO</div>
+              <div className="p-4">
+                <h2 className="font-display text-2xl font-extrabold text-emerald-200">🏆 Clásico a 100 pts</h2>
+                <p className="mt-1 text-xs text-slate-300">Rondas acumulativas: suma los puntos sobrantes de tus rivales hasta llegar a 100.</p>
+                <span className="font-pixel mt-4 inline-block text-[10px] text-[#ffcb05]">JUGAR A 100 PTS ▶</span>
+              </div>
+            </button>
 
-        <div className="grid gap-4 sm:grid-cols-3">
-          <button
-            type="button"
-            onClick={() => startGame("classic_100")}
-            className="retro-card flex flex-col justify-between overflow-hidden rounded-2xl border-[3px] border-[#10b981] bg-[#10192e] text-left text-white"
-          >
-            <div className="bg-[#059669] px-4 py-1.5 font-pixel text-[9px]">MODO 01 · TORNEO</div>
-            <div className="p-4">
-              <h2 className="font-display text-2xl font-extrabold text-emerald-200">🏆 Clásico a 100 pts</h2>
-              <p className="mt-1 text-xs text-slate-300">
-                Rondas acumulativas: suma los puntos sobrantes de tus rivales hasta alcanzar 100 puntos.
-              </p>
-              <span className="font-pixel mt-4 inline-block text-[10px] text-[#ffcb05]">JUGAR A 100 PTS ▶</span>
-            </div>
-          </button>
+            <button
+              type="button"
+              onClick={() => startGame("quick")}
+              className="retro-card flex flex-col justify-between overflow-hidden rounded-2xl border-[3px] border-[#f59e0b] bg-[#10192e] text-left text-white"
+            >
+              <div className="bg-[#d97706] px-4 py-1.5 font-pixel text-[9px]">MODO 02 · EXPRÉS</div>
+              <div className="p-4">
+                <h2 className="font-display text-2xl font-extrabold text-amber-200">⚡ Ronda Rápida</h2>
+                <p className="mt-1 text-xs text-slate-300">Una sola ronda relámpago de 7 fichas: el primero en cerrar la mano triunfa.</p>
+                <span className="font-pixel mt-4 inline-block text-[10px] text-[#ffcb05]">PARTIDA RÁPIDA ▶</span>
+              </div>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => startGame("quick")}
-            className="retro-card flex flex-col justify-between overflow-hidden rounded-2xl border-[3px] border-[#f59e0b] bg-[#10192e] text-left text-white"
-          >
-            <div className="bg-[#d97706] px-4 py-1.5 font-pixel text-[9px]">MODO 02 · EXPRÉS</div>
-            <div className="p-4">
-              <h2 className="font-display text-2xl font-extrabold text-amber-200">⚡ Ronda Rápida</h2>
-              <p className="mt-1 text-xs text-slate-300">
-                Una sola ronda relámpago de 7 fichas: el primero en cerrar la mano o ganar el trancado triunfa.
-              </p>
-              <span className="font-pixel mt-4 inline-block text-[10px] text-[#ffcb05]">PARTIDA RÁPIDA ▶</span>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setView("editor")}
-            className="retro-card flex flex-col justify-between overflow-hidden rounded-2xl border-[3px] border-[#38bdf8] bg-[#10192e] text-left text-white"
-          >
-            <div className="bg-[#0284c7] px-4 py-1.5 font-pixel text-[9px]">CREAR FICHAS</div>
-            <div className="p-4">
-              <h2 className="font-display text-2xl font-extrabold text-sky-200">🎨 Editor de Fichas</h2>
-              <p className="mt-1 text-xs text-slate-300">
-                Diseña tus propias fichas con puntos de color, emojis o imágenes PNG para cada número del 0 al 6.
-              </p>
-              <span className="font-pixel mt-4 inline-block text-[10px] text-[#38bdf8]">EDITAR FICHAS ▶</span>
-            </div>
-          </button>
-        </div>
-      </div>
+            <button
+              type="button"
+              onClick={() => setView("editor")}
+              className="retro-card flex flex-col justify-between overflow-hidden rounded-2xl border-[3px] border-[#38bdf8] bg-[#10192e] text-left text-white"
+            >
+              <div className="bg-[#0284c7] px-4 py-1.5 font-pixel text-[9px]">CREAR FICHAS</div>
+              <div className="p-4">
+                <h2 className="font-display text-2xl font-extrabold text-sky-200">🎨 Editor de Fichas</h2>
+                <p className="mt-1 text-xs text-slate-300">Diseña tus propias fichas con puntos de color, emojis o imágenes PNG del 0 al 6.</p>
+                <span className="font-pixel mt-4 inline-block text-[10px] text-[#38bdf8]">EDITAR FICHAS ▶</span>
+              </div>
+            </button>
+          </div>
+        }
+      />
     );
   }
 
