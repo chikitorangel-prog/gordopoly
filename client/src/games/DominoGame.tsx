@@ -33,6 +33,8 @@ import {
   useSharedProfile,
 } from "../PlayerProfileBar";
 import { TrainerAvatar } from "../trainers";
+import { BoardDomino3D } from "./BoardDomino3D";
+import { SCENE_BG_OPTIONS } from "../boardTheme";
 import { GameLobbyShell } from "../GameLobbyShell";
 import { TabletopStage3D } from "./TabletopStage3D";
 import type { SceneBg } from "../boardTheme";
@@ -601,6 +603,20 @@ export function DominoGame({
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1 rounded-xl border border-white/15 bg-[#10192e] p-1">
+              {SCENE_BG_OPTIONS.map((bg) => (
+                <button
+                  key={bg.id}
+                  type="button"
+                  onClick={() => setSceneBg(bg.id)}
+                  className={`rounded-lg px-2 py-1 text-[11px] font-extrabold transition ${
+                    sceneBg === bg.id ? "bg-[#2a75bb] text-white" : "text-slate-300 hover:bg-white/10"
+                  }`}
+                >
+                  {bg.icon} {bg.label}
+                </button>
+              ))}
+            </div>
             <select
               value={activeSkin.id}
               onChange={(e) => setSkinId(e.target.value)}
@@ -631,88 +647,74 @@ export function DominoGame({
           </div>
         </div>
 
-        {/* Mesa 3D de Dominó con riel de madera y foco cálido */}
+        {/* Arena Real Three.js 3D de Dominó con figuras animadas, cadena 3D y pozo */}
         {domino.matchWinnerId === human.id && domino.status === "match_over" && <Confetti />}
+        <BoardDomino3D
+          state={domino}
+          skin={activeSkin}
+          sceneBg={sceneBg}
+          playerTokens={[
+            profile.tokenDex,
+            ...domino.players.slice(1).map((_p, i) => bots[i % bots.length]!.tokenDex),
+          ]}
+          highlightEnds={selectedEnds}
+          className={tvMode ? "flex-1" : "h-[430px] sm:h-[490px]"}
+        />
+
+        {/* Panel inferior interactivo: Marcador + Extremos + Mano táctil del jugador */}
         <div
-          className="table-stage-3d wood-rail-3d relative flex flex-1 flex-col justify-between gap-4 rounded-[2rem] p-4 text-white sm:p-5"
+          className="rounded-3xl border-2 border-[#ffcb05]/30 p-4 text-white shadow-xl"
           style={{
-            background: `radial-gradient(ellipse at 50% 38%, ${activeSkin.feltColor} 0%, ${activeSkin.feltAccent} 78%, #071210 100%)`,
-            minHeight: tvMode ? "calc(100vh - 96px)" : "510px",
+            background: `linear-gradient(180deg, ${activeSkin.feltColor}ee, ${activeSkin.feltAccent}f5)`,
           }}
         >
-          {/* Marcador de jugadores con Avatar y Ficha */}
-          <div className="flex flex-wrap justify-center gap-2.5">
-            {domino.players.map((p, idx) => {
-              const isTurn = domino.status === "playing" && actor.id === p.id;
-              const isHuman = idx === 0;
-              const meta = isHuman ? profile : bots[(idx - 1) % bots.length]!;
-              return (
-                <div
-                  key={p.id}
-                  className={`flex items-center gap-2.5 rounded-2xl border-2 px-3 py-2 transition ${
-                    isTurn ? "scale-105 border-[#ffcb05] bg-black/60" : "border-white/15 bg-black/35"
-                  }`}
-                >
-                  <div className="relative flex items-center">
-                    <TrainerAvatar trainerId={meta.trainerId} size={32} />
-                    <span className="-ml-2 mt-3">
-                      <TokenThumb dex={meta.tokenDex} size={18} />
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
+            <div className="flex flex-wrap items-center gap-2">
+              {domino.players.map((p, idx) => {
+                const isTurn = domino.status === "playing" && actor.id === p.id;
+                const isHuman = idx === 0;
+                const meta = isHuman ? profile : bots[(idx - 1) % bots.length]!;
+                return (
+                  <div
+                    key={p.id}
+                    className={`flex items-center gap-2 rounded-2xl border-2 px-2.5 py-1.5 transition ${
+                      isTurn ? "scale-105 border-[#ffcb05] bg-black/60" : "border-white/15 bg-black/35"
+                    }`}
+                  >
+                    <div className="relative flex items-center">
+                      <TrainerAvatar trainerId={meta.trainerId} size={28} />
+                      <span className="-ml-2 mt-2.5">
+                        <TokenThumb dex={meta.tokenDex} size={16} />
+                      </span>
+                    </div>
+                    <div>
+                      <p className="text-[11px] font-extrabold">{isHuman ? p.name : meta.name}</p>
+                      <p className="text-[10px] font-bold text-white/75">
+                        🁣 {p.hand.length}
+                        {domino.status !== "playing" ? ` (${handPipSum(p.hand)} pts)` : ""}
+                      </p>
+                    </div>
+                    <span className="rounded-lg bg-[#ffcb05] px-2 py-0.5 font-pixel text-[9px] text-[#1b2a4a]">
+                      {p.score}{domino.mode === "classic_100" ? "/100" : ""}
                     </span>
                   </div>
-                  <div>
-                    <p className="text-xs font-extrabold">{isHuman ? p.name : meta.name}</p>
-                    <p className="text-[11px] font-bold text-white/75">
-                      🁣 {p.hand.length} fichas
-                      {domino.status !== "playing" ? ` (${handPipSum(p.hand)} pts)` : ""}
-                    </p>
-                  </div>
-                  <span className="rounded-xl bg-[#ffcb05] px-2.5 py-1 font-pixel text-[10px] text-[#1b2a4a]">
-                    {p.score}
-                    {domino.mode === "classic_100" ? "/100" : ""}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Cadena de fichas colocadas sobre la mesa */}
-          <div className="flex flex-col items-center gap-3">
-            {domino.leftEnd != null && domino.rightEnd != null && (
-              <div className="flex items-center gap-4 rounded-full border border-white/20 bg-black/45 px-4 py-1 text-xs font-extrabold">
-                <span>⬅ Extremo Izq: <strong className="text-[#ffcb05]">{domino.leftEnd}</strong></span>
-                <span>•</span>
-                <span>Extremo Der: <strong className="text-[#ffcb05]">{domino.rightEnd}</strong> ➡</span>
-              </div>
-            )}
-
-            <div className="flex max-h-[260px] w-full flex-wrap items-center justify-center gap-1.5 overflow-y-auto rounded-2xl border border-white/10 bg-black/20 p-3">
-              {domino.chain.length === 0 ? (
-                <p className="py-8 text-sm font-bold text-white/60">
-                  Mesa lista — coloca la primera ficha para comenzar la cadena
-                </p>
-              ) : (
-                domino.chain.map((tile) => (
-                  <DominoTileView
-                    key={tile.id}
-                    tile={tile}
-                    skin={activeSkin}
-                    horizontal={tile.a !== tile.b}
-                    compact
-                  />
-                ))
-              )}
+                );
+              })}
             </div>
-
-            {domino.summary && (
-              <div className="event-pop rounded-2xl border-2 border-[#ffcb05] bg-[#10192e]/95 px-5 py-2.5 text-center font-display text-xl font-extrabold text-[#ffcb05]">
-                {domino.summary}
+            {domino.leftEnd != null && domino.rightEnd != null && (
+              <div className="flex items-center gap-3 rounded-full border border-white/20 bg-black/45 px-3.5 py-1 text-xs font-extrabold">
+                <span>⬅ Izq: <strong className="text-[#38bdf8]">{domino.leftEnd}</strong></span>
+                <span>•</span>
+                <span>Der: <strong className="text-[#ffcb05]">{domino.rightEnd}</strong> ➡</span>
               </div>
             )}
-
-            <p className="rounded-full bg-black/45 px-4 py-1 text-xs font-bold text-slate-200">
-              {domino.log[0]}
-            </p>
           </div>
+
+          {domino.summary && (
+            <div className="event-pop mb-3 rounded-2xl border-2 border-[#ffcb05] bg-[#10192e]/95 px-5 py-2 text-center font-display text-xl font-extrabold text-[#ffcb05]">
+              {domino.summary}
+            </div>
+          )}
 
           {/* Mano del jugador humano + acciones */}
           <div className="space-y-2.5">

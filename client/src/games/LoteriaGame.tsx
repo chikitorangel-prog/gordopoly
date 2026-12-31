@@ -20,11 +20,12 @@ import {
 import type { TutorialTopic } from "../Tutorials";
 import { Confetti } from "../physical";
 import { playSfx } from "../audio";
-import { TokenThumb, useSharedProfile } from "../PlayerProfileBar";
+import { getBotRoster, TokenThumb, useSharedProfile } from "../PlayerProfileBar";
 import { TrainerAvatar } from "../trainers";
 import { GameLobbyShell } from "../GameLobbyShell";
 import { TabletopStage3D } from "./TabletopStage3D";
-import type { SceneBg } from "../boardTheme";
+import { BoardLoteria3D } from "./BoardLoteria3D";
+import { SCENE_BG_OPTIONS, type SceneBg } from "../boardTheme";
 
 const PATTERN_LABELS: Record<LoteriaPattern, { name: string; desc: string }> = {
   linea: { name: "Línea de 4", desc: "Horizontal, vertical o diagonal" },
@@ -444,6 +445,20 @@ export function LoteriaGame({
             ← Menú Lotería
           </button>
           <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1 rounded-xl border border-white/15 bg-[#10192e] p-1">
+              {SCENE_BG_OPTIONS.map((bg) => (
+                <button
+                  key={bg.id}
+                  type="button"
+                  onClick={() => setSceneBg(bg.id)}
+                  className={`rounded-lg px-2 py-1 text-[11px] font-extrabold transition ${
+                    sceneBg === bg.id ? "bg-[#2a75bb] text-white" : "text-slate-300 hover:bg-white/10"
+                  }`}
+                >
+                  {bg.icon} {bg.label}
+                </button>
+              ))}
+            </div>
             <span className="rounded-xl bg-[#10192e] px-3 py-1.5 text-xs font-extrabold text-[#ffcb05]">
               Modo: {PATTERN_LABELS[game.pattern].name} · Quedan {game.queue.length}
             </span>
@@ -466,11 +481,25 @@ export function LoteriaGame({
           </div>
         </div>
 
+        {/* Fiesta 3D Real Three.js de Lotería con Carta Gigante flotando, papel picado y frijolitos 3D */}
+        <BoardLoteria3D
+          state={game}
+          deck={activeDeck}
+          currentCard={currentCard ?? null}
+          sceneBg={sceneBg}
+          playerTokens={[
+            profile.tokenDex,
+            ...getBotRoster(activeDeck.id.includes("pokemon"))
+              .slice(0, Math.max(0, game.players.length - 1))
+              .map((b) => b.tokenDex),
+          ]}
+          className={tvMode ? "h-[380px] sm:h-[440px]" : "h-[380px] sm:h-[440px]"}
+        />
+
         <div
-          className="table-stage-3d wood-rail-3d grid gap-5 rounded-[2rem] p-4 text-white sm:p-6 lg:grid-cols-[260px_1fr]"
+          className="grid gap-5 rounded-3xl border-2 border-[#ffcb05]/30 p-4 text-white shadow-xl sm:p-5 lg:grid-cols-[240px_1fr]"
           style={{
-            background: `radial-gradient(ellipse at 50% 40%, ${activeDeck.feltColor}, ${activeDeck.feltAccent})`,
-            minHeight: tvMode ? "calc(100vh - 96px)" : "520px",
+            background: `linear-gradient(180deg, ${activeDeck.feltColor}ee, ${activeDeck.feltAccent}f5)`,
           }}
         >
           {/* Columna izquierda: El Cantor (Carta 3D actual + controles) */}

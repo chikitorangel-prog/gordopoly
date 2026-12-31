@@ -33,6 +33,8 @@ import {
 } from "../packs";
 import { playSfx } from "../audio";
 import { Confetti } from "../physical";
+import { BoardCards3D } from "./BoardCards3D";
+import { SCENE_BG_OPTIONS } from "../boardTheme";
 import type { TutorialTopic } from "../Tutorials";
 import {
   getBotRoster,
@@ -637,6 +639,20 @@ export function CardsGame({
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1 rounded-xl border border-white/15 bg-[#10192e] p-1">
+              {SCENE_BG_OPTIONS.map((bg) => (
+                <button
+                  key={bg.id}
+                  type="button"
+                  onClick={() => setSceneBg(bg.id)}
+                  className={`rounded-lg px-2 py-1 text-[11px] font-extrabold transition ${
+                    sceneBg === bg.id ? "bg-[#2a75bb] text-white" : "text-slate-300 hover:bg-white/10"
+                  }`}
+                >
+                  {bg.icon} {bg.label}
+                </button>
+              ))}
+            </div>
             <select
               value={activeSkin.id}
               onChange={(e) => setSkinId(e.target.value)}
@@ -667,90 +683,71 @@ export function CardsGame({
           </div>
         </div>
 
-        {/* Tapete principal 3D de casino con riel de madera y foco cenital */}
+        {/* Salón 3D Real Three.js de Póker con figuras animadas, cartas 3D y fichas de pozo */}
         {poker.winnerIds.includes(human.id) && poker.street === "showdown" && <Confetti />}
+        <BoardCards3D
+          mode="poker"
+          state={poker}
+          deck={activeSkin}
+          sceneBg={sceneBg}
+          playerTokens={[
+            profile.tokenDex,
+            ...poker.players.slice(1).map((_p, i) => bots[i % bots.length]!.tokenDex),
+          ]}
+          className={tvMode ? "flex-1" : "h-[410px] sm:h-[470px]"}
+        />
+
         <div
-          className="table-stage-3d wood-rail-3d relative flex flex-1 flex-col justify-between overflow-hidden rounded-[2rem] p-4 text-white sm:p-6"
+          className="relative flex flex-col justify-between gap-3 rounded-3xl border-2 border-[#ffcb05]/30 p-4 text-white shadow-xl"
           style={{
-            background: `radial-gradient(ellipse at 50% 38%, ${activeSkin.feltColor} 0%, ${activeSkin.feltAccent} 78%, #070f10 100%)`,
-            minHeight: tvMode ? "calc(100vh - 96px)" : "490px",
+            background: `linear-gradient(180deg, ${activeSkin.feltColor}ee, ${activeSkin.feltAccent}f5)`,
           }}
         >
-          {/* Rivales arriba con Avatar y Ficha */}
-          <div className="flex flex-wrap justify-center gap-2.5">
-            {poker.players.slice(1).map((p, idx) => {
-              const meta = bots[idx % bots.length]!;
-              const isTurn = poker.street !== "showdown" && activePlayer?.id === p.id;
-              const isWin = poker.winnerIds.includes(p.id);
-              return (
-                <div
-                  key={p.id}
-                  className={`flex flex-col items-center rounded-2xl border-2 px-3 py-2 backdrop-blur-xs transition ${
-                    p.folded
-                      ? "border-white/10 bg-black/25 opacity-45"
-                      : isWin
-                        ? "border-[#ffcb05] bg-amber-500/25 shadow-[0_0_20px_rgba(255,203,5,0.4)]"
-                        : isTurn
-                          ? "border-[#38bdf8] bg-black/55 scale-105"
-                          : "border-white/15 bg-black/40"
-                  }`}
-                >
-                  <div className="flex items-center gap-1.5 text-xs font-extrabold">
-                    <TrainerAvatar trainerId={meta.trainerId} size={24} />
-                    <TokenThumb dex={meta.tokenDex} size={20} />
-                    <span>{meta.name}</span>
-                    <span className="rounded-full bg-[#ffcb05] px-2 py-0.5 text-[10px] text-[#1b2a4a]">
-                      ${p.chips}
-                    </span>
-                  </div>
-                  <div className="mt-1.5 flex gap-1">
-                    {p.hand.map((c) => (
-                      <PlayingCardView
-                        key={c.id}
-                        card={c}
-                        skin={activeSkin}
-                        faceDown={poker.street !== "showdown" || p.folded}
-                        small
-                      />
-                    ))}
-                  </div>
-                  {p.lastAction && (
-                    <span className="mt-1 text-[10px] font-bold text-[#7dd3fc]">{p.lastAction}</span>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Centro: Bote 3D con fichas apiladas + 5 Cartas Comunitarias */}
-          <div className="my-4 flex flex-col items-center gap-3">
-            <div className="flex flex-wrap items-center justify-center gap-3">
-              <PokerChipStack amount={poker.pot} />
-              <span className="rounded-full border border-white/20 bg-black/50 px-3.5 py-1.5 font-pixel text-[9px] uppercase text-[#7dd3fc]">
-                {poker.street}
-              </span>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              {[0, 1, 2, 3, 4].map((slot) => {
-                const c = poker.community[slot];
-                return c ? (
-                  <PlayingCardView key={c.id} card={c} skin={activeSkin} />
-                ) : (
+          {/* Resumen compacto de rivales + bote */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {poker.players.slice(1).map((p, idx) => {
+                const meta = bots[idx % bots.length]!;
+                const isTurn = poker.street !== "showdown" && activePlayer?.id === p.id;
+                const isWin = poker.winnerIds.includes(p.id);
+                return (
                   <div
-                    key={slot}
-                    className="h-24 w-16 sm:h-28 sm:w-20 rounded-xl border-2 border-dashed border-white/20 bg-black/15"
-                  />
+                    key={p.id}
+                    className={`flex items-center gap-2 rounded-2xl border-2 px-2.5 py-1.5 transition ${
+                      p.folded
+                        ? "border-white/10 bg-black/25 opacity-45"
+                        : isWin
+                          ? "border-[#ffcb05] bg-amber-500/25"
+                          : isTurn
+                            ? "scale-105 border-[#38bdf8] bg-black/60"
+                            : "border-white/15 bg-black/40"
+                    }`}
+                  >
+                    <TrainerAvatar trainerId={meta.trainerId} size={24} />
+                    <TokenThumb dex={meta.tokenDex} size={18} />
+                    <div>
+                      <p className="text-[11px] font-extrabold">{meta.name}</p>
+                      <p className="text-[10px] font-bold text-[#ffcb05]">
+                        ${p.chips} {p.lastAction ? `· ${p.lastAction}` : ""}
+                      </p>
+                    </div>
+                  </div>
                 );
               })}
             </div>
-
-            {poker.winSummary && (
-              <div className="event-pop rounded-2xl border-2 border-[#ffcb05] bg-[#10192e]/95 px-5 py-2.5 text-center font-display text-lg font-extrabold text-[#ffcb05] shadow-xl">
-                {poker.winSummary}
-              </div>
-            )}
+            <div className="flex items-center gap-2">
+              <PokerChipStack amount={poker.pot} />
+              <span className="rounded-full border border-white/20 bg-black/50 px-3 py-1 font-pixel text-[9px] uppercase text-[#7dd3fc]">
+                {poker.street}
+              </span>
+            </div>
           </div>
+
+          {poker.winSummary && (
+            <div className="event-pop rounded-2xl border-2 border-[#ffcb05] bg-[#10192e]/95 px-5 py-2 text-center font-display text-lg font-extrabold text-[#ffcb05] shadow-xl">
+              {poker.winSummary}
+            </div>
+          )}
 
           {/* Mano del jugador humano (en modo TV se oculta para no revelar en pantalla) */}
           <div className="flex flex-col items-center gap-2.5">
@@ -909,6 +906,20 @@ export function CardsGame({
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1 rounded-xl border border-white/15 bg-[#10192e] p-1">
+              {SCENE_BG_OPTIONS.map((bg) => (
+                <button
+                  key={bg.id}
+                  type="button"
+                  onClick={() => setSceneBg(bg.id)}
+                  className={`rounded-lg px-2 py-1 text-[11px] font-extrabold transition ${
+                    sceneBg === bg.id ? "bg-[#2a75bb] text-white" : "text-slate-300 hover:bg-white/10"
+                  }`}
+                >
+                  {bg.icon} {bg.label}
+                </button>
+              ))}
+            </div>
             <select
               value={activeSkin.id}
               onChange={(e) => setSkinId(e.target.value)}
@@ -939,13 +950,24 @@ export function CardsGame({
           </div>
         </div>
 
-        {/* Mesa 3D de Conquián con marco de madera */}
+        {/* Salón 3D Real Three.js de Conquián con figuras animadas, mazo, carta revelada y tercias 3D */}
         {conquian.winnerId === human.id && conquian.step === "finished" && <Confetti />}
+        <BoardCards3D
+          mode="conquian"
+          state={conquian}
+          deck={activeSkin}
+          sceneBg={sceneBg}
+          playerTokens={[
+            profile.tokenDex,
+            ...conquian.players.slice(1).map((_p, i) => bots[i % bots.length]!.tokenDex),
+          ]}
+          className={tvMode ? "flex-1" : "h-[410px] sm:h-[470px]"}
+        />
+
         <div
-          className="table-stage-3d wood-rail-3d relative flex flex-1 flex-col justify-between gap-4 rounded-[2rem] p-4 text-white sm:p-5"
+          className="relative flex flex-col justify-between gap-4 rounded-3xl border-2 border-[#ffcb05]/30 p-4 text-white shadow-xl sm:p-5"
           style={{
-            background: `radial-gradient(ellipse at 50% 38%, ${activeSkin.feltColor} 0%, ${activeSkin.feltAccent} 78%, #071014 100%)`,
-            minHeight: tvMode ? "calc(100vh - 96px)" : "520px",
+            background: `linear-gradient(180deg, ${activeSkin.feltColor}ee, ${activeSkin.feltAccent}f5)`,
           }}
         >
           {/* Rivales y sus jugadas bajadas */}

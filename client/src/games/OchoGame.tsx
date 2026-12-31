@@ -28,7 +28,8 @@ import {
 import { TrainerAvatar } from "../trainers";
 import { GameLobbyShell } from "../GameLobbyShell";
 import { TabletopStage3D } from "./TabletopStage3D";
-import type { SceneBg } from "../boardTheme";
+import { BoardCards3D } from "./BoardCards3D";
+import { SCENE_BG_OPTIONS, type SceneBg } from "../boardTheme";
 
 function OchoCardView({
   card,
@@ -425,6 +426,20 @@ export function OchoGame({
             ← Menú Ocho Loco
           </button>
           <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1 rounded-xl border border-white/15 bg-[#10192e] p-1">
+              {SCENE_BG_OPTIONS.map((bg) => (
+                <button
+                  key={bg.id}
+                  type="button"
+                  onClick={() => setSceneBg(bg.id)}
+                  className={`rounded-lg px-2 py-1 text-[11px] font-extrabold transition ${
+                    sceneBg === bg.id ? "bg-[#2a75bb] text-white" : "text-slate-300 hover:bg-white/10"
+                  }`}
+                >
+                  {bg.icon} {bg.label}
+                </button>
+              ))}
+            </div>
             <select
               value={activeSkin.id}
               onChange={(e) => setSkinId(e.target.value)}
@@ -455,65 +470,59 @@ export function OchoGame({
           </div>
         </div>
 
+        {/* Salón 3D Real Three.js de Ocho Loco con figuras animadas, mazo y carta superior 3D */}
+        <BoardCards3D
+          mode="ocho"
+          state={game}
+          skin={activeSkin}
+          sceneBg={sceneBg}
+          playerTokens={[
+            profile.tokenDex,
+            ...game.players.slice(1).map((_p, i) => bots[i % bots.length]!.tokenDex),
+          ]}
+          className={tvMode ? "flex-1" : "h-[410px] sm:h-[470px]"}
+        />
+
         <div
-          className="table-stage-3d wood-rail-3d relative flex flex-1 flex-col justify-between gap-4 rounded-[2rem] p-4 text-white sm:p-6"
+          className="flex flex-col justify-between gap-3 rounded-3xl border-2 border-[#ffcb05]/30 p-4 text-white shadow-xl"
           style={{
-            background: `radial-gradient(ellipse at 50% 40%, ${activeSkin.feltColor}, ${activeSkin.feltAccent})`,
-            minHeight: tvMode ? "calc(100vh - 96px)" : "510px",
+            background: `linear-gradient(180deg, ${activeSkin.feltColor}ee, ${activeSkin.feltAccent}f5)`,
           }}
         >
-          {/* Rivales con Avatar de Entrenador y Ficha 3D */}
-          <div className="flex flex-wrap justify-center gap-2.5">
-            {game.players.slice(1).map((p, idx) => {
-              const meta = bots[idx % bots.length]!;
-              return (
-                <div
-                  key={p.id}
-                  className={`flex items-center gap-2.5 rounded-2xl border-2 px-3 py-2 ${
-                    actor.id === p.id && !game.winnerId ? "scale-105 border-[#ffcb05] bg-black/60" : "border-white/15 bg-black/35"
-                  }`}
-                >
-                  <div className="relative flex items-center">
-                    <TrainerAvatar trainerId={meta.trainerId} size={34} />
-                    <span className="-ml-2 mt-3">
-                      <TokenThumb dex={meta.tokenDex} size={20} />
-                    </span>
+          {/* Barra compacta de rivales + color activo + carta superior */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {game.players.slice(1).map((p, idx) => {
+                const meta = bots[idx % bots.length]!;
+                return (
+                  <div
+                    key={p.id}
+                    className={`flex items-center gap-2 rounded-2xl border-2 px-2.5 py-1.5 ${
+                      actor.id === p.id && !game.winnerId ? "scale-105 border-[#ffcb05] bg-black/60" : "border-white/15 bg-black/35"
+                    }`}
+                  >
+                    <TrainerAvatar trainerId={meta.trainerId} size={26} />
+                    <TokenThumb dex={meta.tokenDex} size={18} />
+                    <div>
+                      <p className="text-[11px] font-extrabold">{meta.name}</p>
+                      <p className="font-pixel text-[9px] text-[#ffcb05]">
+                        🃏 {p.hand.length} {p.hand.length === 1 ? "¡OCHO!" : ""}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-xs font-extrabold">{meta.name}</p>
-                    <p className="font-pixel mt-0.5 text-[10px] text-[#ffcb05]">
-                      🃏 {p.hand.length} {p.hand.length === 1 ? "¡OCHO!" : "cartas"}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
+            <div className="flex items-center gap-2.5 rounded-full border-2 bg-black/55 px-3.5 py-1 text-xs font-extrabold" style={{ borderColor: activeColDef.hex }}>
+              <span className="h-3 w-3 rounded-full" style={{ background: activeColDef.hex }} />
+              <span>{activeColDef.icon} {activeColDef.name}</span>
+              <span>· {topCard.label}</span>
+              <span>· {game.direction === 1 ? "↻" : "↺"}</span>
+            </div>
           </div>
 
-          {/* Centro: Mazo + Carta Superior + Color Activo + Sentido */}
-          <div className="flex flex-col items-center gap-3">
-            <div className="flex items-center gap-3 rounded-full border-2 bg-black/55 px-4 py-1.5 text-xs font-extrabold" style={{ borderColor: activeColDef.hex }}>
-              <span className="h-3.5 w-3.5 rounded-full" style={{ background: activeColDef.hex }} />
-              <span>Color activo: {activeColDef.icon} {activeColDef.name}</span>
-              <span>· {game.direction === 1 ? "↻ Horario" : "↺ Reversa"}</span>
-            </div>
-
-            <div className="flex items-center gap-5">
-              <button
-                type="button"
-                disabled={!isMyTurn || Boolean(game.pendingWildCardId)}
-                onClick={() => {
-                  if (sfxOn) playSfx("card");
-                  setGame(drawOchoCard(game));
-                }}
-                className={isMyTurn ? "rounded-2xl ring-4 ring-[#ffcb05]/70 transition hover:scale-105" : ""}
-              >
-                <OchoCardView skin={activeSkin} faceDown />
-              </button>
-              <OchoCardView card={topCard} skin={activeSkin} />
-            </div>
-
-            {/* Selector de color cuando juegas Comodín */}
+          {/* Selector de color cuando juegas Comodín */}
+          <div className="flex flex-col items-center gap-2">
             {game.pendingWildCardId && (
               <div className="flex flex-wrap items-center justify-center gap-2 rounded-2xl border-2 border-[#ffcb05] bg-[#10192e]/95 p-3 shadow-2xl">
                 <span className="font-pixel text-[9px] text-[#ffcb05]">ELIGE COLOR:</span>
