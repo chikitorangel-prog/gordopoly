@@ -2306,7 +2306,7 @@ export function App() {
             />
             {viewMode === "3d" ? (
               <>
-                <Suspense fallback={<Board3DFallback className="aspect-[5/4]" />}>
+                <Suspense fallback={<Board3DFallback className="aspect-[1/1] sm:aspect-[5/4]" />}>
                   <Board3D
                     board={board}
                     state={state}
@@ -2318,45 +2318,56 @@ export function App() {
                     tokenFinish={tokenFinish}
                     showTileFigures={showTileFigures}
                     cinematicCam={settings.cinematicCam}
-                    className="aspect-[5/4]"
+                    className="aspect-[1/1] sm:aspect-[5/4]"
                     onFallback={() => setViewMode("2d")}
                     overlay={
-                      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3">
+                      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-2.5">
                         {current && !finished ? (
                           <div
-                            className="flex items-center gap-2 rounded-full py-1 pl-1.5 pr-3.5 text-sm font-extrabold text-white shadow-lg"
+                            className="flex items-center gap-1.5 rounded-full py-1 pl-1.5 pr-3 text-xs font-extrabold text-white shadow-lg sm:text-sm"
                             style={{ background: current.color }}
                           >
-                            <TrainerAvatar trainerId={current.trainerId} size={28} ringColor="#ffffff" />
+                            <TrainerAvatar trainerId={current.trainerId} size={24} ringColor="#ffffff" />
                             <span className="font-display whitespace-nowrap">Turno de {current.name}</span>
                           </div>
                         ) : (
                           <span />
                         )}
-                        <p className="rounded-full bg-black/45 px-2.5 py-1 text-[11px] font-bold text-white">
-                          Arrastra para girar 🔄
+                        <p className="rounded-full bg-black/45 px-2 py-0.5 text-[10px] font-bold text-white">
+                          Gira 3D 🔄
                         </p>
                       </div>
                     }
                   />
                 </Suspense>
-                <SceneControlsBar
-                  sceneBg={sceneBg}
-                  onSceneBg={setSceneBg}
-                  tokenFinish={tokenFinish}
-                  onTokenFinish={setTokenFinish}
-                  quality={quality}
-                  onQuality={setQuality}
-                  showTileFigures={showTileFigures}
-                  onShowTileFigures={setShowTileFigures}
-                />
+                {/* Controles de turno inmediatamente debajo del tablero 3D (zona de pulgar en celular) */}
+                <div className="mt-2.5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3 shadow-sm sm:p-4">
+                  {actionBar}
+                </div>
+                <details className="mt-2 sm:open">
+                  <summary className="cursor-pointer rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-extrabold text-[var(--dim)] sm:hidden">
+                    ⚙️ Fondo 360°, acabado y calidad 3D
+                  </summary>
+                  <SceneControlsBar
+                    sceneBg={sceneBg}
+                    onSceneBg={setSceneBg}
+                    tokenFinish={tokenFinish}
+                    onTokenFinish={setTokenFinish}
+                    quality={quality}
+                    onQuality={setQuality}
+                    showTileFigures={showTileFigures}
+                    onShowTileFigures={setShowTileFigures}
+                  />
+                </details>
               </>
             ) : (
-              <BoardView board={board} state={state} onTile={onTile} highlightSpaces={highlightSpaces} />
+              <>
+                <BoardView board={board} state={state} onTile={onTile} highlightSpaces={highlightSpaces} />
+                <div className="mt-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
+                  {actionBar}
+                </div>
+              </>
             )}
-            <div className="mt-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
-              {actionBar}
-            </div>
           </div>
 
           <div className="space-y-4">

@@ -9,6 +9,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { applyResponsiveFov } from "./arena3dUtils";
 import { tileGridCoord, type SnakesState } from "./snakesEngine";
 import type { SnakesSkinDef } from "../packs";
 import {
@@ -1137,8 +1138,7 @@ export function BoardSnakes3D({
       const w = Math.max(container.clientWidth, 1);
       const h = Math.max(container.clientHeight, 1);
       renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
+      applyResponsiveFov(camera, w, h, 42, 1.32);
     };
     resize();
     const ro = new ResizeObserver(resize);
@@ -1320,7 +1320,7 @@ export function BoardSnakes3D({
   return (
     <div
       ref={containerRef}
-      className={`relative w-full select-none overflow-hidden rounded-3xl border-4 border-[#1b2a4a] bg-[#0a1426] shadow-2xl ${className}`}
+      className={`relative h-full w-full select-none overflow-hidden bg-[#0a1426] ${className}`}
       role="img"
       aria-label="Tablero 3D de Serpientes y Escaleras. Arrastra para rotar la cámara."
     />

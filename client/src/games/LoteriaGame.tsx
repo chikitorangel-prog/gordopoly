@@ -25,7 +25,8 @@ import { TrainerAvatar } from "../trainers";
 import { GameLobbyShell } from "../GameLobbyShell";
 import { TabletopStage3D } from "./TabletopStage3D";
 import { BoardLoteria3D } from "./BoardLoteria3D";
-import { SCENE_BG_OPTIONS, type SceneBg } from "../boardTheme";
+import { GamePlayHUD } from "./GamePlayHUD";
+import type { SceneBg } from "../boardTheme";
 
 const PATTERN_LABELS: Record<LoteriaPattern, { name: string; desc: string }> = {
   linea: { name: "Línea de 4", desc: "Horizontal, vertical o diagonal" },
@@ -434,199 +435,172 @@ export function LoteriaGame({
     const canShoutBuenas = !game.winnerId && checkLoteriaWin(human.tabla, markedSet, game.pattern);
 
     return (
-      <div className={tvMode ? "fixed inset-0 z-50 flex flex-col bg-[#1b0810] p-4 text-white" : "mx-auto max-w-5xl space-y-3 pb-10"}>
+      <>
         {game.winnerId === human.id && <Confetti />}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => { setTvMode(false); setView("submenu"); }}
-            className="retro-btn rounded-xl border-2 border-white/20 bg-[#10192e] px-3 py-1.5 text-xs font-extrabold text-white"
-          >
-            ← Menú Lotería
-          </button>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1 rounded-xl border border-white/15 bg-[#10192e] p-1">
-              {SCENE_BG_OPTIONS.map((bg) => (
-                <button
-                  key={bg.id}
-                  type="button"
-                  onClick={() => setSceneBg(bg.id)}
-                  className={`rounded-lg px-2 py-1 text-[11px] font-extrabold transition ${
-                    sceneBg === bg.id ? "bg-[#2a75bb] text-white" : "text-slate-300 hover:bg-white/10"
-                  }`}
-                >
-                  {bg.icon} {bg.label}
-                </button>
-              ))}
-            </div>
-            <span className="rounded-xl bg-[#10192e] px-3 py-1.5 text-xs font-extrabold text-[#ffcb05]">
-              Modo: {PATTERN_LABELS[game.pattern].name} · Quedan {game.queue.length}
-            </span>
-            {onOpenTutorial && (
-              <button
-                type="button"
-                onClick={() => onOpenTutorial("loteria")}
-                className="retro-btn rounded-xl border-2 border-[#ffcb05]/70 bg-[#1e2948] px-3 py-1.5 text-xs font-extrabold text-[#ffcb05]"
-              >
-                🎓 Guía
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setTvMode((v) => !v)}
-              className="retro-btn rounded-xl border-2 border-[#38bdf8] bg-[#0c2d48] px-3 py-1.5 text-xs font-extrabold text-[#7dd3fc]"
-            >
-              📺 {tvMode ? "Salir TV" : "Modo Cantor TV"}
-            </button>
-          </div>
-        </div>
-
-        {/* Fiesta 3D Real Three.js de Lotería con Carta Gigante flotando, papel picado y frijolitos 3D */}
-        <BoardLoteria3D
-          state={game}
-          deck={activeDeck}
-          currentCard={currentCard ?? null}
+        <GamePlayHUD
+          backLabel="Lotería"
+          onBack={() => { setTvMode(false); setView("submenu"); }}
+          statusPill={`🎺 ${PATTERN_LABELS[game.pattern].name} · Quedan ${game.queue.length} · ${human.marked.length}/16`}
           sceneBg={sceneBg}
-          playerTokens={[
-            profile.tokenDex,
-            ...getBotRoster(activeDeck.id.includes("pokemon"))
-              .slice(0, Math.max(0, game.players.length - 1))
-              .map((b) => b.tokenDex),
-          ]}
-          className={tvMode ? "h-[380px] sm:h-[440px]" : "h-[380px] sm:h-[440px]"}
-        />
-
-        <div
-          className="grid gap-5 rounded-3xl border-2 border-[#ffcb05]/30 p-4 text-white shadow-xl sm:p-5 lg:grid-cols-[240px_1fr]"
-          style={{
-            background: `linear-gradient(180deg, ${activeDeck.feltColor}ee, ${activeDeck.feltAccent}f5)`,
-          }}
-        >
-          {/* Columna izquierda: El Cantor (Carta 3D actual + controles) */}
-          <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-white/15 bg-black/35 p-4 text-center">
-            <p className="font-pixel text-[9px] text-[#ffcb05]">📣 CARTA CANTADA ({game.called.length})</p>
-            {currentCard && <LoteriaCard3D key={currentCard.id} card={currentCard} big />}
-            {currentCard && (
-              <p className="text-xs font-bold italic text-amber-200">“{currentCard.verse}”</p>
-            )}
-
-            <div className="flex w-full flex-col gap-2">
-              {game.winnerId ? (
-                <button
-                  type="button"
-                  onClick={() => start(game.pattern)}
-                  className="retro-btn w-full rounded-xl border-2 border-[#ffcb05] bg-[#16a34a] py-2.5 font-display text-lg font-extrabold text-white"
-                >
-                  🔄 Nueva Tabla
-                </button>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    disabled={game.queue.length === 0}
-                    onClick={() => {
-                      if (sfxOn) playSfx("card");
-                      setGame(callNextLoteriaCard(game, activeDeck.cards));
-                    }}
-                    className="retro-btn w-full rounded-xl border-2 border-[#fde047] bg-[#e3350d] py-2 text-xs font-extrabold text-white disabled:opacity-40"
-                  >
-                    🎺 ¡Siguiente carta!
-                  </button>
-                  {autoSpeedMs > 0 && (
+          onSceneBg={setSceneBg}
+          skinOptions={decks.map((d) => ({ id: d.id, label: `${d.beanIcon} ${d.name}` }))}
+          activeSkinId={activeDeck.id}
+          onSkinChange={setDeckId}
+          onOpenTutorial={onOpenTutorial ? () => onOpenTutorial("loteria") : undefined}
+          tvMode={tvMode}
+          onToggleTv={() => setTvMode((v) => !v)}
+          tvButtonLabel="Cantor TV"
+          accentBg={activeDeck.feltAccent}
+          stage3D={
+            <BoardLoteria3D
+              state={game}
+              deck={activeDeck}
+              currentCard={currentCard ?? null}
+              sceneBg={sceneBg}
+              playerTokens={[
+                profile.tokenDex,
+                ...getBotRoster(activeDeck.id.includes("pokemon"))
+                  .slice(0, Math.max(0, game.players.length - 1))
+                  .map((b) => b.tokenDex),
+              ]}
+              className="h-full w-full"
+            />
+          }
+          stageOverlay={
+            currentCard ? (
+              <div className="pointer-events-none absolute inset-x-3 bottom-2 flex justify-center">
+                <span className="rounded-xl border border-[#ffcb05]/60 bg-black/75 px-3 py-1 text-center text-[11px] font-extrabold text-amber-200 backdrop-blur-xs">
+                  #{currentCard.id} {currentCard.name} — “{currentCard.verse}”
+                </span>
+              </div>
+            ) : undefined
+          }
+          bottomDock={
+            tvMode ? (
+              <div className="space-y-2 pb-1">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-pixel text-[9px] text-[#ffcb05]">SALÓN CANTOR TV ({game.called.length} cantadas)</p>
+                  {!game.winnerId && (
                     <button
                       type="button"
-                      onClick={() => setPaused((p) => !p)}
-                      className="rounded-xl border border-white/20 bg-white/10 py-1.5 text-xs font-bold"
+                      disabled={game.queue.length === 0}
+                      onClick={() => {
+                        if (sfxOn) playSfx("card");
+                        setGame(callNextLoteriaCard(game, activeDeck.cards));
+                      }}
+                      className="retro-btn rounded-xl border border-[#fde047] bg-[#e3350d] px-3 py-1 text-xs font-extrabold text-white"
                     >
-                      {paused ? "▶ Reanudar automático" : "⏸ Pausar Cantor"}
+                      🎺 Siguiente
                     </button>
                   )}
-                </>
-              )}
-            </div>
-          </div>
-
-          {/* Columna derecha: En TV muestra historial gigante de cantadas; en Celular/PC muestra tu Tabla 4×4 */}
-          {tvMode ? (
-            <div className="flex flex-col justify-between gap-3">
-              <div>
-                <p className="font-pixel text-[10px] text-[#ffcb05]">HISTORIAL DE CARTAS CANTADAS (SALÓN TV)</p>
-                <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-6">
-                  {[...game.called].reverse().slice(0, 18).map((cid) => {
+                </div>
+                <div className="flex gap-1.5 overflow-x-auto pb-1">
+                  {[...game.called].reverse().slice(0, 12).map((cid) => {
                     const cd = activeDeck.cards.find((x) => x.id === cid);
-                    return cd ? <LoteriaCard3D key={cid} card={cd} /> : null;
+                    return cd ? (
+                      <div key={cid} className="w-16 shrink-0">
+                        <LoteriaCard3D card={cd} />
+                      </div>
+                    ) : null;
                   })}
                 </div>
               </div>
-              <p className="rounded-xl bg-black/45 px-4 py-2 text-center text-sm font-bold text-amber-200">
-                {game.log[0]}
-              </p>
-            </div>
-          ) : (
-            <div className="flex flex-col justify-between gap-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <TrainerAvatar trainerId={profile.trainerId} size={32} ringColor="#ffcb05" />
-                  <TokenThumb dex={profile.tokenDex} size={22} />
-                  <p className="font-display text-lg font-extrabold text-[#ffcb05]">
-                    Tabla de {profile.name} ({human.marked.length}/16)
-                  </p>
-                </div>
-                <div className="flex gap-2 text-xs font-bold text-white/80">
-                  {game.players.slice(1).map((b) => (
-                    <span key={b.id} className="rounded-full bg-black/40 px-2.5 py-0.5">
-                      {b.name}: {b.marked.length}/16
+            ) : (
+              <div className="space-y-1.5">
+                {/* Controles del Cantor + progreso de rivales en 1 sola fila compacta */}
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
+                  <div className="flex items-center gap-1.5">
+                    {game.winnerId ? (
+                      <button
+                        type="button"
+                        onClick={() => start(game.pattern)}
+                        className="retro-btn rounded-xl border-2 border-[#ffcb05] bg-[#16a34a] px-3 py-1.5 text-xs font-extrabold text-white"
+                      >
+                        🔄 Nueva Tabla
+                      </button>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          disabled={game.queue.length === 0}
+                          onClick={() => {
+                            if (sfxOn) playSfx("card");
+                            setGame(callNextLoteriaCard(game, activeDeck.cards));
+                          }}
+                          className="retro-btn rounded-xl border border-[#fde047] bg-[#e3350d] px-3 py-1.5 text-xs font-extrabold text-white disabled:opacity-40"
+                        >
+                          🎺 ¡Siguiente!
+                        </button>
+                        {autoSpeedMs > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setPaused((p) => !p)}
+                            className="rounded-xl border border-white/20 bg-white/10 px-2.5 py-1.5 text-[11px] font-bold"
+                          >
+                            {paused ? "▶" : "⏸"}
+                          </button>
+                        )}
+                      </>
+                    )}
+                    {canShoutBuenas && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (sfxOn) playSfx("win");
+                          setGame(claimHumanLoteriaWin(game));
+                        }}
+                        className="retro-btn pulse-glow-gold rounded-xl border-2 border-[#fde047] bg-gradient-to-r from-[#16a34a] to-[#eab308] px-3 py-1.5 text-xs font-black text-white"
+                      >
+                        🎺 ¡BUENAS!
+                      </button>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-1.5 overflow-x-auto text-[10px] font-bold text-white/80">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-[#ffcb05]/60 bg-black/45 px-2 py-0.5 text-[#ffcb05]">
+                      <TrainerAvatar trainerId={profile.trainerId} size={16} />
+                      <TokenThumb dex={profile.tokenDex} size={14} />
+                      {human.marked.length}/16
                     </span>
-                  ))}
+                    {game.players.slice(1).map((b) => (
+                      <span key={b.id} className="shrink-0 rounded-full bg-black/40 px-2 py-0.5">
+                        {b.name.split(" ")[0]}: {b.marked.length}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Tabla 4×4 compacta que cabe completa en zona de pulgares sin scroll */}
+                <div className="mx-auto grid max-w-md grid-cols-4 gap-1 rounded-2xl border border-[#ffcb05]/40 bg-[#fffbeb]/10 p-1.5">
+                  {human.tabla.map((cid) => {
+                    const cd = activeDeck.cards.find((x) => x.id === cid);
+                    if (!cd) return null;
+                    const isCalled = calledSet.has(cid);
+                    const isMarked = markedSet.has(cid);
+                    return (
+                      <LoteriaCard3D
+                        key={cid}
+                        card={cd}
+                        marked={isMarked}
+                        callable={isCalled}
+                        beanColor={activeDeck.beanColor}
+                        beanIcon={activeDeck.beanIcon}
+                        onClick={
+                          isCalled && !isMarked
+                            ? () => {
+                                if (sfxOn) playSfx("dice");
+                                setGame(markHumanLoteriaCell(game, cid));
+                              }
+                            : undefined
+                        }
+                      />
+                    );
+                  })}
                 </div>
               </div>
-
-              <div className="grid grid-cols-4 gap-2 rounded-2xl border-2 border-[#ffcb05]/40 bg-[#fffbeb]/10 p-2.5">
-                {human.tabla.map((cid) => {
-                  const cd = activeDeck.cards.find((x) => x.id === cid);
-                  if (!cd) return null;
-                  const isCalled = calledSet.has(cid);
-                  const isMarked = markedSet.has(cid);
-                  return (
-                    <LoteriaCard3D
-                      key={cid}
-                      card={cd}
-                      marked={isMarked}
-                      callable={isCalled}
-                      beanColor={activeDeck.beanColor}
-                      beanIcon={activeDeck.beanIcon}
-                      onClick={
-                        isCalled && !isMarked
-                          ? () => {
-                              if (sfxOn) playSfx("dice");
-                              setGame(markHumanLoteriaCell(game, cid));
-                            }
-                          : undefined
-                      }
-                    />
-                  );
-                })}
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs font-bold text-amber-100">{game.log[0]}</p>
-                {canShoutBuenas && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (sfxOn) playSfx("win");
-                      setGame(claimHumanLoteriaWin(game));
-                    }}
-                    className="retro-btn pulse-glow-gold rounded-2xl border-[3px] border-[#fde047] bg-gradient-to-r from-[#16a34a] to-[#eab308] px-6 py-2.5 font-display text-xl font-black text-white"
-                  >
-                    🎺 ¡LOTERÍA / ¡BUENAS!!
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
+            )
+          }
+        />
+      </>
     );
   }
 

@@ -1974,7 +1974,15 @@ export function Board3D({
       const w = Math.max(container.clientWidth, 1);
       const h = Math.max(container.clientHeight, 1);
       renderer.setSize(w, h, false);
-      camera.aspect = w / h;
+      const aspect = Math.max(w / h, 0.45);
+      camera.aspect = aspect;
+      if (aspect < 1.25) {
+        const halfRad = THREE.MathUtils.degToRad(40 / 2);
+        const expanded = Math.atan(Math.tan(halfRad) * (1.25 / aspect));
+        camera.fov = Math.min(68, THREE.MathUtils.radToDeg(2 * expanded));
+      } else {
+        camera.fov = 40;
+      }
       camera.updateProjectionMatrix();
     };
     resize();

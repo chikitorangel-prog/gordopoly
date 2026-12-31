@@ -7,6 +7,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { applyResponsiveFov } from "./arena3dUtils";
 import {
   buildClassicToken3D,
   buildLoadingPokeball,
@@ -400,8 +401,7 @@ export function TabletopStage3D({
       const w = Math.max(container.clientWidth, 1);
       const h = Math.max(container.clientHeight, 1);
       renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
+      applyResponsiveFov(camera, w, h, 42, 1.32);
     };
     resize();
     const ro = new ResizeObserver(resize);

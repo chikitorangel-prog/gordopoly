@@ -69,6 +69,32 @@ jobs:
             fs.writeFileSync(p, xml, "utf8");
           '
 
+      - name: Configure persistent APK signing key & auto versionCode
+        env:
+          GORDOPOLY_KEYSTORE_B64: ${{ secrets.GORDOPOLY_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$GORDOPOLY_KEYSTORE_B64" ]; then
+            mkdir -p "$HOME/.android"
+            rm -f "$HOME/.android/debug.keystore"
+            echo "$GORDOPOLY_KEYSTORE_B64" | base64 -d > /tmp/gordopoly.p12
+            SRC_ALIAS=$(keytool -list -keystore /tmp/gordopoly.p12 -storetype PKCS12 -storepass gordopoly | grep -i "PrivateKeyEntry" | head -n 1 | cut -d',' -f1)
+            keytool -importkeystore \
+              -srckeystore /tmp/gordopoly.p12 -srcstoretype PKCS12 -srcstorepass gordopoly -srcalias "$SRC_ALIAS" \
+              -destkeystore "$HOME/.android/debug.keystore" -deststoretype PKCS12 -deststorepass android -destalias androiddebugkey -destkeypass android -noprompt
+            rm -f /tmp/gordopoly.p12
+            echo "Fixed Gordopoly signing keystore configured."
+          fi
+          node -e '
+            const fs = require("fs");
+            const p = "android/app/build.gradle";
+            let g = fs.readFileSync(p, "utf8");
+            const vc = 100 + Number(process.env.GITHUB_RUN_NUMBER || 1);
+            g = g.replace(/versionCode\s+\d+/, `versionCode ${vc}`);
+            g = g.replace(/versionName\s+"[^"]+"/, `versionName "1.0.${vc}"`);
+            fs.writeFileSync(p, g);
+            console.log("Patched versionCode =", vc);
+          '
+
       - name: Compile Android Debug APK with Gradle
         working-directory: android
         run: |

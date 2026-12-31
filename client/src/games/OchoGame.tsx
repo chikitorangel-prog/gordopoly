@@ -29,7 +29,8 @@ import { TrainerAvatar } from "../trainers";
 import { GameLobbyShell } from "../GameLobbyShell";
 import { TabletopStage3D } from "./TabletopStage3D";
 import { BoardCards3D } from "./BoardCards3D";
-import { SCENE_BG_OPTIONS, type SceneBg } from "../boardTheme";
+import { GamePlayHUD } from "./GamePlayHUD";
+import type { SceneBg } from "../boardTheme";
 
 function OchoCardView({
   card,
@@ -415,194 +416,138 @@ export function OchoGame({
     const activeColDef = activeSkin.colors.find((c) => c.id === game.activeColor) ?? activeSkin.colors[0];
 
     return (
-      <div className={tvMode ? "fixed inset-0 z-50 flex flex-col bg-[#070d1e] p-4 text-white" : "mx-auto max-w-5xl space-y-3 pb-10"}>
+      <>
         {game.winnerId === human.id && <Confetti />}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => { setTvMode(false); setView("submenu"); }}
-            className="retro-btn rounded-xl border-2 border-white/20 bg-[#10192e] px-3 py-1.5 text-xs font-extrabold text-white"
-          >
-            ← Menú Ocho Loco
-          </button>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1 rounded-xl border border-white/15 bg-[#10192e] p-1">
-              {SCENE_BG_OPTIONS.map((bg) => (
-                <button
-                  key={bg.id}
-                  type="button"
-                  onClick={() => setSceneBg(bg.id)}
-                  className={`rounded-lg px-2 py-1 text-[11px] font-extrabold transition ${
-                    sceneBg === bg.id ? "bg-[#2a75bb] text-white" : "text-slate-300 hover:bg-white/10"
-                  }`}
-                >
-                  {bg.icon} {bg.label}
-                </button>
-              ))}
-            </div>
-            <select
-              value={activeSkin.id}
-              onChange={(e) => setSkinId(e.target.value)}
-              className="rounded-xl border border-white/20 bg-[#10192e] px-2.5 py-1.5 text-xs font-bold text-[#ffcb05]"
-            >
-              {skins.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.wildIcon} {s.name}
-                </option>
-              ))}
-            </select>
-            {onOpenTutorial && (
-              <button
-                type="button"
-                onClick={() => onOpenTutorial("ocho")}
-                className="retro-btn rounded-xl border-2 border-[#ffcb05]/70 bg-[#1e2948] px-3 py-1.5 text-xs font-extrabold text-[#ffcb05]"
-              >
-                🎓 Guía
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setTvMode((v) => !v)}
-              className="retro-btn rounded-xl border-2 border-[#38bdf8] bg-[#0c2d48] px-3 py-1.5 text-xs font-extrabold text-[#7dd3fc]"
-            >
-              📺 {tvMode ? "Salir TV" : "Modo TV"}
-            </button>
-          </div>
-        </div>
-
-        {/* Salón 3D Real Three.js de Ocho Loco con figuras animadas, mazo y carta superior 3D */}
-        <BoardCards3D
-          mode="ocho"
-          state={game}
-          skin={activeSkin}
+        <GamePlayHUD
+          backLabel="Ocho Loco"
+          onBack={() => { setTvMode(false); setView("submenu"); }}
+          statusPill={`${activeColDef.icon} ${activeColDef.name} · Carta ${topCard.label} · ${game.direction === 1 ? "↻" : "↺"}`}
           sceneBg={sceneBg}
-          playerTokens={[
-            profile.tokenDex,
-            ...game.players.slice(1).map((_p, i) => bots[i % bots.length]!.tokenDex),
-          ]}
-          className={tvMode ? "flex-1" : "h-[410px] sm:h-[470px]"}
-        />
+          onSceneBg={setSceneBg}
+          skinOptions={skins.map((s) => ({ id: s.id, label: `${s.wildIcon} ${s.name}` }))}
+          activeSkinId={activeSkin.id}
+          onSkinChange={setSkinId}
+          onOpenTutorial={onOpenTutorial ? () => onOpenTutorial("ocho") : undefined}
+          tvMode={tvMode}
+          onToggleTv={() => setTvMode((v) => !v)}
+          accentBg={activeSkin.feltAccent}
+          stage3D={
+            <BoardCards3D
+              mode="ocho"
+              state={game}
+              skin={activeSkin}
+              sceneBg={sceneBg}
+              playerTokens={[
+                profile.tokenDex,
+                ...game.players.slice(1).map((_p, i) => bots[i % bots.length]!.tokenDex),
+              ]}
+              className="h-full w-full"
+            />
+          }
+          stageOverlay={
+            <div className="pointer-events-none absolute inset-x-3 bottom-2 flex justify-center">
+              <span className="rounded-xl bg-black/70 px-3 py-1 text-[11px] font-bold text-slate-200 backdrop-blur-xs">
+                {game.log[0]}
+              </span>
+            </div>
+          }
+          bottomDock={
+            tvMode ? undefined : (
+              <div className="space-y-1.5">
+                {/* Rivales en 1 fila compacta */}
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                  {game.players.slice(1).map((p, idx) => {
+                    const meta = bots[idx % bots.length]!;
+                    return (
+                      <div
+                        key={p.id}
+                        className={`flex shrink-0 items-center gap-1.5 rounded-xl border px-2 py-1 ${
+                          actor.id === p.id && !game.winnerId ? "border-[#ffcb05] bg-white/15" : "border-white/10 bg-[#10192e]"
+                        }`}
+                      >
+                        <TrainerAvatar trainerId={meta.trainerId} size={22} />
+                        <TokenThumb dex={meta.tokenDex} size={14} />
+                        <span className="max-w-[58px] truncate text-[10px] font-extrabold">{meta.name}</span>
+                        <span className="font-pixel text-[9px] text-[#ffcb05]">🃏{p.hand.length}</span>
+                      </div>
+                    );
+                  })}
+                </div>
 
-        <div
-          className="flex flex-col justify-between gap-3 rounded-3xl border-2 border-[#ffcb05]/30 p-4 text-white shadow-xl"
-          style={{
-            background: `linear-gradient(180deg, ${activeSkin.feltColor}ee, ${activeSkin.feltAccent}f5)`,
-          }}
-        >
-          {/* Barra compacta de rivales + color activo + carta superior */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              {game.players.slice(1).map((p, idx) => {
-                const meta = bots[idx % bots.length]!;
-                return (
-                  <div
-                    key={p.id}
-                    className={`flex items-center gap-2 rounded-2xl border-2 px-2.5 py-1.5 ${
-                      actor.id === p.id && !game.winnerId ? "scale-105 border-[#ffcb05] bg-black/60" : "border-white/15 bg-black/35"
-                    }`}
-                  >
-                    <TrainerAvatar trainerId={meta.trainerId} size={26} />
-                    <TokenThumb dex={meta.tokenDex} size={18} />
-                    <div>
-                      <p className="text-[11px] font-extrabold">{meta.name}</p>
-                      <p className="font-pixel text-[9px] text-[#ffcb05]">
-                        🃏 {p.hand.length} {p.hand.length === 1 ? "¡OCHO!" : ""}
-                      </p>
-                    </div>
+                {/* Selector de color cuando juegas Comodín */}
+                {game.pendingWildCardId && (
+                  <div className="flex flex-wrap items-center justify-center gap-1.5 rounded-xl border border-[#ffcb05] bg-[#10192e] p-2">
+                    <span className="font-pixel text-[8px] text-[#ffcb05]">COLOR:</span>
+                    {activeSkin.colors.map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => {
+                          if (sfxOn) playSfx("buy");
+                          setGame(playOchoCard(game, game.pendingWildCardId!, c.id as OchoColor));
+                        }}
+                        className="retro-btn rounded-lg border border-white px-2.5 py-1 text-[11px] font-extrabold text-white"
+                        style={{ background: c.hex }}
+                      >
+                        {c.icon} {c.name}
+                      </button>
+                    ))}
                   </div>
-                );
-              })}
-            </div>
-            <div className="flex items-center gap-2.5 rounded-full border-2 bg-black/55 px-3.5 py-1 text-xs font-extrabold" style={{ borderColor: activeColDef.hex }}>
-              <span className="h-3 w-3 rounded-full" style={{ background: activeColDef.hex }} />
-              <span>{activeColDef.icon} {activeColDef.name}</span>
-              <span>· {topCard.label}</span>
-              <span>· {game.direction === 1 ? "↻" : "↺"}</span>
-            </div>
-          </div>
+                )}
 
-          {/* Selector de color cuando juegas Comodín */}
-          <div className="flex flex-col items-center gap-2">
-            {game.pendingWildCardId && (
-              <div className="flex flex-wrap items-center justify-center gap-2 rounded-2xl border-2 border-[#ffcb05] bg-[#10192e]/95 p-3 shadow-2xl">
-                <span className="font-pixel text-[9px] text-[#ffcb05]">ELIGE COLOR:</span>
-                {activeSkin.colors.map((c) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    onClick={() => {
-                      if (sfxOn) playSfx("buy");
-                      setGame(playOchoCard(game, game.pendingWildCardId!, c.id as OchoColor));
-                    }}
-                    className="retro-btn rounded-xl border-2 border-white px-3.5 py-1.5 text-xs font-extrabold text-white"
-                    style={{ background: c.hex }}
-                  >
-                    {c.icon} {c.name}
-                  </button>
-                ))}
+                {/* Mano de cartas táctil horizontal */}
+                <div className="flex items-center gap-1.5 overflow-x-auto py-1 sm:justify-center">
+                  {human.hand.map((card) => {
+                    const ok = isMyTurn && !game.pendingWildCardId && canPlayOchoCard(game, card);
+                    return (
+                      <div key={card.id} className="shrink-0">
+                        <OchoCardView
+                          card={card}
+                          skin={activeSkin}
+                          playable={ok}
+                          onClick={
+                            ok
+                              ? () => {
+                                  if (sfxOn) playSfx("card");
+                                  setGame(playOchoCard(game, card.id));
+                                }
+                              : undefined
+                          }
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="flex justify-center">
+                  {game.winnerId ? (
+                    <button
+                      type="button"
+                      onClick={start}
+                      className="retro-btn w-full rounded-xl border-2 border-[#ffcb05] bg-[#16a34a] py-2 font-display text-base font-extrabold text-white"
+                    >
+                      🔄 Jugar otra vez
+                    </button>
+                  ) : isMyTurn ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (sfxOn) playSfx("card");
+                        setGame(drawOchoCard(game));
+                      }}
+                      className="retro-btn w-full rounded-xl border border-white/25 bg-[#1e2948] py-2 text-xs font-extrabold text-white"
+                    >
+                      🃏 Robar del mazo ({game.deck.length})
+                    </button>
+                  ) : (
+                    <p className="text-[11px] font-bold text-slate-300">Turno de {actor.name}…</p>
+                  )}
+                </div>
               </div>
-            )}
-
-            <p className="rounded-full bg-black/45 px-4 py-1 text-xs font-bold text-slate-200">
-              {game.log[0]}
-            </p>
-          </div>
-
-          {/* Mano del jugador humano */}
-          <div className="space-y-2.5">
-            {!tvMode && (
-              <div className="flex flex-wrap items-center justify-center gap-1.5">
-                {human.hand.map((card) => {
-                  const ok = isMyTurn && !game.pendingWildCardId && canPlayOchoCard(game, card);
-                  return (
-                    <OchoCardView
-                      key={card.id}
-                      card={card}
-                      skin={activeSkin}
-                      playable={ok}
-                      onClick={
-                        ok
-                          ? () => {
-                              if (sfxOn) playSfx("card");
-                              setGame(playOchoCard(game, card.id));
-                            }
-                          : undefined
-                      }
-                    />
-                  );
-                })}
-              </div>
-            )}
-
-            <div className="flex justify-center gap-2">
-              {game.winnerId ? (
-                <button
-                  type="button"
-                  onClick={start}
-                  className="retro-btn rounded-2xl border-2 border-[#ffcb05] bg-[#16a34a] px-6 py-2.5 font-display text-lg font-extrabold text-white"
-                >
-                  🔄 Jugar otra vez
-                </button>
-              ) : isMyTurn ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (sfxOn) playSfx("card");
-                    setGame(drawOchoCard(game));
-                  }}
-                  className="retro-btn rounded-xl border-2 border-white/25 bg-[#1e2948] px-4 py-2 text-xs font-extrabold text-white"
-                >
-                  🃏 Robar carta del mazo ({game.deck.length})
-                </button>
-              ) : (
-                <p className="rounded-full bg-black/45 px-4 py-1.5 text-xs font-bold text-white/80">
-                  Turno de {actor.name}…
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
+            )
+          }
+        />
+      </>
     );
   }
 

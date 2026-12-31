@@ -9,7 +9,7 @@ import {
   subscribePacks,
   type SnakesSkinDef,
 } from "../packs";
-import { SCENE_BG_OPTIONS, type SceneBg, type TokenFinishPref } from "../boardTheme";
+import { type SceneBg, type TokenFinishPref } from "../boardTheme";
 import type { TutorialTopic } from "../Tutorials";
 import { Confetti } from "../physical";
 import { playPokemonCry, playSfx } from "../audio";
@@ -20,6 +20,7 @@ import {
 } from "../PlayerProfileBar";
 import { TrainerAvatar } from "../trainers";
 import { GameLobbyShell } from "../GameLobbyShell";
+import { GamePlayHUD } from "./GamePlayHUD";
 
 function SnakesSkinEditor({
   initialSkin,
@@ -350,144 +351,105 @@ export function SnakesGame({
     const isMyTurn = !game.winnerId && !actor.isBot;
 
     return (
-      <div className={tvMode ? "fixed inset-0 z-50 flex flex-col bg-[#060e1c] p-4 text-white" : "mx-auto max-w-6xl space-y-3 pb-10"}>
+      <>
         {game.winnerId === "sn0" && <Confetti />}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => { setTvMode(false); setView("submenu"); }}
-            className="retro-btn rounded-xl border-2 border-white/20 bg-[#10192e] px-3 py-1.5 text-xs font-extrabold text-white"
-          >
-            ← Menú Serpientes
-          </button>
-          <div className="flex flex-wrap items-center gap-1.5">
-            {SCENE_BG_OPTIONS.map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => setSceneBg(opt.id)}
-                className={`rounded-full px-2.5 py-1 text-xs font-extrabold ${
-                  sceneBg === opt.id
-                    ? "bg-[#2a75bb] text-white"
-                    : "border border-white/15 bg-[#10192e] text-slate-300"
-                }`}
-              >
-                {opt.icon} {opt.label}
-              </button>
-            ))}
-            <select
-              value={activeSkin.id}
-              onChange={(e) => setSkinId(e.target.value)}
-              className="rounded-xl border border-white/20 bg-[#10192e] px-2.5 py-1.5 text-xs font-bold text-[#ffcb05]"
-            >
-              {skins.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-            {onOpenTutorial && (
-              <button
-                type="button"
-                onClick={() => onOpenTutorial("serpientes")}
-                className="retro-btn rounded-xl border-2 border-[#ffcb05]/70 bg-[#1e2948] px-3 py-1.5 text-xs font-extrabold text-[#ffcb05]"
-              >
-                🎓 Guía
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setTvMode((v) => !v)}
-              className="retro-btn rounded-xl border-2 border-[#38bdf8] bg-[#0c2d48] px-3 py-1.5 text-xs font-extrabold text-[#7dd3fc]"
-            >
-              📺 {tvMode ? "Salir TV" : "Modo TV"}
-            </button>
-          </div>
-        </div>
-
-        <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
-          <div className="relative">
+        <GamePlayHUD
+          backLabel="Serpientes"
+          onBack={() => { setTvMode(false); setView("submenu"); }}
+          statusPill={`🐍 Meta ${game.maxTile} · Turno: ${actor.name}`}
+          sceneBg={sceneBg}
+          onSceneBg={setSceneBg}
+          skinOptions={skins.map((s) => ({ id: s.id, label: s.name }))}
+          activeSkinId={activeSkin.id}
+          onSkinChange={setSkinId}
+          onOpenTutorial={onOpenTutorial ? () => onOpenTutorial("serpientes") : undefined}
+          tvMode={tvMode}
+          onToggleTv={() => setTvMode((v) => !v)}
+          stage3D={
             <BoardSnakes3D
               state={game}
               skin={activeSkin}
               sceneBg={sceneBg}
               tokenFinish={tokenFinish}
-              className={tvMode ? "h-[calc(100vh-110px)]" : "aspect-[5/4]"}
+              className="h-full w-full"
             />
-            {game.lastEvent && (
-              <div className="pointer-events-none absolute inset-x-4 bottom-4 flex justify-center">
-                <span className="rounded-2xl border-2 border-[#ffcb05]/80 bg-[#0b1329]/90 px-4 py-2 text-center text-xs font-extrabold text-white shadow-xl backdrop-blur-xs sm:text-sm">
+          }
+          stageOverlay={
+            game.lastEvent ? (
+              <div className="pointer-events-none absolute inset-x-3 bottom-2.5 flex justify-center">
+                <span className="rounded-xl border border-[#ffcb05]/70 bg-[#0b1329]/88 px-3 py-1 text-center text-[11px] font-extrabold text-white shadow-xl backdrop-blur-xs sm:text-xs">
                   {game.lastEvent.text}
                 </span>
               </div>
-            )}
-          </div>
-
-          <div className="flex flex-col justify-between gap-3 rounded-3xl border-2 border-white/15 bg-[#10192e] p-4 text-white shadow-xl">
-            <div className="space-y-2">
-              <p className="font-pixel text-[9px] text-[#ffcb05]">POSICIONES (META {game.maxTile})</p>
-              {game.players.map((p, idx) => (
-                <div
-                  key={p.id}
-                  className={`flex items-center justify-between gap-2 rounded-2xl border-2 px-2.5 py-2 ${
-                    !game.winnerId && game.turnIdx === idx
-                      ? "border-[#ffcb05] bg-white/10"
-                      : "border-white/10 bg-[#0b1122]"
-                  }`}
-                >
-                  <div className="flex min-w-0 items-center gap-2">
-                    <div className="relative flex shrink-0 items-center">
-                      <TrainerAvatar trainerId={p.trainerId} size={34} ringColor={p.color} />
-                      <span className="-ml-2 mt-3">
-                        <TokenThumb dex={p.tokenDex} size={20} />
-                      </span>
+            ) : undefined
+          }
+          bottomDock={
+            tvMode ? undefined : (
+              <div className="space-y-2">
+                {/* 4 jugadores en una sola fila compacta horizontal */}
+                <div className="flex gap-1.5 overflow-x-auto pb-0.5">
+                  {game.players.map((p, idx) => (
+                    <div
+                      key={p.id}
+                      className={`flex shrink-0 items-center gap-1.5 rounded-xl border px-2 py-1 transition ${
+                        !game.winnerId && game.turnIdx === idx
+                          ? "border-[#ffcb05] bg-white/15"
+                          : "border-white/10 bg-[#10192e]"
+                      }`}
+                    >
+                      <div className="relative flex shrink-0 items-center">
+                        <TrainerAvatar trainerId={p.trainerId} size={24} ringColor={p.color} />
+                        <span className="-ml-1.5 mt-2">
+                          <TokenThumb dex={p.tokenDex} size={14} />
+                        </span>
+                      </div>
+                      <div className="leading-tight">
+                        <p className="max-w-[68px] truncate text-[10px] font-extrabold">{p.name}</p>
+                        <p className="font-pixel text-[9px] text-[#ffcb05]">#{p.pos}</p>
+                      </div>
                     </div>
-                    <div className="min-w-0">
-                      <p className="truncate text-xs font-extrabold">{p.name}</p>
-                      <p className="truncate text-[10px] text-slate-400">{p.tokenName}</p>
+                  ))}
+                </div>
+
+                {/* Zona de pulgar fija: Dado + Botón gigante sin scroll */}
+                <div className="flex items-center gap-2">
+                  {game.lastDie != null && (
+                    <div className="flex shrink-0 items-center gap-1 rounded-2xl border border-white/15 bg-[#10192e] px-3 py-2.5 font-display text-xl font-black text-[#ffcb05]">
+                      🎲 {game.lastDie}
                     </div>
-                  </div>
-                  <span className="font-pixel shrink-0 text-[11px] text-[#ffcb05]">#{p.pos}</span>
-                </div>
-              ))}
-            </div>
+                  )}
 
-            <div className="space-y-2.5 text-center">
-              {game.lastDie != null && (
-                <div className="inline-flex items-center gap-2 rounded-2xl border border-white/15 bg-[#0b1122] px-4 py-2 font-display text-2xl font-black text-[#ffcb05]">
-                  🎲 {game.lastDie}
+                  {game.winnerId ? (
+                    <button
+                      type="button"
+                      onClick={() => start(game.mode)}
+                      className="retro-btn flex-1 rounded-2xl border-2 border-[#ffcb05] bg-[#16a34a] px-4 py-3 font-display text-lg font-extrabold text-white"
+                    >
+                      🔄 Jugar otra vez
+                    </button>
+                  ) : isMyTurn ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (sfxOn) playSfx("dice");
+                        if (actor.tokenDex > 0) playPokemonCry(actor.tokenDex);
+                        setGame(rollSnakesTurn(game));
+                      }}
+                      className="retro-btn flex-1 rounded-2xl border-2 border-[#fde047] bg-gradient-to-b from-[#f97316] to-[#dc2626] px-4 py-3 font-display text-xl font-black text-white shadow-lg"
+                    >
+                      🎲 ¡Tirar dado!
+                    </button>
+                  ) : (
+                    <p className="flex-1 rounded-2xl border border-white/10 bg-[#10192e] py-3 text-center text-xs font-bold text-slate-300">
+                      Turno de {actor.name}…
+                    </p>
+                  )}
                 </div>
-              )}
-
-              {game.winnerId ? (
-                <button
-                  type="button"
-                  onClick={() => start(game.mode)}
-                  className="retro-btn w-full rounded-2xl border-2 border-[#ffcb05] bg-[#16a34a] px-4 py-3 font-display text-lg font-extrabold text-white"
-                >
-                  🔄 Jugar otra vez
-                </button>
-              ) : isMyTurn ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (sfxOn) playSfx("dice");
-                    if (actor.tokenDex > 0) playPokemonCry(actor.tokenDex);
-                    setGame(rollSnakesTurn(game));
-                  }}
-                  className="retro-btn w-full rounded-2xl border-2 border-[#fde047] bg-gradient-to-b from-[#f97316] to-[#dc2626] px-4 py-3.5 font-display text-xl font-black text-white"
-                >
-                  🎲 ¡Tirar dado!
-                </button>
-              ) : (
-                <p className="rounded-xl bg-black/35 py-2.5 text-xs font-bold text-slate-300">
-                  Turno de {actor.name}…
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
+              </div>
+            )
+          }
+        />
+      </>
     );
   }
 

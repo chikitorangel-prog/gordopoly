@@ -13,6 +13,30 @@ import {
 
 const imgCache = new Map<string, Promise<HTMLImageElement | null>>();
 
+/**
+ * Ajusta el FOV vertical automáticamente cuando la pantalla es vertical o angosta
+ * (celulares en portrait) para mantener el campo visual horizontal y que el tablero/mesa
+ * 3D quepa completo de borde a borde sin cortarse a los lados.
+ */
+export function applyResponsiveFov(
+  camera: THREE.PerspectiveCamera,
+  w: number,
+  h: number,
+  baseFov = 42,
+  refAspect = 1.32,
+) {
+  const aspect = Math.max(w / Math.max(h, 1), 0.45);
+  camera.aspect = aspect;
+  if (aspect < refAspect) {
+    const halfRad = THREE.MathUtils.degToRad(baseFov / 2);
+    const expanded = Math.atan(Math.tan(halfRad) * (refAspect / aspect));
+    camera.fov = Math.min(74, THREE.MathUtils.radToDeg(2 * expanded));
+  } else {
+    camera.fov = baseFov;
+  }
+  camera.updateProjectionMatrix();
+}
+
 export function loadArtImage(url?: string): Promise<HTMLImageElement | null> {
   if (!url) return Promise.resolve(null);
   const existing = imgCache.get(url);

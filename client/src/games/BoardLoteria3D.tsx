@@ -11,6 +11,7 @@ import type { LoteriaState } from "./loteriaEngine";
 import type { LoteriaCardDef, LoteriaDeckDef } from "../packs";
 import type { SceneBg } from "../boardTheme";
 import {
+  applyResponsiveFov,
   buildLuxuryTableBase,
   createArenaRenderer,
   createArenaSkyboxTex,
@@ -408,8 +409,7 @@ export function BoardLoteria3D({
       const w = Math.max(container.clientWidth, 1);
       const h = Math.max(container.clientHeight, 1);
       renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
+      applyResponsiveFov(camera, w, h, 42, 1.32);
     };
     resize();
     const ro = new ResizeObserver(resize);
@@ -522,12 +522,11 @@ export function BoardLoteria3D({
 
   return (
     <div
-      className={`relative overflow-hidden rounded-3xl border-2 border-[#ffcb05]/50 bg-[#0b1326] shadow-2xl ${className}`}
-      style={{ minHeight: "340px" }}
+      className={`relative h-full w-full overflow-hidden bg-[#0b1326] ${className}`}
     >
-      <div ref={containerRef} className="h-full w-full" style={{ minHeight: "340px" }} />
-      <div className="pointer-events-none absolute right-3 top-3 rounded-lg bg-black/55 px-2.5 py-1 text-[10px] font-bold text-white/90 backdrop-blur-sm">
-        Arrastra para girar fiesta 3D 🔄
+      <div ref={containerRef} className="h-full w-full" />
+      <div className="pointer-events-none absolute right-2.5 top-2 rounded-lg bg-black/55 px-2 py-0.5 text-[10px] font-bold text-white/90 backdrop-blur-sm">
+        Gira 3D 🔄
       </div>
     </div>
   );

@@ -34,7 +34,7 @@ import {
 } from "../PlayerProfileBar";
 import { TrainerAvatar } from "../trainers";
 import { BoardDomino3D } from "./BoardDomino3D";
-import { SCENE_BG_OPTIONS } from "../boardTheme";
+import { GamePlayHUD } from "./GamePlayHUD";
 import { GameLobbyShell } from "../GameLobbyShell";
 import { TabletopStage3D } from "./TabletopStage3D";
 import type { SceneBg } from "../boardTheme";
@@ -588,233 +588,176 @@ export function DominoGame({
     };
 
     return (
-      <div className={tvMode ? "fixed inset-0 z-50 flex flex-col bg-[#061512] p-4 text-white" : "mx-auto max-w-5xl space-y-3 pb-10"}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => { setTvMode(false); setView("submenu"); }}
-              className="retro-btn rounded-xl border-2 border-white/20 bg-[#10192e] px-3 py-1.5 text-xs font-extrabold text-white"
-            >
-              ← Menú Dominó
-            </button>
-            <span className="font-display text-lg font-extrabold text-[var(--text)]">
-              {tvMode ? "" : `🁣 Ronda #${domino.round} · Pozo: ${domino.boneyard.length}`}
-            </span>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1 rounded-xl border border-white/15 bg-[#10192e] p-1">
-              {SCENE_BG_OPTIONS.map((bg) => (
-                <button
-                  key={bg.id}
-                  type="button"
-                  onClick={() => setSceneBg(bg.id)}
-                  className={`rounded-lg px-2 py-1 text-[11px] font-extrabold transition ${
-                    sceneBg === bg.id ? "bg-[#2a75bb] text-white" : "text-slate-300 hover:bg-white/10"
-                  }`}
-                >
-                  {bg.icon} {bg.label}
-                </button>
-              ))}
-            </div>
-            <select
-              value={activeSkin.id}
-              onChange={(e) => setSkinId(e.target.value)}
-              className="rounded-xl border border-white/20 bg-[#10192e] px-2.5 py-1.5 text-xs font-bold text-[#ffcb05]"
-            >
-              {skins.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-            {onOpenTutorial && (
-              <button
-                type="button"
-                onClick={() => onOpenTutorial("domino")}
-                className="retro-btn rounded-xl border-2 border-[#ffcb05]/70 bg-[#1e2948] px-3 py-1.5 text-xs font-extrabold text-[#ffcb05]"
-              >
-                🎓 Guía
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setTvMode((v) => !v)}
-              className="retro-btn rounded-xl border-2 border-[#38bdf8] bg-[#0c2d48] px-3 py-1.5 text-xs font-extrabold text-[#7dd3fc]"
-            >
-              📺 {tvMode ? "Salir TV" : "Modo TV"}
-            </button>
-          </div>
-        </div>
-
-        {/* Arena Real Three.js 3D de Dominó con figuras animadas, cadena 3D y pozo */}
+      <>
         {domino.matchWinnerId === human.id && domino.status === "match_over" && <Confetti />}
-        <BoardDomino3D
-          state={domino}
-          skin={activeSkin}
+        <GamePlayHUD
+          backLabel="Dominó"
+          onBack={() => { setTvMode(false); setView("submenu"); }}
+          statusPill={
+            domino.leftEnd != null && domino.rightEnd != null
+              ? `🁣 R${domino.round} · ⬅ ${domino.leftEnd} | ${domino.rightEnd} ➡ · Pozo ${domino.boneyard.length}`
+              : `🁣 Ronda #${domino.round} · Pozo ${domino.boneyard.length}`
+          }
           sceneBg={sceneBg}
-          playerTokens={[
-            profile.tokenDex,
-            ...domino.players.slice(1).map((_p, i) => bots[i % bots.length]!.tokenDex),
-          ]}
-          highlightEnds={selectedEnds}
-          className={tvMode ? "flex-1" : "h-[430px] sm:h-[490px]"}
-        />
+          onSceneBg={setSceneBg}
+          skinOptions={skins.map((s) => ({ id: s.id, label: s.name }))}
+          activeSkinId={activeSkin.id}
+          onSkinChange={setSkinId}
+          onOpenTutorial={onOpenTutorial ? () => onOpenTutorial("domino") : undefined}
+          tvMode={tvMode}
+          onToggleTv={() => setTvMode((v) => !v)}
+          accentBg={activeSkin.feltAccent}
+          stage3D={
+            <BoardDomino3D
+              state={domino}
+              skin={activeSkin}
+              sceneBg={sceneBg}
+              playerTokens={[
+                profile.tokenDex,
+                ...domino.players.slice(1).map((_p, i) => bots[i % bots.length]!.tokenDex),
+              ]}
+              highlightEnds={selectedEnds}
+              className="h-full w-full"
+            />
+          }
+          stageOverlay={
+            domino.summary ? (
+              <div className="pointer-events-none absolute inset-x-3 bottom-2.5 flex justify-center">
+                <div className="event-pop rounded-xl border-2 border-[#ffcb05] bg-[#10192e]/95 px-4 py-1.5 text-center font-display text-base font-extrabold text-[#ffcb05] shadow-xl">
+                  {domino.summary}
+                </div>
+              </div>
+            ) : undefined
+          }
+          bottomDock={
+            tvMode ? undefined : (
+              <div className="space-y-1.5">
+                {/* Jugadores en 1 sola fila compacta */}
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                  {domino.players.map((p, idx) => {
+                    const isTurn = domino.status === "playing" && actor.id === p.id;
+                    const isHuman = idx === 0;
+                    const meta = isHuman ? profile : bots[(idx - 1) % bots.length]!;
+                    return (
+                      <div
+                        key={p.id}
+                        className={`flex shrink-0 items-center gap-1.5 rounded-xl border px-2 py-1 transition ${
+                          isTurn ? "border-[#ffcb05] bg-white/15" : "border-white/10 bg-[#10192e]"
+                        }`}
+                      >
+                        <TrainerAvatar trainerId={meta.trainerId} size={22} />
+                        <TokenThumb dex={meta.tokenDex} size={14} />
+                        <span className="max-w-[60px] truncate text-[10px] font-extrabold">{isHuman ? p.name : meta.name}</span>
+                        <span className="text-[10px] font-bold text-white/75">🁣{p.hand.length}</span>
+                        <span className="rounded bg-[#ffcb05] px-1.5 py-0.5 font-pixel text-[8px] text-[#1b2a4a]">
+                          {p.score}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
 
-        {/* Panel inferior interactivo: Marcador + Extremos + Mano táctil del jugador */}
-        <div
-          className="rounded-3xl border-2 border-[#ffcb05]/30 p-4 text-white shadow-xl"
-          style={{
-            background: `linear-gradient(180deg, ${activeSkin.feltColor}ee, ${activeSkin.feltAccent}f5)`,
-          }}
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
-            <div className="flex flex-wrap items-center gap-2">
-              {domino.players.map((p, idx) => {
-                const isTurn = domino.status === "playing" && actor.id === p.id;
-                const isHuman = idx === 0;
-                const meta = isHuman ? profile : bots[(idx - 1) % bots.length]!;
-                return (
-                  <div
-                    key={p.id}
-                    className={`flex items-center gap-2 rounded-2xl border-2 px-2.5 py-1.5 transition ${
-                      isTurn ? "scale-105 border-[#ffcb05] bg-black/60" : "border-white/15 bg-black/35"
-                    }`}
-                  >
-                    <div className="relative flex items-center">
-                      <TrainerAvatar trainerId={meta.trainerId} size={28} />
-                      <span className="-ml-2 mt-2.5">
-                        <TokenThumb dex={meta.tokenDex} size={16} />
-                      </span>
-                    </div>
-                    <div>
-                      <p className="text-[11px] font-extrabold">{isHuman ? p.name : meta.name}</p>
-                      <p className="text-[10px] font-bold text-white/75">
-                        🁣 {p.hand.length}
-                        {domino.status !== "playing" ? ` (${handPipSum(p.hand)} pts)` : ""}
-                      </p>
-                    </div>
-                    <span className="rounded-lg bg-[#ffcb05] px-2 py-0.5 font-pixel text-[9px] text-[#1b2a4a]">
-                      {p.score}{domino.mode === "classic_100" ? "/100" : ""}
-                    </span>
+                {/* Botones Izquierda / Derecha si la ficha cabe en ambos extremos */}
+                {selectedTile && selectedEnds.length === 2 && (
+                  <div className="flex items-center justify-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (sfxOn) playSfx("dice");
+                        setDomino(playDominoTile(domino, selectedTile.id, "left"));
+                        setSelectedTileId(null);
+                      }}
+                      className="retro-btn flex-1 rounded-xl border-2 border-[#ffcb05] bg-[#0284c7] py-1.5 text-xs font-extrabold text-white"
+                    >
+                      ⬅ Izquierda ({domino.leftEnd})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (sfxOn) playSfx("dice");
+                        setDomino(playDominoTile(domino, selectedTile.id, "right"));
+                        setSelectedTileId(null);
+                      }}
+                      className="retro-btn flex-1 rounded-xl border-2 border-[#ffcb05] bg-[#16a34a] py-1.5 text-xs font-extrabold text-white"
+                    >
+                      Derecha ({domino.rightEnd}) ➡
+                    </button>
                   </div>
-                );
-              })}
-            </div>
-            {domino.leftEnd != null && domino.rightEnd != null && (
-              <div className="flex items-center gap-3 rounded-full border border-white/20 bg-black/45 px-3.5 py-1 text-xs font-extrabold">
-                <span>⬅ Izq: <strong className="text-[#38bdf8]">{domino.leftEnd}</strong></span>
-                <span>•</span>
-                <span>Der: <strong className="text-[#ffcb05]">{domino.rightEnd}</strong> ➡</span>
+                )}
+
+                {/* Mano táctil horizontal sin scroll vertical */}
+                <div className="flex items-center gap-1.5 overflow-x-auto py-1 sm:justify-center">
+                  {human.hand.map((tile) => {
+                    const canPlay = isMyTurn && getPlayableEnds(domino, tile).length > 0;
+                    return (
+                      <div key={tile.id} className="shrink-0">
+                        <DominoTileView
+                          tile={tile}
+                          skin={activeSkin}
+                          horizontal={false}
+                          compact
+                          playable={canPlay}
+                          selected={selectedTileId === tile.id}
+                          onClick={canPlay ? () => handleTileClick(tile) : undefined}
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="flex items-center justify-center gap-2">
+                  {domino.status === "round_over" ? (
+                    <button
+                      type="button"
+                      onClick={() => setDomino(startDominoRound(domino))}
+                      className="retro-btn w-full rounded-xl border-2 border-[#ffcb05] bg-[#16a34a] py-2 font-display text-base font-extrabold text-white"
+                    >
+                      ▶ Siguiente Ronda
+                    </button>
+                  ) : domino.status === "match_over" ? (
+                    <button
+                      type="button"
+                      onClick={() => startGame(domino.mode)}
+                      className="retro-btn w-full rounded-xl border-2 border-[#ffcb05] bg-[#e3350d] py-2 font-display text-base font-extrabold text-white"
+                    >
+                      🔄 Nueva Partida de Dominó
+                    </button>
+                  ) : isMyTurn && !hasPlayable ? (
+                    domino.boneyard.length > 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (sfxOn) playSfx("card");
+                          setDomino(drawFromBoneyard(domino));
+                        }}
+                        className="retro-btn w-full rounded-xl border-2 border-[#ffcb05] bg-[#d97706] py-2 text-xs font-extrabold text-white"
+                      >
+                        🁣 Robar del pozo ({domino.boneyard.length})
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setDomino(passDominoTurn(domino))}
+                        className="retro-btn w-full rounded-xl border border-white/25 bg-[#1e2948] py-2 text-xs font-extrabold text-white"
+                      >
+                        ⏭ Sin jugadas — Pasar turno
+                      </button>
+                    )
+                  ) : isMyTurn ? (
+                    <p className="text-[11px] font-extrabold text-emerald-300">
+                      ✨ Toca una ficha iluminada en verde · {domino.status !== "playing" ? `${handPipSum(human.hand)} pts` : ""}
+                    </p>
+                  ) : (
+                    <p className="text-[11px] font-bold text-slate-300">
+                      Turno de {actor.name}…
+                    </p>
+                  )}
+                </div>
               </div>
-            )}
-          </div>
-
-          {domino.summary && (
-            <div className="event-pop mb-3 rounded-2xl border-2 border-[#ffcb05] bg-[#10192e]/95 px-5 py-2 text-center font-display text-xl font-extrabold text-[#ffcb05]">
-              {domino.summary}
-            </div>
-          )}
-
-          {/* Mano del jugador humano + acciones */}
-          <div className="space-y-2.5">
-            {selectedTile && selectedEnds.length === 2 && (
-              <div className="flex items-center justify-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (sfxOn) playSfx("dice");
-                    setDomino(playDominoTile(domino, selectedTile.id, "left"));
-                    setSelectedTileId(null);
-                  }}
-                  className="retro-btn rounded-xl border-2 border-[#ffcb05] bg-[#0284c7] px-4 py-2 text-xs font-extrabold text-white"
-                >
-                  ⬅ Colocar a la Izquierda ({domino.leftEnd})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (sfxOn) playSfx("dice");
-                    setDomino(playDominoTile(domino, selectedTile.id, "right"));
-                    setSelectedTileId(null);
-                  }}
-                  className="retro-btn rounded-xl border-2 border-[#ffcb05] bg-[#16a34a] px-4 py-2 text-xs font-extrabold text-white"
-                >
-                  Colocar a la Derecha ({domino.rightEnd}) ➡
-                </button>
-              </div>
-            )}
-
-            {!tvMode && (
-              <div className="flex flex-wrap items-center justify-center gap-2">
-                {human.hand.map((tile) => {
-                  const canPlay = isMyTurn && getPlayableEnds(domino, tile).length > 0;
-                  return (
-                    <DominoTileView
-                      key={tile.id}
-                      tile={tile}
-                      skin={activeSkin}
-                      horizontal={false}
-                      playable={canPlay}
-                      selected={selectedTileId === tile.id}
-                      onClick={canPlay ? () => handleTileClick(tile) : undefined}
-                    />
-                  );
-                })}
-              </div>
-            )}
-
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              {domino.status === "round_over" ? (
-                <button
-                  type="button"
-                  onClick={() => setDomino(startDominoRound(domino))}
-                  className="retro-btn rounded-2xl border-2 border-[#ffcb05] bg-[#16a34a] px-6 py-2.5 font-display text-lg font-extrabold text-white"
-                >
-                  ▶ Siguiente Ronda
-                </button>
-              ) : domino.status === "match_over" ? (
-                <button
-                  type="button"
-                  onClick={() => startGame(domino.mode)}
-                  className="retro-btn rounded-2xl border-2 border-[#ffcb05] bg-[#e3350d] px-6 py-2.5 font-display text-lg font-extrabold text-white"
-                >
-                  🔄 Nueva Partida de Dominó
-                </button>
-              ) : isMyTurn && !hasPlayable ? (
-                domino.boneyard.length > 0 ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (sfxOn) playSfx("card");
-                      setDomino(drawFromBoneyard(domino));
-                    }}
-                    className="retro-btn rounded-xl border-2 border-[#ffcb05] bg-[#d97706] px-5 py-2 text-sm font-extrabold text-white"
-                  >
-                    🁣 Robar del pozo ({domino.boneyard.length} restantes)
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setDomino(passDominoTurn(domino))}
-                    className="retro-btn rounded-xl border-2 border-white/25 bg-[#1e2948] px-5 py-2 text-sm font-extrabold text-white"
-                  >
-                    ⏭ Sin jugadas — Pasar turno
-                  </button>
-                )
-              ) : isMyTurn ? (
-                <p className="rounded-full bg-emerald-500/20 px-4 py-1 text-xs font-extrabold text-emerald-200">
-                  ✨ Toca una ficha iluminada en verde para colocarla
-                </p>
-              ) : (
-                <p className="rounded-full bg-black/45 px-4 py-1 text-xs font-bold text-white/80">
-                  Turno de {actor.name}…
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
+            )
+          }
+        />
+      </>
     );
   }
 

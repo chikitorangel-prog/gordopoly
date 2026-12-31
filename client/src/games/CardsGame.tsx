@@ -34,7 +34,7 @@ import {
 import { playSfx } from "../audio";
 import { Confetti } from "../physical";
 import { BoardCards3D } from "./BoardCards3D";
-import { SCENE_BG_OPTIONS } from "../boardTheme";
+import { GamePlayHUD } from "./GamePlayHUD";
 import type { TutorialTopic } from "../Tutorials";
 import {
   getBotRoster,
@@ -624,227 +624,168 @@ export function CardsGame({
     const myEval = evaluatePokerHand([...human.hand, ...poker.community]);
 
     return (
-      <div className={tvMode ? "fixed inset-0 z-50 flex flex-col bg-[#071612] p-4 text-white" : "mx-auto max-w-5xl space-y-3 pb-10"}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => { setTvMode(false); setView("submenu"); }}
-              className="retro-btn rounded-xl border-2 border-white/20 bg-[#10192e] px-3 py-1.5 text-xs font-extrabold text-white"
-            >
-              ← Menú Cartas
-            </button>
-            <span className="font-display text-lg font-extrabold text-[var(--text)]">
-              {tvMode ? "" : `♠️ Póker · Mano #${poker.round}`}
-            </span>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1 rounded-xl border border-white/15 bg-[#10192e] p-1">
-              {SCENE_BG_OPTIONS.map((bg) => (
-                <button
-                  key={bg.id}
-                  type="button"
-                  onClick={() => setSceneBg(bg.id)}
-                  className={`rounded-lg px-2 py-1 text-[11px] font-extrabold transition ${
-                    sceneBg === bg.id ? "bg-[#2a75bb] text-white" : "text-slate-300 hover:bg-white/10"
-                  }`}
-                >
-                  {bg.icon} {bg.label}
-                </button>
-              ))}
-            </div>
-            <select
-              value={activeSkin.id}
-              onChange={(e) => setSkinId(e.target.value)}
-              className="rounded-xl border border-white/20 bg-[#10192e] px-2.5 py-1.5 text-xs font-bold text-[#ffcb05]"
-            >
-              {skins.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.backIcon} {s.name}
-                </option>
-              ))}
-            </select>
-            {onOpenTutorial && (
-              <button
-                type="button"
-                onClick={() => onOpenTutorial("poker")}
-                className="retro-btn rounded-xl border-2 border-[#ffcb05]/70 bg-[#1e2948] px-3 py-1.5 text-xs font-extrabold text-[#ffcb05]"
-              >
-                🎓 Guía
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setTvMode((v) => !v)}
-              className="retro-btn rounded-xl border-2 border-[#38bdf8] bg-[#0c2d48] px-3 py-1.5 text-xs font-extrabold text-[#7dd3fc]"
-            >
-              📺 {tvMode ? "Salir TV" : "Modo TV"}
-            </button>
-          </div>
-        </div>
-
-        {/* Salón 3D Real Three.js de Póker con figuras animadas, cartas 3D y fichas de pozo */}
+      <>
         {poker.winnerIds.includes(human.id) && poker.street === "showdown" && <Confetti />}
-        <BoardCards3D
-          mode="poker"
-          state={poker}
-          deck={activeSkin}
+        <GamePlayHUD
+          backLabel="Cartas"
+          onBack={() => { setTvMode(false); setView("submenu"); }}
+          statusPill={`♠️ Mano #${poker.round} · Bote $${poker.pot} · ${poker.street.toUpperCase()}`}
           sceneBg={sceneBg}
-          playerTokens={[
-            profile.tokenDex,
-            ...poker.players.slice(1).map((_p, i) => bots[i % bots.length]!.tokenDex),
-          ]}
-          className={tvMode ? "flex-1" : "h-[410px] sm:h-[470px]"}
-        />
+          onSceneBg={setSceneBg}
+          skinOptions={skins.map((s) => ({ id: s.id, label: `${s.backIcon} ${s.name}` }))}
+          activeSkinId={activeSkin.id}
+          onSkinChange={setSkinId}
+          onOpenTutorial={onOpenTutorial ? () => onOpenTutorial("poker") : undefined}
+          tvMode={tvMode}
+          onToggleTv={() => setTvMode((v) => !v)}
+          accentBg={activeSkin.feltAccent}
+          stage3D={
+            <BoardCards3D
+              mode="poker"
+              state={poker}
+              deck={activeSkin}
+              sceneBg={sceneBg}
+              playerTokens={[
+                profile.tokenDex,
+                ...poker.players.slice(1).map((_p, i) => bots[i % bots.length]!.tokenDex),
+              ]}
+              className="h-full w-full"
+            />
+          }
+          stageOverlay={
+            poker.winSummary ? (
+              <div className="pointer-events-none absolute inset-x-3 bottom-2.5 flex justify-center">
+                <div className="event-pop rounded-xl border-2 border-[#ffcb05] bg-[#10192e]/95 px-4 py-1.5 text-center font-display text-sm font-extrabold text-[#ffcb05] shadow-xl sm:text-base">
+                  {poker.winSummary}
+                </div>
+              </div>
+            ) : undefined
+          }
+          bottomDock={
+            tvMode ? undefined : (
+              <div className="space-y-2">
+                {/* Rivales + Bote en una sola fila compacta */}
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                  {poker.players.slice(1).map((p, idx) => {
+                    const meta = bots[idx % bots.length]!;
+                    const isTurn = poker.street !== "showdown" && activePlayer?.id === p.id;
+                    const isWin = poker.winnerIds.includes(p.id);
+                    return (
+                      <div
+                        key={p.id}
+                        className={`flex shrink-0 items-center gap-1.5 rounded-xl border px-2 py-1 ${
+                          p.folded
+                            ? "border-white/10 bg-black/25 opacity-45"
+                            : isWin
+                              ? "border-[#ffcb05] bg-amber-500/25"
+                              : isTurn
+                                ? "border-[#38bdf8] bg-white/15"
+                                : "border-white/10 bg-[#10192e]"
+                        }`}
+                      >
+                        <TrainerAvatar trainerId={meta.trainerId} size={22} />
+                        <TokenThumb dex={meta.tokenDex} size={14} />
+                        <div className="leading-tight">
+                          <p className="max-w-[58px] truncate text-[10px] font-extrabold">{meta.name}</p>
+                          <p className="text-[9px] font-bold text-[#ffcb05]">
+                            ${p.chips}{p.lastAction ? ` · ${p.lastAction}` : ""}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                  <div className="ml-auto shrink-0">
+                    <PokerChipStack amount={poker.pot} />
+                  </div>
+                </div>
 
-        <div
-          className="relative flex flex-col justify-between gap-3 rounded-3xl border-2 border-[#ffcb05]/30 p-4 text-white shadow-xl"
-          style={{
-            background: `linear-gradient(180deg, ${activeSkin.feltColor}ee, ${activeSkin.feltAccent}f5)`,
-          }}
-        >
-          {/* Resumen compacto de rivales + bote */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              {poker.players.slice(1).map((p, idx) => {
-                const meta = bots[idx % bots.length]!;
-                const isTurn = poker.street !== "showdown" && activePlayer?.id === p.id;
-                const isWin = poker.winnerIds.includes(p.id);
-                return (
-                  <div
-                    key={p.id}
-                    className={`flex items-center gap-2 rounded-2xl border-2 px-2.5 py-1.5 transition ${
-                      p.folded
-                        ? "border-white/10 bg-black/25 opacity-45"
-                        : isWin
-                          ? "border-[#ffcb05] bg-amber-500/25"
-                          : isTurn
-                            ? "scale-105 border-[#38bdf8] bg-black/60"
-                            : "border-white/15 bg-black/40"
-                    }`}
-                  >
-                    <TrainerAvatar trainerId={meta.trainerId} size={24} />
-                    <TokenThumb dex={meta.tokenDex} size={18} />
-                    <div>
-                      <p className="text-[11px] font-extrabold">{meta.name}</p>
-                      <p className="text-[10px] font-bold text-[#ffcb05]">
-                        ${p.chips} {p.lastAction ? `· ${p.lastAction}` : ""}
-                      </p>
+                {/* Tu mano + tu stack/jugada en 1 fila */}
+                <div className="flex items-center justify-center gap-2.5">
+                  <div className="flex gap-1.5">
+                    {human.hand.map((c) => (
+                      <PlayingCardView
+                        key={c.id}
+                        card={c}
+                        skin={activeSkin}
+                        small
+                        highlight={poker.winnerIds.includes(human.id)}
+                      />
+                    ))}
+                  </div>
+                  <div className="flex items-center gap-2 rounded-xl border border-white/15 bg-[#10192e] px-2.5 py-1.5 text-left">
+                    <TrainerAvatar trainerId={profile.trainerId} size={30} ringColor="#ffcb05" />
+                    <div className="leading-tight">
+                      <p className="text-xs font-extrabold">{human.name} · <span className="text-[#ffcb05]">${human.chips}</span></p>
+                      <p className="text-[11px] font-bold text-emerald-300">✨ {myEval.name}</p>
                     </div>
                   </div>
-                );
-              })}
-            </div>
-            <div className="flex items-center gap-2">
-              <PokerChipStack amount={poker.pot} />
-              <span className="rounded-full border border-white/20 bg-black/50 px-3 py-1 font-pixel text-[9px] uppercase text-[#7dd3fc]">
-                {poker.street}
-              </span>
-            </div>
-          </div>
-
-          {poker.winSummary && (
-            <div className="event-pop rounded-2xl border-2 border-[#ffcb05] bg-[#10192e]/95 px-5 py-2 text-center font-display text-lg font-extrabold text-[#ffcb05] shadow-xl">
-              {poker.winSummary}
-            </div>
-          )}
-
-          {/* Mano del jugador humano (en modo TV se oculta para no revelar en pantalla) */}
-          <div className="flex flex-col items-center gap-2.5">
-            <div className="flex items-center gap-3">
-              <div className="flex gap-2">
-                {human.hand.map((c) => (
-                  <PlayingCardView
-                    key={c.id}
-                    card={c}
-                    skin={activeSkin}
-                    faceDown={tvMode && poker.street !== "showdown"}
-                    highlight={poker.winnerIds.includes(human.id)}
-                  />
-                ))}
-              </div>
-              <div className="flex items-center gap-2.5 rounded-2xl border border-white/20 bg-black/45 px-3.5 py-2 text-left">
-                <div className="relative flex items-center">
-                  <TrainerAvatar trainerId={profile.trainerId} size={38} ringColor="#ffcb05" />
-                  <span className="-ml-2 mt-4">
-                    <TokenThumb dex={profile.tokenDex} size={22} />
-                  </span>
                 </div>
-                <div>
-                  <p className="font-display text-base font-extrabold">{human.name}</p>
-                  <p className="font-pixel text-[11px] text-[#ffcb05]">${human.chips}</p>
-                  {!tvMode && (
-                    <p className="mt-0.5 text-xs font-bold text-emerald-300">✨ {myEval.name}</p>
+
+                {/* Controles de apuesta en zona de pulgar */}
+                <div className="flex flex-wrap items-center justify-center gap-1.5">
+                  {poker.street === "showdown" ? (
+                    poker.matchWinnerId ? (
+                      <button
+                        type="button"
+                        onClick={startPoker}
+                        className="retro-btn w-full rounded-xl border-2 border-[#ffcb05] bg-[#e3350d] py-2 font-display text-base font-extrabold text-white"
+                      >
+                        🔄 Nueva partida de Póker
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (sfxOn) playSfx("card");
+                          setPoker((cur) => (cur ? startPokerHand(cur) : cur));
+                        }}
+                        className="retro-btn w-full rounded-xl border-2 border-[#ffcb05] bg-[#16a34a] py-2 font-display text-base font-extrabold text-white"
+                      >
+                        ▶ Repartir siguiente mano
+                      </button>
+                    )
+                  ) : isMyTurn ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setPoker(applyPokerAction(poker, toCall === 0 ? "check" : "call"))}
+                        className="retro-btn flex-1 rounded-xl border border-emerald-300 bg-[#16a34a] px-2.5 py-2 text-xs font-extrabold text-white"
+                      >
+                        {toCall === 0 ? "✓ Pasar" : `✓ $${Math.min(toCall, human.chips)}`}
+                      </button>
+                      {human.chips > toCall && (
+                        <button
+                          type="button"
+                          onClick={() => setPoker(applyPokerAction(poker, "raise", poker.minRaise * 2))}
+                          className="retro-btn flex-1 rounded-xl border border-[#ffcb05] bg-[#d97706] px-2.5 py-2 text-xs font-extrabold text-white"
+                        >
+                          ⬆ +${poker.minRaise * 2}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setPoker(applyPokerAction(poker, "allin"))}
+                        className="retro-btn rounded-xl border border-purple-300 bg-[#7e22ce] px-2.5 py-2 text-xs font-extrabold text-white"
+                      >
+                        🔥 All-In
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPoker(applyPokerAction(poker, "fold"))}
+                        className="retro-btn rounded-xl border border-red-300 bg-[#b91c1c] px-2.5 py-2 text-xs font-extrabold text-white"
+                      >
+                        ✕ Salir
+                      </button>
+                    </>
+                  ) : (
+                    <p className="text-[11px] font-bold text-slate-300">Turno de {activePlayer?.name}…</p>
                   )}
                 </div>
               </div>
-            </div>
-
-            {/* Controles de apuesta */}
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              {poker.street === "showdown" ? (
-                poker.matchWinnerId ? (
-                  <button
-                    type="button"
-                    onClick={startPoker}
-                    className="retro-btn rounded-2xl border-2 border-[#ffcb05] bg-[#e3350d] px-6 py-2.5 font-display text-lg font-extrabold text-white"
-                  >
-                    🔄 Nueva partida de Póker
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (sfxOn) playSfx("card");
-                      setPoker((cur) => (cur ? startPokerHand(cur) : cur));
-                    }}
-                    className="retro-btn rounded-2xl border-2 border-[#ffcb05] bg-[#16a34a] px-6 py-2.5 font-display text-lg font-extrabold text-white"
-                  >
-                    ▶ Repartir siguiente mano
-                  </button>
-                )
-              ) : isMyTurn ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => setPoker(applyPokerAction(poker, toCall === 0 ? "check" : "call"))}
-                    className="retro-btn rounded-xl border-2 border-emerald-300 bg-[#16a34a] px-4 py-2 text-sm font-extrabold text-white"
-                  >
-                    {toCall === 0 ? "✓ Pasar" : `✓ Igualar $${Math.min(toCall, human.chips)}`}
-                  </button>
-                  {human.chips > toCall && (
-                    <button
-                      type="button"
-                      onClick={() => setPoker(applyPokerAction(poker, "raise", poker.minRaise * 2))}
-                      className="retro-btn rounded-xl border-2 border-[#ffcb05] bg-[#d97706] px-4 py-2 text-sm font-extrabold text-white"
-                    >
-                      ⬆ Subir +${poker.minRaise * 2}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setPoker(applyPokerAction(poker, "allin"))}
-                    className="retro-btn rounded-xl border-2 border-purple-300 bg-[#7e22ce] px-4 py-2 text-sm font-extrabold text-white"
-                  >
-                    🔥 All-In
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPoker(applyPokerAction(poker, "fold"))}
-                    className="retro-btn rounded-xl border-2 border-red-300 bg-[#b91c1c] px-4 py-2 text-sm font-extrabold text-white"
-                  >
-                    ✕ Retirarse
-                  </button>
-                </>
-              ) : (
-                <p className="rounded-full bg-black/45 px-4 py-1.5 text-xs font-bold text-white/80">
-                  Turno de {activePlayer?.name}…
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
+            )
+          }
+        />
+      </>
     );
   }
 
@@ -891,301 +832,198 @@ export function CardsGame({
     };
 
     return (
-      <div className={tvMode ? "fixed inset-0 z-50 flex flex-col bg-[#081a12] p-4 text-white" : "mx-auto max-w-5xl space-y-3 pb-10"}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => { setTvMode(false); setView("submenu"); }}
-              className="retro-btn rounded-xl border-2 border-white/20 bg-[#10192e] px-3 py-1.5 text-xs font-extrabold text-white"
-            >
-              ← Menú Cartas
-            </button>
-            <span className="font-display text-lg font-extrabold text-[var(--text)]">
-              {tvMode ? "" : `🎴 Conquián · Mazo: ${conquian.deck.length}`}
-            </span>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1 rounded-xl border border-white/15 bg-[#10192e] p-1">
-              {SCENE_BG_OPTIONS.map((bg) => (
-                <button
-                  key={bg.id}
-                  type="button"
-                  onClick={() => setSceneBg(bg.id)}
-                  className={`rounded-lg px-2 py-1 text-[11px] font-extrabold transition ${
-                    sceneBg === bg.id ? "bg-[#2a75bb] text-white" : "text-slate-300 hover:bg-white/10"
-                  }`}
-                >
-                  {bg.icon} {bg.label}
-                </button>
-              ))}
-            </div>
-            <select
-              value={activeSkin.id}
-              onChange={(e) => setSkinId(e.target.value)}
-              className="rounded-xl border border-white/20 bg-[#10192e] px-2.5 py-1.5 text-xs font-bold text-[#ffcb05]"
-            >
-              {skins.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.backIcon} {s.name}
-                </option>
-              ))}
-            </select>
-            {onOpenTutorial && (
-              <button
-                type="button"
-                onClick={() => onOpenTutorial("conquian")}
-                className="retro-btn rounded-xl border-2 border-[#ffcb05]/70 bg-[#1e2948] px-3 py-1.5 text-xs font-extrabold text-[#ffcb05]"
-              >
-                🎓 Guía
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setTvMode((v) => !v)}
-              className="retro-btn rounded-xl border-2 border-[#38bdf8] bg-[#0c2d48] px-3 py-1.5 text-xs font-extrabold text-[#7dd3fc]"
-            >
-              📺 {tvMode ? "Salir TV" : "Modo TV"}
-            </button>
-          </div>
-        </div>
-
-        {/* Salón 3D Real Three.js de Conquián con figuras animadas, mazo, carta revelada y tercias 3D */}
+      <>
         {conquian.winnerId === human.id && conquian.step === "finished" && <Confetti />}
-        <BoardCards3D
-          mode="conquian"
-          state={conquian}
-          deck={activeSkin}
+        <GamePlayHUD
+          backLabel="Cartas"
+          onBack={() => { setTvMode(false); setView("submenu"); }}
+          statusPill={`🎴 Conquián · Mazo ${conquian.deck.length} · Bajadas ${meldedCount(human)}/9`}
           sceneBg={sceneBg}
-          playerTokens={[
-            profile.tokenDex,
-            ...conquian.players.slice(1).map((_p, i) => bots[i % bots.length]!.tokenDex),
-          ]}
-          className={tvMode ? "flex-1" : "h-[410px] sm:h-[470px]"}
-        />
-
-        <div
-          className="relative flex flex-col justify-between gap-4 rounded-3xl border-2 border-[#ffcb05]/30 p-4 text-white shadow-xl sm:p-5"
-          style={{
-            background: `linear-gradient(180deg, ${activeSkin.feltColor}ee, ${activeSkin.feltAccent}f5)`,
-          }}
-        >
-          {/* Rivales y sus jugadas bajadas */}
-          <div className="flex flex-wrap justify-center gap-3">
-            {conquian.players.slice(1).map((p) => (
-              <div
-                key={p.id}
-                className={`rounded-2xl border-2 px-3 py-2 ${
-                  actor.id === p.id ? "border-[#ffcb05] bg-black/55" : "border-white/15 bg-black/35"
-                }`}
-              >
-                <div className="flex items-center justify-between gap-3 text-xs font-extrabold">
-                  <span>{p.name}</span>
-                  <span className="text-[#ffcb05]">Bajadas: {meldedCount(p)}/9</span>
+          onSceneBg={setSceneBg}
+          skinOptions={skins.map((s) => ({ id: s.id, label: `${s.backIcon} ${s.name}` }))}
+          activeSkinId={activeSkin.id}
+          onSkinChange={setSkinId}
+          onOpenTutorial={onOpenTutorial ? () => onOpenTutorial("conquian") : undefined}
+          tvMode={tvMode}
+          onToggleTv={() => setTvMode((v) => !v)}
+          accentBg={activeSkin.feltAccent}
+          stage3D={
+            <BoardCards3D
+              mode="conquian"
+              state={conquian}
+              deck={activeSkin}
+              sceneBg={sceneBg}
+              playerTokens={[
+                profile.tokenDex,
+                ...conquian.players.slice(1).map((_p, i) => bots[i % bots.length]!.tokenDex),
+              ]}
+              className="h-full w-full"
+            />
+          }
+          stageOverlay={
+            <div className="pointer-events-none absolute inset-x-3 bottom-2 flex flex-col items-center gap-1">
+              {conquian.winReason && (
+                <div className="event-pop rounded-xl border-2 border-[#ffcb05] bg-[#10192e]/95 px-4 py-1.5 text-center font-display text-base font-extrabold text-[#ffcb05] shadow-xl">
+                  {conquian.winReason}
                 </div>
-                <p className="text-[10px] text-white/70">En mano: {p.hand.length} cartas</p>
-                {p.melds.length > 0 && (
-                  <div className="mt-1.5 flex flex-wrap gap-2">
-                    {p.melds.map((m) => (
-                      <div key={m.id} className="flex -space-x-4">
-                        {m.cards.map((c) => (
-                          <PlayingCardView key={c.id} card={c} skin={activeSkin} small />
-                        ))}
+              )}
+              <span className="rounded-xl bg-black/70 px-3 py-1 text-[11px] font-bold text-slate-200 backdrop-blur-xs">
+                {conquian.log[0]}
+              </span>
+            </div>
+          }
+          bottomDock={
+            tvMode ? undefined : (
+              <div className="space-y-1.5">
+                {/* Rivales + Carta Revelada/Descarte compacta en 1 fila */}
+                <div className="flex items-center justify-between gap-2 overflow-x-auto pb-0.5">
+                  <div className="flex items-center gap-1.5">
+                    {conquian.players.slice(1).map((p) => (
+                      <div
+                        key={p.id}
+                        className={`shrink-0 rounded-xl border px-2.5 py-1 text-[10px] font-extrabold ${
+                          actor.id === p.id ? "border-[#ffcb05] bg-white/15" : "border-white/10 bg-[#10192e]"
+                        }`}
+                      >
+                        {p.name}: <span className="text-[#ffcb05]">{meldedCount(p)}/9</span> · 🃏{p.hand.length}
                       </div>
                     ))}
                   </div>
-                )}
-              </div>
-            ))}
-          </div>
-
-          {/* Centro: Mazo + Carta Volteada + Descarte */}
-          <div className="flex flex-col items-center gap-3">
-            <div className="flex flex-wrap items-center justify-center gap-4">
-              <div className="flex flex-col items-center gap-1">
-                <button
-                  type="button"
-                  disabled={!isMyTurn || conquian.step !== "draw"}
-                  onClick={() => {
-                    if (sfxOn) playSfx("card");
-                    setConquian(conquianDrawDeck(conquian));
-                  }}
-                  className={isMyTurn && conquian.step === "draw" ? "ring-4 ring-[#ffcb05] rounded-xl transition hover:scale-105" : ""}
-                >
-                  <PlayingCardView skin={activeSkin} faceDown />
-                </button>
-                <span className="text-[11px] font-extrabold text-white/85">Mazo ({conquian.deck.length})</span>
-              </div>
-
-              {conquian.revealedCard && (
-                <div className="flex flex-col items-center gap-1">
-                  <PlayingCardView
-                    card={conquian.revealedCard}
-                    skin={activeSkin}
-                    selected={selectedIds.has(conquian.revealedCard.id)}
-                    highlight
-                    onClick={() => toggleCard(conquian.revealedCard!.id)}
-                  />
-                  <span className="rounded-full bg-[#ffcb05] px-2 py-0.5 text-[10px] font-black text-[#1b2a4a]">
-                    EN JUEGO
-                  </span>
+                  <div className="flex shrink-0 items-center gap-1.5 text-[10px] font-extrabold">
+                    {conquian.revealedCard && (
+                      <button
+                        type="button"
+                        onClick={() => toggleCard(conquian.revealedCard!.id)}
+                        className={`rounded-lg border px-2 py-1 ${
+                          selectedIds.has(conquian.revealedCard.id)
+                            ? "border-[#ffcb05] bg-[#ffcb05] text-[#10192e]"
+                            : "border-[#ffcb05]/70 bg-amber-500/20 text-[#ffcb05]"
+                        }`}
+                      >
+                        ★ En juego: {conquian.revealedCard.label}
+                      </button>
+                    )}
+                    {topDiscard && (
+                      <span className="rounded-lg border border-white/15 bg-black/40 px-2 py-1 text-slate-200">
+                        Descarte: {topDiscard.label}
+                      </span>
+                    )}
+                  </div>
                 </div>
-              )}
 
-              <div className="flex flex-col items-center gap-1">
-                {topDiscard ? (
-                  <PlayingCardView
-                    card={topDiscard}
-                    skin={activeSkin}
-                    highlight={canSteal}
-                    onClick={canSteal ? () => setConquian(conquianStealDiscard(conquian)) : undefined}
-                  />
-                ) : (
-                  <div className="flex h-24 w-16 sm:h-28 sm:w-20 items-center justify-center rounded-xl border-2 border-dashed border-white/25 text-xs text-white/40">
-                    Vacío
-                  </div>
-                )}
-                <span className="text-[11px] font-extrabold text-white/85">Descarte</span>
-              </div>
-            </div>
-
-            {conquian.winReason && (
-              <div className="event-pop rounded-2xl border-2 border-[#ffcb05] bg-[#10192e]/95 px-5 py-2.5 text-center font-display text-xl font-extrabold text-[#ffcb05]">
-                {conquian.winReason}
-              </div>
-            )}
-
-            <p className="rounded-full bg-black/45 px-4 py-1 text-xs font-bold text-slate-200">
-              {conquian.log[0]}
-            </p>
-          </div>
-
-          {/* Jugadas bajadas del jugador + Mano + Controles */}
-          <div className="space-y-2.5">
-            {human.melds.length > 0 && (
-              <div className="flex flex-wrap items-center justify-center gap-3 rounded-2xl border border-white/15 bg-black/25 p-2">
-                <span className="font-pixel text-[9px] text-[#ffcb05]">TUS BAJADAS ({meldedCount(human)}/9):</span>
-                {human.melds.map((m) => (
-                  <div key={m.id} className="flex -space-x-3">
-                    {m.cards.map((c) => (
-                      <PlayingCardView key={c.id} card={c} skin={activeSkin} small />
-                    ))}
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {!tvMode && (
-              <div className="flex flex-wrap items-center justify-center gap-1.5">
-                {human.hand.map((c) => (
-                  <PlayingCardView
-                    key={c.id}
-                    card={c}
-                    skin={activeSkin}
-                    selected={selectedIds.has(c.id)}
-                    onClick={isMyTurn ? () => toggleCard(c.id) : undefined}
-                  />
-                ))}
-              </div>
-            )}
-
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              {conquian.step === "finished" ? (
-                <button
-                  type="button"
-                  onClick={startConquian}
-                  className="retro-btn rounded-2xl border-2 border-[#ffcb05] bg-[#16a34a] px-6 py-2.5 font-display text-lg font-extrabold text-white"
-                >
-                  🔄 Jugar otra mano de Conquián
-                </button>
-              ) : isMyTurn && conquian.step === "draw" ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (sfxOn) playSfx("card");
-                      setConquian(conquianDrawDeck(conquian));
-                    }}
-                    className="retro-btn rounded-xl border-2 border-[#ffcb05] bg-[#e3350d] px-5 py-2 text-sm font-extrabold text-white"
-                  >
-                    🃏 Sacar carta del mazo
-                  </button>
-                  {canSteal && topDiscard && (
-                    <button
-                      type="button"
-                      onClick={() => setConquian(conquianStealDiscard(conquian))}
-                      className="retro-btn rounded-xl border-2 border-emerald-300 bg-[#16a34a] px-4 py-2 text-sm font-extrabold text-white"
-                    >
-                      🔥 Tomar {topDiscard.label} del descarte
-                    </button>
-                  )}
-                </>
-              ) : isMyTurn && conquian.step === "decide" ? (
-                <>
-                  {availableMelds.slice(0, 3).map((meld, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => {
-                        if (sfxOn) playSfx("buy");
-                        setConquian(conquianMeldCards(conquian, meld.map((c) => c.id)));
-                        setSelectedIds(new Set());
-                      }}
-                      className="retro-btn rounded-xl border-2 border-emerald-300 bg-[#16a34a] px-3.5 py-2 text-xs font-extrabold text-white"
-                    >
-                      ✨ Bajar {meld.map((c) => c.label).join("-")}
-                    </button>
+                {/* Mano del jugador horizontal desplazable */}
+                <div className="flex items-center gap-1.5 overflow-x-auto py-1 sm:justify-center">
+                  {human.hand.map((c) => (
+                    <div key={c.id} className="shrink-0">
+                      <PlayingCardView
+                        card={c}
+                        skin={activeSkin}
+                        small
+                        selected={selectedIds.has(c.id)}
+                        onClick={isMyTurn ? () => toggleCard(c.id) : undefined}
+                      />
+                    </div>
                   ))}
-                  {layOffTargets.map((m) => (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => {
-                        if (sfxOn) playSfx("buy");
-                        setConquian(conquianLayOffRevealed(conquian, m.id));
-                      }}
-                      className="retro-btn rounded-xl border-2 border-[#38bdf8] bg-[#0284c7] px-3.5 py-2 text-xs font-extrabold text-white"
-                    >
-                      📌 Pegar {conquian.revealedCard?.label} a {m.cards.map((c) => c.label).join("-")}
-                    </button>
-                  ))}
-                  {selectedIds.size >= 3 && (
+                </div>
+
+                {/* Botones de acción en zona de pulgar */}
+                <div className="flex flex-wrap items-center justify-center gap-1.5">
+                  {conquian.step === "finished" ? (
                     <button
                       type="button"
-                      onClick={() => {
-                        setConquian(conquianMeldCards(conquian, [...selectedIds]));
-                        setSelectedIds(new Set());
-                      }}
-                      className="retro-btn rounded-xl border-2 border-[#ffcb05] bg-[#d97706] px-3.5 py-2 text-xs font-extrabold text-white"
+                      onClick={startConquian}
+                      className="retro-btn w-full rounded-xl border-2 border-[#ffcb05] bg-[#16a34a] py-2 font-display text-base font-extrabold text-white"
                     >
-                      ✓ Bajar selección ({selectedIds.size})
+                      🔄 Jugar otra mano de Conquián
                     </button>
+                  ) : isMyTurn && conquian.step === "draw" ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (sfxOn) playSfx("card");
+                          setConquian(conquianDrawDeck(conquian));
+                        }}
+                        className="retro-btn flex-1 rounded-xl border border-[#ffcb05] bg-[#e3350d] px-3 py-2 text-xs font-extrabold text-white"
+                      >
+                        🃏 Robar del mazo
+                      </button>
+                      {canSteal && topDiscard && (
+                        <button
+                          type="button"
+                          onClick={() => setConquian(conquianStealDiscard(conquian))}
+                          className="retro-btn flex-1 rounded-xl border border-emerald-300 bg-[#16a34a] px-3 py-2 text-xs font-extrabold text-white"
+                        >
+                          🔥 Tomar {topDiscard.label}
+                        </button>
+                      )}
+                    </>
+                  ) : isMyTurn && conquian.step === "decide" ? (
+                    <>
+                      {availableMelds.slice(0, 2).map((meld, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => {
+                            if (sfxOn) playSfx("buy");
+                            setConquian(conquianMeldCards(conquian, meld.map((c) => c.id)));
+                            setSelectedIds(new Set());
+                          }}
+                          className="retro-btn rounded-xl border border-emerald-300 bg-[#16a34a] px-2.5 py-1.5 text-[11px] font-extrabold text-white"
+                        >
+                          ✨ Bajar {meld.map((c) => c.label).join("-")}
+                        </button>
+                      ))}
+                      {layOffTargets.map((m) => (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => {
+                            if (sfxOn) playSfx("buy");
+                            setConquian(conquianLayOffRevealed(conquian, m.id));
+                          }}
+                          className="retro-btn rounded-xl border border-[#38bdf8] bg-[#0284c7] px-2.5 py-1.5 text-[11px] font-extrabold text-white"
+                        >
+                          📌 Pegar {conquian.revealedCard?.label}
+                        </button>
+                      ))}
+                      {selectedIds.size >= 3 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setConquian(conquianMeldCards(conquian, [...selectedIds]));
+                            setSelectedIds(new Set());
+                          }}
+                          className="retro-btn rounded-xl border border-[#ffcb05] bg-[#d97706] px-2.5 py-1.5 text-[11px] font-extrabold text-white"
+                        >
+                          ✓ Bajar ({selectedIds.size})
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (sfxOn) playSfx("card");
+                          setConquian(conquianPassRevealed(conquian));
+                          setSelectedIds(new Set());
+                        }}
+                        className="retro-btn rounded-xl border border-white/25 bg-[#1e2948] px-3 py-1.5 text-[11px] font-extrabold text-white"
+                      >
+                        ⏭ Pasar
+                      </button>
+                    </>
+                  ) : isMyTurn && conquian.step === "discard" ? (
+                    <p className="rounded-full border border-[#ffcb05] bg-[#ffcb05]/20 px-3 py-1 text-[11px] font-extrabold text-[#ffcb05]">
+                      👆 Toca una carta para descartar
+                    </p>
+                  ) : (
+                    <p className="text-[11px] font-bold text-slate-300">Turno de {actor.name}…</p>
                   )}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (sfxOn) playSfx("card");
-                      setConquian(conquianPassRevealed(conquian));
-                      setSelectedIds(new Set());
-                    }}
-                    className="retro-btn rounded-xl border-2 border-white/25 bg-[#1e2948] px-4 py-2 text-xs font-extrabold text-white"
-                  >
-                    ⏭ Pasar carta
-                  </button>
-                </>
-              ) : isMyTurn && conquian.step === "discard" ? (
-                <p className="rounded-full border border-[#ffcb05] bg-[#ffcb05]/20 px-4 py-1.5 text-xs font-extrabold text-[#ffcb05]">
-                  👆 Toca una carta de tu mano para descartarla y terminar tu turno
-                </p>
-              ) : (
-                <p className="rounded-full bg-black/45 px-4 py-1.5 text-xs font-bold text-white/80">
-                  Turno de {actor.name}…
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
+                </div>
+              </div>
+            )
+          }
+        />
+      </>
     );
   }
 
