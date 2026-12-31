@@ -69,6 +69,66 @@ export interface DominoSkinDef {
   isCustom?: boolean;
 }
 
+export interface SnakesSkinDef {
+  id: string;
+  name: string;
+  author?: string;
+  tileA: string;
+  tileB: string;
+  tileAccent: string;
+  frameColor: string;
+  ladderColor: string;
+  snakePrimary: string;
+  snakeStripe: string;
+  feltBg: string;
+  isCustom?: boolean;
+}
+
+export interface OchoColorDef {
+  id: "red" | "blue" | "green" | "yellow";
+  name: string;
+  hex: string;
+  darkHex: string;
+  icon: string;
+}
+
+export interface OchoSkinDef {
+  id: string;
+  name: string;
+  author?: string;
+  feltColor: string;
+  feltAccent: string;
+  backBg: string;
+  backIcon: string;
+  wildIcon: string;
+  colors: [OchoColorDef, OchoColorDef, OchoColorDef, OchoColorDef];
+  actionIcons?: { skip?: string; reverse?: string; draw2?: string; wild4?: string };
+  isCustom?: boolean;
+}
+
+export interface LoteriaCardDef {
+  id: number;
+  name: string;
+  verse: string;
+  emoji: string;
+  color: string;
+  imageUrl?: string;
+}
+
+export interface LoteriaDeckDef {
+  id: string;
+  name: string;
+  author?: string;
+  feltColor: string;
+  feltAccent: string;
+  beanColor: string;
+  beanIcon: string;
+  cards: LoteriaCardDef[];
+  isCustom?: boolean;
+}
+
+export type GordoGameTag = "monopoly" | "cartas" | "domino" | "serpientes" | "ocho" | "loteria";
+
 export interface GordoPack {
   format: "gordopack";
   version: 1;
@@ -78,10 +138,13 @@ export interface GordoPack {
   description: string;
   icon: string;
   accentColor: string;
-  tags: ("monopoly" | "cartas" | "domino")[];
+  tags: GordoGameTag[];
   monopolyBoards?: BoardDef[];
   cardSkins?: CardSkinDef[];
   dominoSkins?: DominoSkinDef[];
+  snakesSkins?: SnakesSkinDef[];
+  ochoSkins?: OchoSkinDef[];
+  loteriaDecks?: LoteriaDeckDef[];
 }
 
 export interface InstalledPackEntry {
@@ -196,6 +259,116 @@ export const BASE_DOMINO_SKINS: DominoSkinDef[] = [
   },
 ];
 
+export const BASE_SNAKES_SKINS: SnakesSkinDef[] = [
+  {
+    id: "snakes_jungle",
+    name: "Selva Real 3D (Clásico)",
+    author: "Gordopoly",
+    tileA: "#fef3c7",
+    tileB: "#d9f99d",
+    tileAccent: "#fde047",
+    frameColor: "#451a03",
+    ladderColor: "#d97706",
+    snakePrimary: "#16a34a",
+    snakeStripe: "#facc15",
+    feltBg: "#0f2e1f",
+  },
+  {
+    id: "snakes_neon",
+    name: "Arcade Neón 3D",
+    author: "Gordopoly",
+    tileA: "#1e293b",
+    tileB: "#312e81",
+    tileAccent: "#38bdf8",
+    frameColor: "#0f172a",
+    ladderColor: "#38bdf8",
+    snakePrimary: "#ec4899",
+    snakeStripe: "#fde047",
+    feltBg: "#090d1f",
+  },
+];
+
+export const BASE_OCHO_SKINS: OchoSkinDef[] = [
+  {
+    id: "ocho_classic",
+    name: "Ocho Loco Clásico",
+    author: "Gordopoly",
+    feltColor: "#142648",
+    feltAccent: "#0b132b",
+    backBg: "#111827",
+    backIcon: "8",
+    wildIcon: "🌈",
+    colors: [
+      { id: "red", name: "Rojo", hex: "#ef4444", darkHex: "#991b1b", icon: "♦" },
+      { id: "blue", name: "Azul", hex: "#2563eb", darkHex: "#1e3a8a", icon: "♠" },
+      { id: "green", name: "Verde", hex: "#16a34a", darkHex: "#14532d", icon: "♣" },
+      { id: "yellow", name: "Amarillo", hex: "#eab308", darkHex: "#a16207", icon: "★" },
+    ],
+  },
+  {
+    id: "ocho_retro",
+    name: "Neón Synthwave",
+    author: "Gordopoly",
+    feltColor: "#1e1038",
+    feltAccent: "#0a0818",
+    backBg: "#1e1b4b",
+    backIcon: "⚡",
+    wildIcon: "✨",
+    colors: [
+      { id: "red", name: "Fucsia", hex: "#e11d48", darkHex: "#881337", icon: "🔥" },
+      { id: "blue", name: "Cian", hex: "#0284c7", darkHex: "#0c4a6e", icon: "💎" },
+      { id: "green", name: "Lima", hex: "#10b981", darkHex: "#064e3b", icon: "🍀" },
+      { id: "yellow", name: "Ámbar", hex: "#f59e0b", darkHex: "#92400e", icon: "⭐" },
+    ],
+  },
+];
+
+export const BASE_LOTERIA_DECKS: LoteriaDeckDef[] = [
+  {
+    id: "loteria_mexicana_clasica",
+    name: "Lotería Mexicana Tradicional (32 Cartas)",
+    author: "Gordopoly",
+    feltColor: "#4a1222",
+    feltAccent: "#220810",
+    beanColor: "#78350f",
+    beanIcon: "🫘",
+    cards: [
+      { id: 1, name: "El Gallo", verse: "¡El que le cantó a San Pedro!", emoji: "🐓", color: "#dc2626" },
+      { id: 2, name: "El Diablito", verse: "Pórtate bien cuatito...", emoji: "😈", color: "#b91c1c" },
+      { id: 3, name: "La Dama", verse: "Puliendo el paso por toda la calle real.", emoji: "💃", color: "#db2777" },
+      { id: 4, name: "El Catrín", verse: "Don Ferruco en la alameda, su bastón quería tirar.", emoji: "🎩", color: "#1d4ed8" },
+      { id: 5, name: "El Paraguas", verse: "Para el sol y para el agua.", emoji: "☂️", color: "#7c3aed" },
+      { id: 6, name: "La Sirena", verse: "Con los cantos de sirena no te vayas a marear.", emoji: "🧜‍♀️", color: "#0284c7" },
+      { id: 7, name: "La Escalera", verse: "Súbeme paso a pasito, no quieras pegar brinquitos.", emoji: "🪜", color: "#b45309" },
+      { id: 8, name: "La Botella", verse: "La herramienta del borracho.", emoji: "🍾", color: "#15803d" },
+      { id: 9, name: "El Barril", verse: "Tanto bebió el albañil que quedó como barril.", emoji: "🛢️", color: "#92400e" },
+      { id: 10, name: "El Árbol", verse: "El que a buen árbol se arrima, buena sombra le cobija.", emoji: "🌳", color: "#16a34a" },
+      { id: 11, name: "El Melón", verse: "Me lo das o me lo quitas.", emoji: "🍈", color: "#65a30d" },
+      { id: 12, name: "El Valiente", verse: "¿Por qué le corres cobarde, trayendo tan buen puñal?", emoji: "⚔️", color: "#dc2626" },
+      { id: 13, name: "El Gorrito", verse: "Ponle su gorrito al nene, no se nos vaya a resfriar.", emoji: "🧢", color: "#2563eb" },
+      { id: 14, name: "La Muerte", verse: "La muerte tilica y flaca.", emoji: "💀", color: "#334155" },
+      { id: 15, name: "La Pera", verse: "El que espera, desespera.", emoji: "🍐", color: "#84cc16" },
+      { id: 16, name: "La Bandera", verse: "Verde, blanco y colorado, la bandera del soldado.", emoji: "🇲🇽", color: "#15803d" },
+      { id: 17, name: "El Bandolón", verse: "Tocando su bandolón está el mariachi Simón.", emoji: "🎸", color: "#c2410c" },
+      { id: 18, name: "El Violoncello", verse: "Creciendo se fue hasta el cielo, y como no fue violín...", emoji: "🎻", color: "#9a3412" },
+      { id: 19, name: "La Garza", verse: "Al otro lado del río tengo mi banco de arena.", emoji: "🦩", color: "#ec4899" },
+      { id: 20, name: "El Pájaro", verse: "Tú me traes a puros brincos como pájaro en la rama.", emoji: "🐦", color: "#0ea5e9" },
+      { id: 21, name: "La Mano", verse: "La mano de un criminal... ¡o de un buen jugador!", emoji: "✋", color: "#ea580c" },
+      { id: 22, name: "La Bota", verse: "Una bota igual que la otra.", emoji: "👢", color: "#78350f" },
+      { id: 23, name: "La Luna", verse: "El farol de los enamorados.", emoji: "🌙", color: "#4f46e5" },
+      { id: 24, name: "El Cotorro", verse: "Cotorro da acá la pata y empiézame a platicar.", emoji: "🦜", color: "#16a34a" },
+      { id: 25, name: "El Corazón", verse: "No me extrañes corazón, que regreso en el camión.", emoji: "❤️", color: "#e11d48" },
+      { id: 26, name: "La Sandía", verse: "La barriga que Juan tenía era empacho de sandía.", emoji: "🍉", color: "#dc2626" },
+      { id: 27, name: "El Tambor", verse: "No te arrugues cuero viejo que te quiero pa' tambor.", emoji: "🥁", color: "#d97706" },
+      { id: 28, name: "El Camarón", verse: "Camarón que se duerme se lo lleva la corriente.", emoji: "🦐", color: "#ea580c" },
+      { id: 29, name: "Las Jaras", verse: "Las jaras o no las jaras.", emoji: "🏹", color: "#92400e" },
+      { id: 30, name: "La Estrella", verse: "La guía de los marineros.", emoji: "⭐", color: "#ca8a04" },
+      { id: 31, name: "El Sol", verse: "La cobija de los pobres.", emoji: "☀️", color: "#f59e0b" },
+      { id: 32, name: "La Corona", verse: "El sombrero de los reyes.", emoji: "👑", color: "#eab308" },
+    ],
+  },
+];
+
 // Catálogo comunitario instalable en 1 clic (alojado fuera de la APK base en community-packs/)
 export interface FeaturedCommunityPack {
   id: string;
@@ -204,7 +377,7 @@ export interface FeaturedCommunityPack {
   description: string;
   icon: string;
   accentColor: string;
-  tags: ("monopoly" | "cartas" | "domino")[];
+  tags: GordoGameTag[];
   localUrl: string;
   remoteUrl: string;
 }
@@ -212,13 +385,13 @@ export interface FeaturedCommunityPack {
 export const FEATURED_COMMUNITY_PACKS: FeaturedCommunityPack[] = [
   {
     id: "pokemon_universe",
-    name: "Universo Criaturas 3D (Pack Comunitario)",
+    name: "Universo Criaturas 3D (Mega Pack 6 Juegos)",
     author: "Comunidad Gordopoly",
     description:
-      "Añade 5 tableros 3D (Kanto, Johto y Captura), Baraja Elemental para Póker/Conquián y fichas de Dominó temáticas con sprites y modelos 3D.",
+      "Transforma los 6 juegos: 5 tableros Monopoly 3D, Barajas de Póker/Conquián, Dominó Doble-6, Serpientes y Escaleras 3D, Ocho Loco Elemental y Lotería de 32 cartas.",
     icon: "⚡",
     accentColor: "#ffcb05",
-    tags: ["monopoly", "cartas", "domino"],
+    tags: ["monopoly", "cartas", "domino", "serpientes", "ocho", "loteria"],
     localUrl: "./packs/pokemon-universe.gordopack.json",
     remoteUrl:
       "https://raw.githubusercontent.com/chikitorangel-prog/gordopoly/main/community-packs/pokemon-universe.gordopack.json",
@@ -230,6 +403,9 @@ export const FEATURED_COMMUNITY_PACKS: FeaturedCommunityPack[] = [
 const LS_PACKS_KEY = "gordopoly_installed_packs_v1";
 const LS_CUSTOM_CARD_SKINS = "gordopoly_custom_card_skins_v1";
 const LS_CUSTOM_DOMINO_SKINS = "gordopoly_custom_domino_skins_v1";
+const LS_CUSTOM_SNAKES_SKINS = "gordopoly_custom_snakes_skins_v1";
+const LS_CUSTOM_OCHO_SKINS = "gordopoly_custom_ocho_skins_v1";
+const LS_CUSTOM_LOTERIA_DECKS = "gordopoly_custom_loteria_decks_v1";
 
 const packListeners = new Set<() => void>();
 export function subscribePacks(fn: () => void): () => void {
@@ -281,6 +457,69 @@ export function saveCustomDominoSkin(skin: DominoSkinDef) {
   list.push({ ...skin, isCustom: true });
   writeJson(LS_CUSTOM_DOMINO_SKINS, list);
   notifyPacks();
+}
+
+export function saveCustomSnakesSkin(skin: SnakesSkinDef) {
+  const list = readJson<SnakesSkinDef[]>(LS_CUSTOM_SNAKES_SKINS, []).filter((s) => s.id !== skin.id);
+  list.push({ ...skin, isCustom: true });
+  writeJson(LS_CUSTOM_SNAKES_SKINS, list);
+  notifyPacks();
+}
+
+export function saveCustomOchoSkin(skin: OchoSkinDef) {
+  const list = readJson<OchoSkinDef[]>(LS_CUSTOM_OCHO_SKINS, []).filter((s) => s.id !== skin.id);
+  list.push({ ...skin, isCustom: true });
+  writeJson(LS_CUSTOM_OCHO_SKINS, list);
+  notifyPacks();
+}
+
+export function saveCustomLoteriaDeck(deck: LoteriaDeckDef) {
+  const list = readJson<LoteriaDeckDef[]>(LS_CUSTOM_LOTERIA_DECKS, []).filter((d) => d.id !== deck.id);
+  list.push({ ...deck, isCustom: true });
+  writeJson(LS_CUSTOM_LOTERIA_DECKS, list);
+  notifyPacks();
+}
+
+export function getAllSnakesSkins(): SnakesSkinDef[] {
+  const fromPacks = getInstalledPacks().filter((p) => p.enabled).flatMap((p) => p.pack.snakesSkins ?? []);
+  const custom = readJson<SnakesSkinDef[]>(LS_CUSTOM_SNAKES_SKINS, []);
+  const seen = new Set<string>();
+  const out: SnakesSkinDef[] = [];
+  for (const s of [...BASE_SNAKES_SKINS, ...fromPacks, ...custom]) {
+    if (!seen.has(s.id)) {
+      seen.add(s.id);
+      out.push(s);
+    }
+  }
+  return out;
+}
+
+export function getAllOchoSkins(): OchoSkinDef[] {
+  const fromPacks = getInstalledPacks().filter((p) => p.enabled).flatMap((p) => p.pack.ochoSkins ?? []);
+  const custom = readJson<OchoSkinDef[]>(LS_CUSTOM_OCHO_SKINS, []);
+  const seen = new Set<string>();
+  const out: OchoSkinDef[] = [];
+  for (const s of [...BASE_OCHO_SKINS, ...fromPacks, ...custom]) {
+    if (!seen.has(s.id)) {
+      seen.add(s.id);
+      out.push(s);
+    }
+  }
+  return out;
+}
+
+export function getAllLoteriaDecks(): LoteriaDeckDef[] {
+  const fromPacks = getInstalledPacks().filter((p) => p.enabled).flatMap((p) => p.pack.loteriaDecks ?? []);
+  const custom = readJson<LoteriaDeckDef[]>(LS_CUSTOM_LOTERIA_DECKS, []);
+  const seen = new Set<string>();
+  const out: LoteriaDeckDef[] = [];
+  for (const d of [...BASE_LOTERIA_DECKS, ...fromPacks, ...custom]) {
+    if (!seen.has(d.id)) {
+      seen.add(d.id);
+      out.push(d);
+    }
+  }
+  return out;
 }
 
 export function getAllCardSkins(): CardSkinDef[] {
@@ -365,15 +604,28 @@ export function validateGordoPack(raw: unknown): { ok: true; pack: GordoPack } |
   }
   const cardSkins = Array.isArray(obj.cardSkins) ? obj.cardSkins.filter((s) => s && s.id && s.name && s.suits?.length === 4) : [];
   const dominoSkins = Array.isArray(obj.dominoSkins) ? obj.dominoSkins.filter((s) => s && s.id && s.name && s.pips?.length === 7) : [];
+  const snakesSkins = Array.isArray(obj.snakesSkins) ? obj.snakesSkins.filter((s) => s && s.id && s.name) : [];
+  const ochoSkins = Array.isArray(obj.ochoSkins) ? obj.ochoSkins.filter((s) => s && s.id && s.name && s.colors?.length === 4) : [];
+  const loteriaDecks = Array.isArray(obj.loteriaDecks) ? obj.loteriaDecks.filter((d) => d && d.id && d.name && d.cards?.length >= 16) : [];
 
-  if (validBoards.length === 0 && cardSkins.length === 0 && dominoSkins.length === 0) {
-    return { ok: false, error: "El pack está vacío: debe incluir al menos un tablero, baraja o tema de dominó." };
+  if (
+    validBoards.length === 0 &&
+    cardSkins.length === 0 &&
+    dominoSkins.length === 0 &&
+    snakesSkins.length === 0 &&
+    ochoSkins.length === 0 &&
+    loteriaDecks.length === 0
+  ) {
+    return { ok: false, error: "El pack está vacío: debe incluir contenido para al menos uno de los 6 juegos." };
   }
 
-  const tags: ("monopoly" | "cartas" | "domino")[] = [];
+  const tags: GordoGameTag[] = [];
   if (validBoards.length > 0) tags.push("monopoly");
   if (cardSkins.length > 0) tags.push("cartas");
   if (dominoSkins.length > 0) tags.push("domino");
+  if (snakesSkins.length > 0) tags.push("serpientes");
+  if (ochoSkins.length > 0) tags.push("ocho");
+  if (loteriaDecks.length > 0) tags.push("loteria");
 
   return {
     ok: true,
@@ -390,6 +642,9 @@ export function validateGordoPack(raw: unknown): { ok: true; pack: GordoPack } |
       monopolyBoards: validBoards,
       cardSkins,
       dominoSkins,
+      snakesSkins,
+      ochoSkins,
+      loteriaDecks,
     },
   };
 }

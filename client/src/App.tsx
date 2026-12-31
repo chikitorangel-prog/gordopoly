@@ -59,6 +59,9 @@ const Board3D = lazy(() => import("./Board3D").then((m) => ({ default: m.Board3D
 const ReplicaGallery = lazy(() => import("./Gallery").then((m) => ({ default: m.ReplicaGallery })));
 const CardsGame = lazy(() => import("./games/CardsGame").then((m) => ({ default: m.CardsGame })));
 const DominoGame = lazy(() => import("./games/DominoGame").then((m) => ({ default: m.DominoGame })));
+const SnakesGame = lazy(() => import("./games/SnakesGame").then((m) => ({ default: m.SnakesGame })));
+const OchoGame = lazy(() => import("./games/OchoGame").then((m) => ({ default: m.OchoGame })));
+const LoteriaGame = lazy(() => import("./games/LoteriaGame").then((m) => ({ default: m.LoteriaGame })));
 
 function Board3DFallback({ className = "" }: { className?: string }) {
   return (
@@ -632,7 +635,7 @@ export function App() {
   const queryClient = useQueryClient();
   const viewer = useSpaceViewer();
   const [screen, setScreen] = useState<
-    "menu" | "monopoly_menu" | "play" | "studio" | "tv" | "cards" | "domino" | "packs"
+    "menu" | "monopoly_menu" | "play" | "studio" | "tv" | "cards" | "domino" | "snakes" | "ocho" | "loteria" | "packs"
   >(() => {
     try {
       const p = new URLSearchParams(window.location.search);
@@ -640,6 +643,9 @@ export function App() {
       if (p.get("studio") === "1") return "studio";
       if (p.get("game") === "cards") return "cards";
       if (p.get("game") === "domino") return "domino";
+      if (p.get("game") === "snakes") return "snakes";
+      if (p.get("game") === "ocho") return "ocho";
+      if (p.get("game") === "loteria") return "loteria";
       if (p.get("packs") === "1") return "packs";
     } catch {
       // ignorar
@@ -1131,6 +1137,58 @@ export function App() {
     );
   }
 
+  if (screen === "snakes") {
+    return (
+      <div className="min-h-screen bg-[var(--bg)] px-3 pt-4 sm:px-4">
+        {header}
+        {modals}
+        <Suspense fallback={<Board3DFallback className="mx-auto mt-10 h-64 max-w-2xl" />}>
+          <SnakesGame
+            onBackToHub={() => setScreen("menu")}
+            onOpenPacks={() => setScreen("packs")}
+            onOpenTutorial={(t) => setTutorialTopic(t)}
+            tokenFinish={settings.tokenFinish}
+            sfxOn={settings.sfx}
+          />
+        </Suspense>
+      </div>
+    );
+  }
+
+  if (screen === "ocho") {
+    return (
+      <div className="min-h-screen bg-[var(--bg)] px-3 pt-4 sm:px-4">
+        {header}
+        {modals}
+        <Suspense fallback={<Board3DFallback className="mx-auto mt-10 h-64 max-w-2xl" />}>
+          <OchoGame
+            onBackToHub={() => setScreen("menu")}
+            onOpenPacks={() => setScreen("packs")}
+            onOpenTutorial={(t) => setTutorialTopic(t)}
+            sfxOn={settings.sfx}
+          />
+        </Suspense>
+      </div>
+    );
+  }
+
+  if (screen === "loteria") {
+    return (
+      <div className="min-h-screen bg-[var(--bg)] px-3 pt-4 sm:px-4">
+        {header}
+        {modals}
+        <Suspense fallback={<Board3DFallback className="mx-auto mt-10 h-64 max-w-2xl" />}>
+          <LoteriaGame
+            onBackToHub={() => setScreen("menu")}
+            onOpenPacks={() => setScreen("packs")}
+            onOpenTutorial={(t) => setTutorialTopic(t)}
+            sfxOn={settings.sfx}
+          />
+        </Suspense>
+      </div>
+    );
+  }
+
   if (screen === "packs") {
     return (
       <div className="min-h-screen bg-[var(--bg)] px-3 pt-4 sm:px-4">
@@ -1318,6 +1376,9 @@ export function App() {
           onSelectMonopoly={() => setScreen("monopoly_menu")}
           onSelectCards={() => setScreen("cards")}
           onSelectDomino={() => setScreen("domino")}
+          onSelectSnakes={() => setScreen("snakes")}
+          onSelectOcho={() => setScreen("ocho")}
+          onSelectLoteria={() => setScreen("loteria")}
           onPacks={() => setScreen("packs")}
           onShare={() => setShowShareModal(true)}
           onOptions={() => setShowOptionsModal(true)}

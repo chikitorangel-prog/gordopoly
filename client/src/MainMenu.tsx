@@ -380,6 +380,9 @@ export function MainMenu({
   onSelectMonopoly,
   onSelectCards,
   onSelectDomino,
+  onSelectSnakes,
+  onSelectOcho,
+  onSelectLoteria,
   onPacks,
   onShare,
   onOptions,
@@ -391,6 +394,9 @@ export function MainMenu({
   onSelectMonopoly: () => void;
   onSelectCards: () => void;
   onSelectDomino: () => void;
+  onSelectSnakes: () => void;
+  onSelectOcho: () => void;
+  onSelectLoteria: () => void;
   onPacks: () => void;
   onShare: () => void;
   onOptions: () => void;
@@ -447,7 +453,7 @@ export function MainMenu({
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <span className="font-pixel text-[9px] text-[#ffcb05]">JUEGOS: 03</span>
+            <span className="font-pixel text-[9px] text-[#ffcb05]">JUEGOS: 06</span>
             <span className="font-pixel text-[9px] text-[#38bdf8]">
               PACKS: {String(installedPacksCount).padStart(2, "0")}
             </span>
@@ -518,16 +524,16 @@ export function MainMenu({
         {/* Marquee inferior */}
         <div className="relative z-10 overflow-hidden border-t-2 border-[#ffcb05]/35 bg-[#ffcb05] py-1.5 text-[#121a30]">
           <div className="retro-marquee flex w-max gap-8 whitespace-nowrap font-pixel text-[9px] tracking-widest">
-            <span>★ MONOPOLY 3D ★ PÓKER TEXAS HOLD'EM ★ CONQUIÁN MEXICANO ★ DOMINÓ DOBLE-6</span>
-            <span>★ MODO CELULAR + VISOR ANDROID TV ★ PACKS COMUNITARIOS .GORDOPACK.JSON</span>
-            <span>★ MONOPOLY 3D ★ PÓKER TEXAS HOLD'EM ★ CONQUIÁN MEXICANO ★ DOMINÓ DOBLE-6</span>
-            <span>★ MODO CELULAR + VISOR ANDROID TV ★ PACKS COMUNITARIOS .GORDOPACK.JSON</span>
+            <span>★ MONOPOLY 3D ★ PÓKER & CONQUIÁN ★ DOMINÓ 3D ★ SERPIENTES Y ESCALERAS 3D ★ OCHO LOCO ★ LOTERÍA MEXICANA</span>
+            <span>★ MODO CELULAR + ANDROID TV ★ PACKS COMUNITARIOS .GORDOPACK.JSON</span>
+            <span>★ MONOPOLY 3D ★ PÓKER & CONQUIÁN ★ DOMINÓ 3D ★ SERPIENTES Y ESCALERAS 3D ★ OCHO LOCO ★ LOTERÍA MEXICANA</span>
+            <span>★ MODO CELULAR + ANDROID TV ★ PACKS COMUNITARIOS .GORDOPACK.JSON</span>
           </div>
         </div>
       </section>
 
-      {/* SELECTOR PRINCIPAL DE JUEGOS DE MESA (3 CARTUCHOS GRANDES) */}
-      <section className="grid gap-4 md:grid-cols-3">
+      {/* SELECTOR PRINCIPAL DE 6 JUEGOS DE MESA (REJILLA 3×2 RETRO) */}
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <button
           type="button"
           onClick={onSelectMonopoly}
@@ -616,6 +622,84 @@ export function MainMenu({
             </div>
             <span className="font-pixel mt-5 inline-block text-[10px] text-[#34d399] transition-transform group-hover:translate-x-1">
               ENTRAR A DOMINÓ ▶
+            </span>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={onSelectSnakes}
+          className="retro-card group flex flex-col justify-between overflow-hidden rounded-3xl border-[3px] border-[#22c55e] bg-[#10192e] text-left text-white"
+        >
+          <div className="flex items-center justify-between bg-gradient-to-r from-[#15803d] to-[#65a30d] px-4 py-2">
+            <span className="font-pixel text-[9px] tracking-wider">JUEGO 04 · TABLERO 3D</span>
+            <span className="text-xl">🐍</span>
+          </div>
+          <div className="flex flex-1 flex-col justify-between p-5">
+            <div>
+              <h2 className="font-display text-3xl font-black text-[#86efac]">Serpientes 3D</h2>
+              <p className="mt-1.5 text-xs font-semibold leading-relaxed text-slate-300">
+                Tablero 3D real con escaleras de madera y serpientes esculpidas (49 Exprés o 100 Clásico), cámara libre y Modo TV.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                <span className="rounded-md bg-white/10 px-2 py-0.5 text-[10px] font-bold text-lime-200">⚡ 49</span>
+                <span className="rounded-md bg-white/10 px-2 py-0.5 text-[10px] font-bold text-lime-200">👑 100</span>
+              </div>
+            </div>
+            <span className="font-pixel mt-5 inline-block text-[10px] text-[#4ade80] transition-transform group-hover:translate-x-1">
+              ENTRAR A SERPIENTES ▶
+            </span>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={onSelectOcho}
+          className="retro-card group flex flex-col justify-between overflow-hidden rounded-3xl border-[3px] border-[#ec4899] bg-[#10192e] text-left text-white"
+        >
+          <div className="flex items-center justify-between bg-gradient-to-r from-[#db2777] to-[#9333ea] px-4 py-2">
+            <span className="font-pixel text-[9px] tracking-wider">JUEGO 05 · ACCIÓN 3D</span>
+            <span className="text-xl">🌈</span>
+          </div>
+          <div className="flex flex-1 flex-col justify-between p-5">
+            <div>
+              <h2 className="font-display text-3xl font-black text-[#f9a8d4]">Ocho Loco</h2>
+              <p className="mt-1.5 text-xs font-semibold leading-relaxed text-slate-300">
+                Cartas 3D holográficas de colores con +2, +4, Reversa, Salto y Comodines. Incluye Editor de Barajas y Modo TV.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                <span className="rounded-md bg-white/10 px-2 py-0.5 text-[10px] font-bold text-pink-200">+2 / +4</span>
+                <span className="rounded-md bg-white/10 px-2 py-0.5 text-[10px] font-bold text-pink-200">⇄ Reversa</span>
+              </div>
+            </div>
+            <span className="font-pixel mt-5 inline-block text-[10px] text-[#f472b6] transition-transform group-hover:translate-x-1">
+              ENTRAR A OCHO LOCO ▶
+            </span>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={onSelectLoteria}
+          className="retro-card group flex flex-col justify-between overflow-hidden rounded-3xl border-[3px] border-[#f97316] bg-[#10192e] text-left text-white"
+        >
+          <div className="flex items-center justify-between bg-gradient-to-r from-[#c2410c] to-[#eab308] px-4 py-2">
+            <span className="font-pixel text-[9px] tracking-wider">JUEGO 06 · FIESTA 3D</span>
+            <span className="text-xl">🎺</span>
+          </div>
+          <div className="flex flex-1 flex-col justify-between p-5">
+            <div>
+              <h2 className="font-display text-3xl font-black text-[#fed7aa]">Lotería Mexicana</h2>
+              <p className="mt-1.5 text-xs font-semibold leading-relaxed text-slate-300">
+                Cantor con voz opcional, frijolitos 3D, 4 modos (Línea, Esquinas, Centro, Tabla Llena), Editor y Modo Cantor TV.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                <span className="rounded-md bg-white/10 px-2 py-0.5 text-[10px] font-bold text-amber-200">📣 Cantor</span>
+                <span className="rounded-md bg-white/10 px-2 py-0.5 text-[10px] font-bold text-amber-200">📺 Sala TV</span>
+              </div>
+            </div>
+            <span className="font-pixel mt-5 inline-block text-[10px] text-[#fb923c] transition-transform group-hover:translate-x-1">
+              ENTRAR A LOTERÍA ▶
             </span>
           </div>
         </button>

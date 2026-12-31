@@ -44,9 +44,17 @@ export function PacksHub({
     setStatus(null);
     try {
       const pack = await installPackFromUrl(feat.localUrl, feat.remoteUrl);
+      const countParts = [
+        pack.monopolyBoards?.length ? `${pack.monopolyBoards.length} Monopoly` : "",
+        pack.cardSkins?.length ? `${pack.cardSkins.length} Cartas` : "",
+        pack.dominoSkins?.length ? `${pack.dominoSkins.length} Dominó` : "",
+        pack.snakesSkins?.length ? `${pack.snakesSkins.length} Serpientes 3D` : "",
+        pack.ochoSkins?.length ? `${pack.ochoSkins.length} Ocho Loco` : "",
+        pack.loteriaDecks?.length ? `${pack.loteriaDecks.length} Lotería` : "",
+      ].filter(Boolean);
       setStatus({
         kind: "ok",
-        text: `Pack "${pack.name}" instalado: ${pack.monopolyBoards?.length ?? 0} tableros Monopoly, ${pack.cardSkins?.length ?? 0} barajas y ${pack.dominoSkins?.length ?? 0} temas de Dominó.`,
+        text: `Pack "${pack.name}" instalado: ${countParts.join(" · ")}.`,
       });
     } catch (err) {
       setStatus({
@@ -227,8 +235,8 @@ export function PacksHub({
                       <span className="text-xs font-semibold text-[var(--dim)]">por {p.author}</span>
                     </div>
                     <p className="mt-0.5 text-xs text-[var(--dim)]">
-                      🎲 {p.monopolyBoards?.length ?? 0} tableros · 🃏 {p.cardSkins?.length ?? 0} barajas · 🁣{" "}
-                      {p.dominoSkins?.length ?? 0} dominós
+                      🎲 {p.monopolyBoards?.length ?? 0} · 🃏 {p.cardSkins?.length ?? 0} · 🁣 {p.dominoSkins?.length ?? 0} · 🐍{" "}
+                      {p.snakesSkins?.length ?? 0} · 🌈 {p.ochoSkins?.length ?? 0} · 🎺 {p.loteriaDecks?.length ?? 0}
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">

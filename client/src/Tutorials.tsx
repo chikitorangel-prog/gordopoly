@@ -8,7 +8,16 @@
 //  6) Crear, Exportar e Instalar Packs Comunitarios (.gordopack.json)
 import { useEffect, useState, type ReactNode } from "react";
 
-export type TutorialTopic = "hub" | "monopoly" | "poker" | "conquian" | "domino" | "packs";
+export type TutorialTopic =
+  | "hub"
+  | "monopoly"
+  | "poker"
+  | "conquian"
+  | "domino"
+  | "serpientes"
+  | "ocho"
+  | "loteria"
+  | "packs";
 
 interface TutorialSlide {
   badge: string;
@@ -342,6 +351,83 @@ const TUTORIAL_GUIDES: TutorialGuide[] = [
         ),
         tips: [
           "Procura soltar primero tus mulas y fichas altas (6 y 5) para no quedarte cargado si se tranca la mesa.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "serpientes",
+    icon: "🐍",
+    label: "Serpientes 3D",
+    accent: "#22c55e",
+    slides: [
+      {
+        badge: "SERPIENTES Y ESCALERAS 3D",
+        title: "Sube por escaleras de madera 3D y esquiva serpientes",
+        summary:
+          "Tira el dado para avanzar tu ficha 3D por el tablero (49 casillas Exprés o 100 Clásico). Si caes al pie de una escalera subes rápido; si caes en la cabeza de una serpiente resbalas hacia abajo.",
+        visual: (
+          <div className="flex flex-wrap items-center justify-center gap-3 text-xs font-extrabold">
+            <span className="rounded-xl border border-emerald-400 bg-[#0b1122] px-3 py-2">🪜 Escalera = ¡Atajo arriba!</span>
+            <span className="rounded-xl border border-red-400 bg-[#0b1122] px-3 py-2">🐍 Serpiente = Bajas</span>
+            <span className="rounded-xl border border-[#ffcb05] bg-[#0b1122] px-3 py-2">🎲 Sacar 6 = Tiro extra</span>
+          </div>
+        ),
+        tips: [
+          "Arrastra con el dedo o mouse para girar la cámara 3D del tablero.",
+          "Puedes activar la regla de llegada exacta para que el final sea más tenso.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "ocho",
+    icon: "🌈",
+    label: "Ocho Loco",
+    accent: "#ec4899",
+    slides: [
+      {
+        badge: "OCHO LOCO (GORDOUNO) 3D",
+        title: "Combina color o número y quédate sin cartas",
+        summary:
+          "Juega una carta que coincida en color o número con la del centro. Usa cartas especiales (+2, +4, ⇄ Reversa, ⊘ Salto y Comodín de Color) para frenar a tus rivales.",
+        visual: (
+          <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-extrabold">
+            <span className="rounded-xl bg-[#ef4444] px-3 py-2 text-white">+2 Roba 2</span>
+            <span className="rounded-xl bg-[#2563eb] px-3 py-2 text-white">⇄ Reversa</span>
+            <span className="rounded-xl bg-[#16a34a] px-3 py-2 text-white">⊘ Salto</span>
+            <span className="rounded-xl bg-gradient-to-r from-[#ef4444] via-[#eab308] to-[#2563eb] px-3 py-2 text-white">🌈 +4 / Color</span>
+          </div>
+        ),
+        tips: [
+          "Las cartas jugables se iluminan con borde dorado; si no puedes tirar, roba una del mazo.",
+          "Personaliza los 4 colores e íconos en el Editor de Ocho Loco o instala packs comunitarios.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "loteria",
+    icon: "🎺",
+    label: "Lotería",
+    accent: "#f59e0b",
+    slides: [
+      {
+        badge: "LOTERÍA MEXICANA 3D",
+        title: "Marca tu Tabla 4×4 y grita ¡BUENAS!",
+        summary:
+          "El Cantor va sacando cartas del mazo (en automático con voz opcional o manual). Toca en tu tabla las cartas que ya salieron para colocar un frijolito 3D y completa el patrón elegido.",
+        visual: (
+          <div className="grid grid-cols-2 gap-2 text-left text-xs font-bold sm:grid-cols-4">
+            <div className="rounded-xl border border-amber-400/50 bg-[#0b1122] p-2">📏 Línea de 4</div>
+            <div className="rounded-xl border border-amber-400/50 bg-[#0b1122] p-2">📐 4 Esquinas</div>
+            <div className="rounded-xl border border-amber-400/50 bg-[#0b1122] p-2">🎯 Centro 2×2</div>
+            <div className="rounded-xl border border-amber-400/50 bg-[#0b1122] p-2">👑 Tabla Llena</div>
+          </div>
+        ),
+        tips: [
+          "En Modo Cantor TV la tele muestra la carta gigante y el historial para toda la sala.",
+          "En el Editor de Lotería puedes crear tu propia Lotería familiar o de la comunidad con fotos y versos.",
         ],
       },
     ],

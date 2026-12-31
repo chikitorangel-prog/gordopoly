@@ -4,13 +4,16 @@
   "id": "pokemon_universe",
   "name": "Universo Pokémon (Pack Comunitario)",
   "author": "Comunidad Gordopoly",
-  "description": "Pack completo de la comunidad: 5 tableros Monopoly 3D (Kanto 2014, Johto 2016, Captura 2024, Kanto 1999 y Johto 2001), Barajas Pokémon para Póker y Conquián, y Dominó Pokémon Doble-6.",
+  "description": "Mega Pack Comunitario para los 6 juegos: 5 tableros Monopoly 3D, Barajas de Póker/Conquián, Dominó Doble-6, Serpientes y Escaleras 3D, Ocho Loco Elemental y Lotería Pokémon (32 cartas).",
   "icon": "⚡",
   "accentColor": "#ffcb05",
   "tags": [
     "monopoly",
     "cartas",
-    "domino"
+    "domino",
+    "serpientes",
+    "ocho",
+    "loteria"
   ],
   "monopolyBoards": [
     {
@@ -3343,6 +3346,335 @@
           "color": "#7c3aed",
           "emoji": "🔮",
           "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/150.png"
+        }
+      ],
+      "isCustom": true
+    }
+  ],
+  "snakesSkins": [
+    {
+      "id": "pokemon_snakes_kanto",
+      "name": "Ruta Arbok y Escaleras (Kanto 3D)",
+      "author": "Comunidad Gordopoly",
+      "tileA": "#fef9c3",
+      "tileB": "#bbf7d0",
+      "tileAccent": "#38bdf8",
+      "frameColor": "#1b2a4a",
+      "ladderColor": "#f59e0b",
+      "snakePrimary": "#7e22ce",
+      "snakeStripe": "#facc15",
+      "feltBg": "#0f2942",
+      "isCustom": true
+    }
+  ],
+  "ochoSkins": [
+    {
+      "id": "pokemon_ocho_elemental",
+      "name": "Ocho Elemental Pokémon",
+      "author": "Comunidad Gordopoly",
+      "feltColor": "#142a52",
+      "feltAccent": "#0c1428",
+      "backBg": "#dc2626",
+      "backIcon": "⚡",
+      "wildIcon": "🌟",
+      "colors": [
+        {
+          "id": "red",
+          "name": "Fuego",
+          "hex": "#ef4444",
+          "darkHex": "#991b1b",
+          "icon": "🔥"
+        },
+        {
+          "id": "blue",
+          "name": "Agua",
+          "hex": "#0284c7",
+          "darkHex": "#0c4a6e",
+          "icon": "💧"
+        },
+        {
+          "id": "green",
+          "name": "Planta",
+          "hex": "#16a34a",
+          "darkHex": "#14532d",
+          "icon": "🌿"
+        },
+        {
+          "id": "yellow",
+          "name": "Rayo",
+          "hex": "#eab308",
+          "darkHex": "#a16207",
+          "icon": "⚡"
+        }
+      ],
+      "isCustom": true
+    }
+  ],
+  "loteriaDecks": [
+    {
+      "id": "pokemon_loteria_32",
+      "name": "Lotería Pokémon (32 Cartas)",
+      "author": "Comunidad Gordopoly",
+      "feltColor": "#172e5c",
+      "feltAccent": "#0b142b",
+      "beanColor": "#dc2626",
+      "beanIcon": "🔴",
+      "cards": [
+        {
+          "id": 1,
+          "name": "Pikachu",
+          "verse": "¡Impactrueno en la mesa!",
+          "emoji": "⚡",
+          "color": "#eab308",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png"
+        },
+        {
+          "id": 2,
+          "name": "Charizard",
+          "verse": "¡El dragón de fuego que quema la tabla!",
+          "emoji": "🔥",
+          "color": "#dc2626",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/6.png"
+        },
+        {
+          "id": 3,
+          "name": "Bulbasaur",
+          "verse": "¡Látigo cepa para asegurar tu esquina!",
+          "emoji": "🌿",
+          "color": "#16a34a",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png"
+        },
+        {
+          "id": 4,
+          "name": "Squirtle",
+          "verse": "¡Vamo a calmarno con chorro de agua!",
+          "emoji": "💧",
+          "color": "#0284c7",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png"
+        },
+        {
+          "id": 5,
+          "name": "Mewtwo",
+          "verse": "¡El legendario más poderoso de Kanto!",
+          "emoji": "🔮",
+          "color": "#7c3aed",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/150.png"
+        },
+        {
+          "id": 6,
+          "name": "Eevee",
+          "verse": "¡Mil evoluciones en una sola carta!",
+          "emoji": "⭐",
+          "color": "#b45309",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/133.png"
+        },
+        {
+          "id": 7,
+          "name": "Gengar",
+          "verse": "¡La sombra traviesa que aparece sin avisar!",
+          "emoji": "👻",
+          "color": "#6d28d9",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/94.png"
+        },
+        {
+          "id": 8,
+          "name": "Snorlax",
+          "verse": "¡Bloqueando el camino hasta que grites Buenas!",
+          "emoji": "💤",
+          "color": "#0f766e",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/143.png"
+        },
+        {
+          "id": 9,
+          "name": "Dragonite",
+          "verse": "¡Mensajero veloz de los mares!",
+          "emoji": "🐉",
+          "color": "#d97706",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/149.png"
+        },
+        {
+          "id": 10,
+          "name": "Jigglypuff",
+          "verse": "¡Canta bonito o te dibuja la cara!",
+          "emoji": "🎤",
+          "color": "#ec4899",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/39.png"
+        },
+        {
+          "id": 11,
+          "name": "Meowth",
+          "verse": "¡Prepárense para los problemas!",
+          "emoji": "🪙",
+          "color": "#ca8a04",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/52.png"
+        },
+        {
+          "id": 12,
+          "name": "Psyduck",
+          "verse": "¡Dolor de cabeza cuando falta una carta!",
+          "emoji": "🦆",
+          "color": "#eab308",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/54.png"
+        },
+        {
+          "id": 13,
+          "name": "Magikarp",
+          "verse": "¡Salpicadura que sorprende a cualquiera!",
+          "emoji": "🐟",
+          "color": "#ea580c",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/129.png"
+        },
+        {
+          "id": 14,
+          "name": "Gyarados",
+          "verse": "¡Furia marina en la tabla!",
+          "emoji": "🌊",
+          "color": "#0369a1",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/130.png"
+        },
+        {
+          "id": 15,
+          "name": "Lucario",
+          "verse": "¡Siente el aura de la victoria!",
+          "emoji": "🥊",
+          "color": "#1d4ed8",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/448.png"
+        },
+        {
+          "id": 16,
+          "name": "Gardevoir",
+          "verse": "¡Elegancia psíquica en el tablero!",
+          "emoji": "✨",
+          "color": "#059669",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/282.png"
+        },
+        {
+          "id": 17,
+          "name": "Cyndaquil",
+          "verse": "¡Chispa pequeña que enciende la partida!",
+          "emoji": "🔥",
+          "color": "#c2410c",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/155.png"
+        },
+        {
+          "id": 18,
+          "name": "Totodile",
+          "verse": "¡Mordida alegre de Johto!",
+          "emoji": "🐊",
+          "color": "#0284c7",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/158.png"
+        },
+        {
+          "id": 19,
+          "name": "Chikorita",
+          "verse": "¡Hoja afilada de la suerte!",
+          "emoji": "🍃",
+          "color": "#65a30d",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/152.png"
+        },
+        {
+          "id": 20,
+          "name": "Togepi",
+          "verse": "¡Cascarón lleno de buena fortuna!",
+          "emoji": "🥚",
+          "color": "#f59e0b",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/175.png"
+        },
+        {
+          "id": 21,
+          "name": "Umbreon",
+          "verse": "¡Anillos dorados bajo la luna!",
+          "emoji": "🌙",
+          "color": "#334155",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/197.png"
+        },
+        {
+          "id": 22,
+          "name": "Espeon",
+          "verse": "¡Predice la siguiente carta del mazo!",
+          "emoji": "☀️",
+          "color": "#a855f7",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/196.png"
+        },
+        {
+          "id": 23,
+          "name": "Rayquaza",
+          "verse": "¡El guardián de los cielos!",
+          "emoji": "🐲",
+          "color": "#15803d",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/384.png"
+        },
+        {
+          "id": 24,
+          "name": "Greninja",
+          "verse": "¡Ninja veloz con shuriken de agua!",
+          "emoji": "🥷",
+          "color": "#1e40af",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/658.png"
+        },
+        {
+          "id": 25,
+          "name": "Rowlet",
+          "verse": "¡Búho elegante con moño verde!",
+          "emoji": "🦉",
+          "color": "#15803d",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/722.png"
+        },
+        {
+          "id": 26,
+          "name": "Zeraora",
+          "verse": "¡Velocidad del rayo en 3D!",
+          "emoji": "⚡",
+          "color": "#ca8a04",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/807.png"
+        },
+        {
+          "id": 27,
+          "name": "Lapras",
+          "verse": "¡Navegando tranquilo hacia el triunfo!",
+          "emoji": "🚢",
+          "color": "#0284c7",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/131.png"
+        },
+        {
+          "id": 28,
+          "name": "Arcanine",
+          "verse": "¡Fiel, veloz y majestuoso!",
+          "emoji": "🐕",
+          "color": "#ea580c",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/59.png"
+        },
+        {
+          "id": 29,
+          "name": "Alakazam",
+          "verse": "¡Dos cucharas y pura estrategia!",
+          "emoji": "🥄",
+          "color": "#b45309",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/65.png"
+        },
+        {
+          "id": 30,
+          "name": "Machamp",
+          "verse": "¡Cuatro brazos para poner frijolitos!",
+          "emoji": "💪",
+          "color": "#475569",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/68.png"
+        },
+        {
+          "id": 31,
+          "name": "Articuno",
+          "verse": "¡Brisa helada legendaria!",
+          "emoji": "❄️",
+          "color": "#0ea5e9",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/144.png"
+        },
+        {
+          "id": 32,
+          "name": "Zapdos",
+          "verse": "¡Trueno legendario que cierra la tabla!",
+          "emoji": "⚡",
+          "color": "#eab308",
+          "imageUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/145.png"
         }
       ],
       "isCustom": true

@@ -20,7 +20,13 @@ import {
   dominoBotStep,
   startDominoRound,
 } from "../client/src/games/dominoEngine.ts";
-import { validateGordoPack } from "../client/src/packs.ts";
+import { createSnakesState, rollSnakesTurn } from "../client/src/games/snakesEngine.ts";
+import { createOchoState, ochoBotStep } from "../client/src/games/ochoEngine.ts";
+import {
+  callNextLoteriaCard,
+  createLoteriaState,
+} from "../client/src/games/loteriaEngine.ts";
+import { BASE_LOTERIA_DECKS, validateGordoPack } from "../client/src/packs.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, "..");
@@ -37,7 +43,10 @@ const errors = [];
   } else if (
     (chk.pack.monopolyBoards?.length ?? 0) !== 5 ||
     (chk.pack.cardSkins?.length ?? 0) !== 2 ||
-    (chk.pack.dominoSkins?.length ?? 0) !== 1
+    (chk.pack.dominoSkins?.length ?? 0) !== 1 ||
+    (chk.pack.snakesSkins?.length ?? 0) !== 1 ||
+    (chk.pack.ochoSkins?.length ?? 0) !== 1 ||
+    (chk.pack.loteriaDecks?.length ?? 0) !== 1
   ) {
     errors.push("Conteo inesperado de contenidos en pokemon-universe.gordopack.json");
   }
@@ -153,11 +162,59 @@ for (let i = 0; i < 100; i++) {
   }
 }
 
-console.log("=== SIMULACIÓN MULTI-JUEGO GORDOPOLY ===");
+// 5. Simular 100 partidas de Serpientes y Escaleras 3D
+let snakesTurns = 0;
+for (let i = 0; i < 100; i++) {
+  const mode = i % 2 === 0 ? "classic_100" : "express_49";
+  let st = createSnakesState(mode, 2 + (i % 3), "Bot0", i % 3 === 0);
+  let guard = 0;
+  while (!st.winnerId && guard < 1200) {
+    st = rollSnakesTurn(st);
+    guard++;
+    snakesTurns++;
+  }
+  if (!st.winnerId) errors.push(`Serpientes #${i} (${mode}): no terminó en 1200 tiros`);
+}
+
+// 6. Simular 100 partidas de Ocho Loco (UNO)
+let ochoTurns = 0;
+for (let i = 0; i < 100; i++) {
+  let st = createOchoState(2 + (i % 3), "Bot0");
+  st.players[0].isBot = true;
+  let guard = 0;
+  while (!st.winnerId && guard < 800) {
+    st = ochoBotStep(st);
+    guard++;
+    ochoTurns++;
+  }
+  if (!st.winnerId) errors.push(`Ocho Loco #${i}: no terminó en 800 pasos`);
+}
+
+// 7. Simular 100 partidas de Lotería Mexicana (4 patrones)
+const lotPatterns = ["linea", "cuatro_esquinas", "centro", "tabla_llena"];
+const lotDeck = BASE_LOTERIA_DECKS[0];
+let lotCalls = 0;
+for (let i = 0; i < 100; i++) {
+  const pat = lotPatterns[i % lotPatterns.length];
+  let st = createLoteriaState(lotDeck, pat, 3, "Bot0");
+  st.players[0].isBot = true;
+  let guard = 0;
+  while (!st.winnerId && st.queue.length > 0 && guard < 60) {
+    st = callNextLoteriaCard(st, lotDeck.cards);
+    guard++;
+    lotCalls++;
+  }
+  if (!st.winnerId) errors.push(`Lotería #${i} (${pat}): terminó mazo sin ganador`);
+}
+
+console.log("=== SIMULACIÓN MULTI-JUEGO GORDOPOLY (6 JUEGOS) ===");
 console.log(`Póker Hold'em: 100 sesiones (${pokerHands} manos) | Conservación de fichas verificada`);
 console.log(`Conquián Mexicano: 100 partidas (${conquianWins9} victorias por 9 cartas, resto por mazo)`);
 console.log(`Dominó Doble-6: 100 partidas (${dominoRounds} rondas) | Integridad de cadena verificada`);
-console.log(`Pack Comunitario Pokémon: validado (.gordopack.json v1)`);
+console.log(`Serpientes y Escaleras 3D: 100 partidas (${snakesTurns} tiros)`);
+console.log(`Ocho Loco (UNO): 100 partidas (${ochoTurns} turnos)`);
+console.log(`Lotería Mexicana: 100 partidas (${lotCalls} cartas cantadas, 4 patrones)`);
+console.log(`Mega Pack Comunitario (6 juegos): validado (.gordopack.json v1)`);
 console.log(`Errores totales: ${errors.length}`);
 if (errors.length > 0) {
   for (const e of errors.slice(0, 15)) console.error(" •", e);
